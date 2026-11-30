@@ -33,7 +33,7 @@ Danny chose the metrics at Gate 2. Render them in the fixed template with defini
 - Cite only sources a reader can open, as markdown links (taxonomy § Citations). Never cite intake question numbers, gate or reviewer rows, synthesis finding or question numbers, acceptance test numbers, unlinked ticket IDs, or "(Danny Pedrini, Gate N)". State Danny's decisions as the document's position.
 - Every guardrail Good cell carries the alarm clause in the one approved form. Baseline and Target appear on Hero and Business outcomes only.
 - Write an under-table note only for a choice a careful reader would question, per the taxonomy's calibration examples. When in doubt, omit the note.
-- No paragraph over four sentences. No sentence over 35 words. No em dashes. None of: utilize, leverage, facilitate, in order to, prior to, subsequently, delve, landscape, ecosystem, several, a few.
+- No paragraph over six sentences. No sentence over 50 words. No em dashes. No vague durations ("several weeks," "a few days"); a loose count like "a few different scenarios" is fine. None of: utilize, leverage, facilitate, in order to, prior to, subsequently, delve, landscape, ecosystem.
 - No SQL, LookML, event or field schemas, tile layout, or Looker explore names.
 - State each fact once. Cross-reference by ID everywhere else.
 - Change log: one row, today's date, "Initial version", requester Danny Pedrini.

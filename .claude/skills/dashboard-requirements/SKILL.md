@@ -270,7 +270,7 @@ Ambiguous verdicts (`Fail (ambiguous)`) are rubric feedback. When the same eval 
 </observability>
 
 <iteration>
-**Version:** 1.5 | **Created:** 2026-09-10 | **Built with:** agent-architect, Full Process
+**Version:** 1.6 | **Created:** 2026-09-10 | **Built with:** agent-architect, Full Process
 
 | Version | Date | Change | Reason |
 |---|---|---|---|
@@ -280,6 +280,7 @@ Ambiguous verdicts (`Fail (ambiguous)`) are rubric feedback. When the same eval 
 | 1.3 | 2026-10-28 | E36 checks clauses inside kept rows; E04 and E16 honor recorded owner decisions; E23 normalizes the title; E25 and E27 calibration examples; E40 added; QA report-completeness step; Step 5 carries inventory caveats into gate-2; QA briefs ban file creation; suite rule that calibration examples never override gate decisions; E37 not-earned example; Structure group receives gate-1 in D and R for E24 | Provider Pay run: E36 passed three D rounds while two approved clauses were missing; E04 and E16 failed on Danny's recorded decisions; E23 ambiguous on a correct title; E25 and E27 varied on unchanged text; a per-provider alarm contradicted §3; one QA report skipped E36; one QA subagent wrote scratch files; an inventory caveat was lost at the gate-2 write-up; E24 checks extra sections against gate-1, which the Structure group was never routed |
 | 1.4 | 2026-10-29 | Orchestrator writes the document at Step 6; draft subagent brief retired; drafting rules moved to `references/drafting-rules.md`, re-read from disk at Step 6; inventory lenses stay subagents | Provider Pay run: the draft subagent dropped two approved gate-2 clauses (O1, A17) that reviewers caught at Step 8; run-specific rules had to be hand-written into its brief; draft QA round 1 failed 8 evals, 6 of them not explained by rubric gaps v1.3 fixed |
 | 1.5 | 2026-11-06 | `/compact` offer after the Gate 2 snapshot; drafting-only files and the voice exemplar load at Step 6; QA subagents read eval slices and the orchestrator no longer loads `evals.md`; one merged judgment subagent in D and R; `dashboard-qa` agent type for QA, lens, and trace subagents; reports saved verbatim by script; Mechanical checks and the trace skeleton run as scripts; evals-advisor runs in the foreground; E41 to E44 added | Token-efficiency plan (`AI-Reference-Materials/Claude-Code-and-Skills/Token-Spend/skill-plans/dashboard-requirements.md`): the Provider Pay create run carried Step 1 inputs and every reference on every later parent turn, and QA subagents each loaded the full eval file |
+| 1.6 | 2026-11-30 | Writing limits follow AGENTS.md: 6 sentences per paragraph and 50 words per sentence (E26, `drafting-rules.md`, `template.md`, `metric-taxonomy.md`, FM13a), and E22 fails vague durations ("several weeks") but not a loose count ("a few different scenarios"). E22 and E26 hashes re-pinned in `mechanical-checks.py`; E22's had gone stale when the patterns file moved on 2026-11-20, so E22 reported Fail (ambiguous) on every run since | Danny loosened the workspace checks to match his own writing (`danny-voice-exemplar.md`) and asked the skills to follow AGENTS.md |
 
 **Debugging guide**
 

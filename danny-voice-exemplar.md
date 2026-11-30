@@ -2,7 +2,7 @@
 
 **What this is:** Annotated excerpts from Danny's best writing, used as the positive definition of his voice. The forbidden-patterns file defines the floor (what must not appear); this file defines the target (what good sounds like).
 
-**Scope — read this before imitating:**
+**Scope (read this before imitating):**
 
 - **Apply to everything you write for Danny:** thinking-partner chat, Slack, stakeholder emails, strategy docs, PRDs, briefs, and specs. In spec-style docs, tables, IDs, and metadata follow their template, and the prose around them sounds like Danny.
 - **The Slack excerpts below** show his voice in short messages.
@@ -20,7 +20,7 @@ The private version of this file opens with a full doc exemplar: the summary of 
 
 Slack sends Danny wrote in the flow of work, added because they show his voice in work prose. Same rule as above: imitate the annotated moves, not the specifics. Each is Danny-confirmed as his own writing.
 
-### Work Excerpt 1 — Strategic reasoning (how he weighs an investment)
+### Work Excerpt 1: Strategic reasoning (how he weighs an investment)
 
 > I very, very much like running quick experiments like this to reduce our decision risk on bigger investments. My only question is how quickly and scrappily could we get "good enough" data on this–too much eng work for setup and instrumentation such that it meaningfully detracts from other priorities probably isn't worth it (though it doesn't sound like that needs to be the case here).
 >
@@ -32,13 +32,13 @@ Slack sends Danny wrote in the flow of work, added because they show his voice i
 
 - **Calibrated confidence per number.** The $1M is "in the neighborhood of" and the 40% AHT reduction is "the most sensitive assumption." Confidence is earned per claim, never applied as blanket certainty.
 - **Names the tradeoff before endorsing.** He likes the experiment and, in the same breath, flags that too much eng setup "probably isn't worth it." The argument moves by weighing, not asserting.
-- **Names the limit of the evidence before leaning on it.** He asks what's behind the 40% AHT reduction — telling you what the analysis can't support before he builds on it. This is the instinct that writes honest "risks and open questions" sections.
+- **Names the limit of the evidence before leaning on it.** He flags the 40% AHT reduction as maybe "thumb to the wind." That tells you what the analysis can't support before he builds on it. This is the instinct that writes honest "risks and open questions" sections.
 - **Pulls the frame up to the north star.** He lifts the conversation from cost savings to quality of care and the strategic vision without dismissing the cost case.
 - **Caveat, do not imitate:** "it goes without saying" is filler on Danny's own ban list. It survives here only because it's authentically his. In a written artifact, cut it.
 
 > **Source:** Danny Pedrini, Slack (Group DM with [Distinguished Engineer] and [Director of Product]), 2026-09-01. Danny-confirmed as his own writing.
 
-### Work Excerpt 2 — Framing an ask (how he opens a question to a group)
+### Work Excerpt 2: Framing an ask (how he opens a question to a group)
 
 > We're trying to strengthen our LLM prompts for AI-drafted messages with some of our very best real-life examples of messages for each of the following provider actions [initial prescribe, increase dose, decrease dose, repeat step, refer, send a message]. However, we don't want examples that are basically snippets, because that would largely inspire the AI to recreate snippets. Do such breathtaking messages exist and are they known? If not, I can come up with some creative ways of finding (e.g., providers whose messages score well on our evals) and/or creating such examples. Wanted to start with the brain power of this group first though.
 
@@ -51,7 +51,7 @@ Slack sends Danny wrote in the flow of work, added because they show his voice i
 
 > **Source:** Danny Pedrini, Slack (#project-galen-careops), 2026-09-01. Danny-confirmed as his own writing.
 
-### Work Excerpt 3 — Product feedback (how he critiques a design)
+### Work Excerpt 3: Product feedback (how he critiques a design)
 
 > I don't think the v2 quite gets at the problem we were trying to potentially solve for earlier today. We were (or I was) concerned that the pre-drafted message in the bottom-right corner might be confusing/misleading when the correct next action is prescriber/refer/flag/etc. rather than send a message. However, in this v2, that message is still visible, still potentially confusing/misleading. I think we'd more so want to see a version where no pre-generated AI draft is visible until the user clicks into the compose bar (which would then cause it to appear), signaling to the system that they're intending to send a message as their determined course of action.
 
@@ -63,7 +63,7 @@ Slack sends Danny wrote in the flow of work, added because they show his voice i
 
 > **Source:** Danny Pedrini, Slack (#ai-copilot-reccomendations), 2026-09-01. Danny-confirmed as his own writing.
 
-### Work Excerpt 4 — Outreach (how he opens a cold ask)
+### Work Excerpt 4: Outreach (how he opens a cold ask)
 
 > Hey [TPM]! I'm Danny, new Galen PM on [Director of Product]'s team. QQ for you - have you put pen to paper on any sort of testing, signoff, launch, and ramp plan for Complete the Chart? I checked with [teammate] and [Ivy PM] yesterday, and it sounds like nothing is written down yet. I want to make sure we have a shared plan that we're all aligned with. Happy to start something, but wanted to make sure you didn't already have something first.
 
@@ -76,7 +76,7 @@ Slack sends Danny wrote in the flow of work, added because they show his voice i
 
 > **Source:** Danny Pedrini, Slack (DM to [TPM]), 2026-08-26. Danny-confirmed as his own writing.
 
-### Work Excerpt 5 — Leadership comms (how he stands up a source of truth)
+### Work Excerpt 5: Leadership comms (how he stands up a source of truth)
 
 > [TPM] and I synced yesterday on the launch plan for Complete the Chart + EMR 2.0 (fka Phase 1), which is set to launch on 9/14.
 >
@@ -103,7 +103,7 @@ Slack sends Danny wrote in the flow of work, added because they show his voice i
 
 > **Source:** Danny Pedrini, Slack (#complete-the-chart), 2026-08-27. Danny-confirmed as his own writing.
 
-### Work Excerpt 6 — Sharing a work-in-progress (how he lowers the stakes on rough work)
+### Work Excerpt 6: Sharing a work-in-progress (how he lowers the stakes on rough work)
 
 > In case you find it interesting, I made [a prototype; password redacted] as a way to help me:
 >

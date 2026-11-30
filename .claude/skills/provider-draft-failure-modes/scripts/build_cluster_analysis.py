@@ -13,10 +13,21 @@ Section 3c lists the failure modes held without a ticket or dropped at Gate 3. T
 table covers every rated or counted trace. The CSV carries one row per rating plus one per
 non-rating evidence row (an edit, a failed judge verdict, a Slack report or a session mention),
 with a `source` column.
-Run from the round folder:  python3 -I <skill>/scripts/build_cluster_analysis.py
+
+An appendix entry for an earlier-round draft also prints the ratings that round's export holds
+on it, labeled with the round. They stay out of the trace table, the evidence table and the CSV,
+which hold this round's evidence only (v3.5).
+
+`--places <file>` masks place names: one term per line, each replaced whole word and
+case-insensitive with `[location]` in the trace appendix, the evidence table and the CSV. The
+file lives in the session scratchpad, never the repo. With no file, output is unchanged (v3.5).
+
+Run from the round folder:  python3 -I <skill>/scripts/build_cluster_analysis.py [--places <file>]
 """
 import collections
 import csv
+import glob
+import json
 import os
 import re
 import sys
@@ -32,6 +43,39 @@ import load_ratings as LR  # noqa: E402
 import report_defs as R  # noqa: E402
 import cluster_defs as CD  # noqa: E402
 import make_thread_blocks as MTB  # noqa: E402
+
+# ---- place masking (v3.5) ----
+_argv = sys.argv[1:]
+if _argv and (_argv[0] != "--places" or len(_argv) != 2):
+    print("usage: build_cluster_analysis.py [--places <file, one place term per line>]", file=sys.stderr)
+    sys.exit(2)
+PLACES = []
+if _argv:
+    try:
+        with open(_argv[1]) as _fh:
+            PLACES = sorted({l.strip() for l in _fh if l.strip()}, key=lambda t: (-len(t), t.lower()))
+    except OSError as _e:
+        print(f"build_cluster_analysis.py: cannot read places file {_argv[1]}: {_e.strerror}", file=sys.stderr)
+        sys.exit(2)
+# Longest term first, so "Target on Jefferson" masks whole before "Jefferson" alone. Words inside a
+# term match across any run of whitespace.
+PLACE_RE = re.compile(r"(?<!\w)(?:" + "|".join(r"\s+".join(map(re.escape, t.split())) for t in PLACES)
+                      + r")(?!\w)", re.I) if PLACES else None
+
+
+def mask(s):
+    return PLACE_RE.sub("[location]", s) if PLACE_RE and isinstance(s, str) else s
+
+
+class MaskedWriter:
+    """A csv writer that masks every cell on the place list before writing it."""
+
+    def __init__(self, writer):
+        self.writer = writer
+
+    def writerow(self, row):
+        self.writer.writerow([mask(c) for c in row])
+
 
 cfg = RC.load(os.path.join(ROOT, "round.json"))
 B = RC.batch_codes(cfg)
@@ -295,6 +339,7 @@ for b in B:
         m = re.search(r"\*Trace (tr-[0-9a-fA-F]{32})\s*·\s*Medication: ([^*·]*?)\s*(?:·|\*)", p)
         if m:
             meta[m.group(1)[:13]] = (m.group(1), ACT.get(b, b), m.group(2).strip())
+_this_round_traces = set(meta)
 _prior_text = {}
 for _full, (_path, _act) in RC.prior_round_exports(cfg).items():  # earlier-round traces a ticket cites (v2.4)
     if _path not in _prior_text:
@@ -353,6 +398,28 @@ for rt in LR.rating_rows("ratings.md"):
     ratings.append(dict(sheet_row=str(rt["sheet_row"]), label_id=rt["label_id"], trace=rt["trace"],
                           ref=rt["ref"], verdict=rt["verdict"], tags=rt["tags"],
                           text_type=rt["text_type"], text=rt["text"]))
+# Ratings an earlier round's export holds on a draft that is not in this round's export. The appendix
+# prints them with the round's name; the trace table, evidence table and CSV never count them (v3.5).
+prior_ratings = collections.defaultdict(list)
+_seen_labels = {rt["label_id"] for rt in ratings}
+_this_round_traces |= {rt["trace"][:13] for rt in ratings}
+for _d in RC.prior_round_dirs(cfg):
+    try:
+        with open(os.path.join(_d, "round.json")) as _fh:
+            _round_name = json.load(_fh).get("round") or os.path.basename(_d)
+    except (OSError, ValueError, AttributeError):
+        _round_name = os.path.basename(_d)
+    for _path in sorted(glob.glob(os.path.join(_d, "export", "*.md"))):
+        for _line in open(_path):
+            _m = LR.ROW_RE.match(_line.rstrip("\n"))
+            if not _m:
+                continue
+            _, _label, _trace, _ref, _verdict, _tags, _, _text = _m.groups()
+            if _trace[:13] in _this_round_traces or _label in _seen_labels:
+                continue
+            _seen_labels.add(_label)
+            prior_ratings[_trace[:13]].append(dict(round=_round_name, ref=_ref.strip(), verdict=_verdict,
+                                                   tags=_tags.strip(), text=_text.strip()))
 ref_rows = collections.defaultdict(list)
 for rid, r in rows.items():
     ref = col(r, "rating ref")
@@ -647,8 +714,10 @@ w("")
 w("{{SPLIT}}")
 w("## 6. Trace appendix (every draft cited above)", "",
   "Each entry: the messages shown to the model before the draft (most recent last), the full "
-  "draft, and every rating on that draft. Names are replaced with placeholders; nothing else is "
-  "changed. Reviewer comments are as recorded in the ratings, with some details shown as [redacted].", "")
+  "draft, and every rating on that draft. "
+  + ("Names are replaced with placeholders and places with [location]; nothing else is " if PLACES
+     else "Names are replaced with placeholders; nothing else is ")
+  + "changed. Reviewer comments are as recorded in the ratings, with some details shown as [redacted].", "")
 for tr in cited:
     full, act, med = meta.get(tr, (tr, "", ""))
     w(f'<a id="{tr}"></a>', "", f"### {tr} ({act})", "", f"- **Full trace ID:** `{full}`", f"- **Medication on the action:** {med}",
@@ -663,7 +732,10 @@ for tr in cited:
     for x in by_trace[tr]:
         txt = " ".join(x["text"].split()) or "(verdict only)"
         w(f"- {x['ref'].split(' · ')[0]} ({x['verdict'].upper()}, {x['ref'].split(' · ')[1]} UTC; tags: {x['tags'] or 'none'}): {txt}")
-    if not by_trace.get(tr):
+    for x in prior_ratings.get(tr, []):
+        txt = " ".join(x["text"].split()) or "(verdict only)"
+        w(f"- {x['ref'].split(' · ')[0]} ({x['verdict'].upper()}, {x['round']}, {x['ref'].split(' · ')[1]} UTC; tags: {x['tags'] or 'none'}): {txt}")
+    if not by_trace.get(tr) and not prior_ratings.get(tr):
         w("- Not rated; the evidence is in the failure-mode detail above.")
     w("")
 def rating_kind(x):
@@ -699,7 +771,7 @@ w(f"## 7. Evidence table (all {len(ratings) + len(extra)} evidence items)", "",
   "| Label ID | Trace ID | Source | Reviewer | Rated (UTC) | Verdict | Tags | Outcome |",
   "| --- | --- | --- | --- | --- | --- | --- | --- |")
 with open(CSV_FILE, "w", newline="") as fh:
-    cw = csv.writer(fh)
+    cw = MaskedWriter(csv.writer(fh))
     cw.writerow(["label_id", "trace_id", "action_type", "medication", "reviewer", "rated_at_utc", "verdict", "tags", "outcome", "failure_mode_tickets", "categories", "judge_pass_fail", "judge_notes", "source"])
     for x in ratings:
         full, act, med = meta.get(x["trace"][:13], (x["trace"], "", ""))
@@ -721,10 +793,13 @@ with open(CSV_FILE, "w", newline="") as fh:
 w("")
 prose = open("cluster_analysis_prose.md").read()
 ta, tb = "\n".join(OUT).split("{{SPLIT}}")
+tb = mask(tb)  # the trace appendix and the evidence table (v3.5)
 open(REPORT_FILE, "w").write(prose.replace("{{TABLES_A}}", ta).replace("{{TABLES_B}}", tb))
 if from_export:
     print(f"note: {len(from_export)} appendix entries take their messages and draft straight from the export, "
           "which no anonymizer has read; doc QA's name check must cover section 6")
 print("units", len(units), "cited traces", len(cited), "ratings", len(ratings), "other evidence rows", len(extra),
       "held", len(held), "appendix from export", len(from_export),
+      "earlier-round ratings in appendix", sum(len(prior_ratings.get(t, [])) for t in cited),
+      "place terms", len(PLACES),
       "dist filed", {k: d1[k][0] for k in ORDER}, "all", {k: d2[k][0] for k in ORDER})

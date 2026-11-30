@@ -268,12 +268,13 @@ When an eval returns an ambiguous Fail across runs, treat it as rubric feedback 
 </observability>
 
 <iteration>
-**Version:** 1.1 | **Created:** 2026-11-18 | **Built with:** agent-architect, Full Process | **Feedback:** `feedback-log.md` | **Design decisions:** `design-notes.md`
+**Version:** 1.2 | **Created:** 2026-11-18 | **Built with:** agent-architect, Full Process | **Feedback:** `feedback-log.md` | **Design decisions:** `design-notes.md`
 
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 1.0 | 2026-11-18 | Initial release | Built from the Feature X brief (Google Doc `10Tx82VVDOmAUDN8jw-uVNql_x-lbcw2rHFDjrXnoA1g`) and the template in `Templates/Feature-Brief-Template.md` |
 | 1.1 | 2026-11-18 | Generalized past the feasibility-check use: purpose and readers at intake and Gate 1, an insight step, a free options header, a reader-first G4 in place of evidence-first, and an Appendix menu in place of Feature X's list. Added Slack search and Code Explorer. | Danny: the skill was overfit to one example |
+| 1.2 | 2026-11-30 | Writing limits follow AGENTS.md: G5 allows 6 sentences per paragraph and 50 words per sentence, and `mechanical_check.py` fails vague durations ("several weeks") but not a loose count ("a few different scenarios") | Danny loosened the workspace checks to match his own writing (`danny-voice-exemplar.md`) and asked the skills to follow AGENTS.md |
 
 **Debugging guide**
 

@@ -154,7 +154,7 @@ QA subagents: included. Per Danny (Q3) and because the skill has more than three
 | FM11a | Required section missing, duplicated, reworded, or out of template order | High | Code | E01, E23 |
 | FM11b | Extra section present without a stated need | High | Judge | E24 |
 | FM12 | Cross-section redundancy: the same fact, rationale, or definition stated in full in more than one place | Medium | Judge | E25 |
-| FM13a | Over-long prose: a paragraph over four sentences or a sentence over 35 words | Medium | Code | E26 |
+| FM13a | Over-long prose: a paragraph over six sentences or a sentence over 50 words | Medium | Code | E26 |
 | FM13b | Prose carrying what the template puts in a table | Medium | Judge | E27 |
 | FM14 | Guardrail without alarm line: a guardrail row whose Good cell lacks a sourced threshold or `alarm threshold: [owner]` | High | Code | E28 |
 | FM15 | Baseline and target misplacement: Baseline and Target present outside Hero and Business outcomes, or absent there | Medium | Code | E29 |

@@ -98,7 +98,7 @@ Columns: Trace ID (full form) \| Action type \| Medication \| Ratings \| GOOD \|
 
 ### Trace appendix (one entry per cited trace)
 
-One `<a id="tr-xxxxxxxxxx"></a>` anchor plus a `### tr-xxxxxxxxxx (<action>)` heading per trace, holding: full trace ID, medication on the action, tickets it supports (every ticket in its trace table row's two ticket columns, so an earlier-round draft with no row this round still names its tickets), the messages before the draft (labeled *Patient* or *Provider / care team*, most recent last), the full draft, and every rating on that draft (reviewer, verdict, redacted comment). An unrated draft says so and points to the failure-mode detail. The messages and draft come from the trace's anonymized thread block. A trace with no block (an `Also:` trace, or one that backs only an existing ticket's rows) takes them from this round's or a `prior_rounds` export, and doc QA's name check covers those entries. When the source holds no messages before the draft, the entry says so. Names are anonymized; nothing else is changed, matching the filed tickets, except that a paragraph break right after an abbreviation such as "Dr." is rejoined, so "Dr. [Provider]" stays in one sentence. The thread blocks themselves keep the break. Every trace table anchor referenced in the failure-mode cards must resolve to a defined anchor here. Every trace with a reviewer-raised or mechanical-only failure mode needs an entry, except a spread-only draft missing from the ticket's own evidence list.
+One `<a id="tr-xxxxxxxxxx"></a>` anchor plus a `### tr-xxxxxxxxxx (<action>)` heading per trace, holding: full trace ID, medication on the action, tickets it supports (every ticket in its trace table row's two ticket columns, so an earlier-round draft with no row this round still names its tickets), the messages before the draft (labeled *Patient* or *Provider / care team*, most recent last), the full draft, and every rating on that draft (reviewer, verdict, redacted comment). For an earlier-round draft, that includes the ratings its `prior_rounds` export holds, each labeled with that round's name. Those ratings appear only in the appendix: the trace table, the evidence table, the CSV and the card counts hold this round's evidence only. An unrated draft says so and points to the failure-mode detail. The messages and draft come from the trace's anonymized thread block. A trace with no block (an `Also:` trace, or one that backs only an existing ticket's rows) takes them from this round's or a `prior_rounds` export, and doc QA's name check covers those entries. When the source holds no messages before the draft, the entry says so. Names are anonymized, and places on a confirmed list become `[location]` (see "Place masking" below). Nothing else is changed, matching the filed tickets, except that a paragraph break right after an abbreviation such as "Dr." is rejoined, so "Dr. [Provider]" stays in one sentence. The thread blocks themselves keep the break. Every trace table anchor referenced in the failure-mode cards must resolve to a defined anchor here. Every trace with a reviewer-raised or mechanical-only failure mode needs an entry, except a spread-only draft missing from the ticket's own evidence list.
 
 ### Evidence table and CSV
 
@@ -115,6 +115,14 @@ label_id,trace_id,action_type,medication,reviewer,rated_at_utc,verdict,tags,outc
 `outcome` holds the row's other destinations, semicolon-joined, and is blank when the row maps only to tickets. Its values are `coverage only (thumbs-only)`, `coverage only (no issue row)`, `input-issue`, `not a failure mode`, `logged`, `failure mode (held, no ticket)` and `failure mode (dropped by the product owner)`. A round built before v3.0 may still show `coverage only (audit, no issue)` on a legacy row. New rounds do not write it. A held failure mode is a real one deliberately not ticketed this round.
 
 `judge_pass_fail` and `judge_notes` start blank for the Evals team to fill. The in-document evidence table shows a narrower column set for readability (Label ID, Trace ID, Source, Reviewer, Rated (UTC), Verdict, Tags, Outcome); the CSV always carries the full header above. For the verdict scatter plot, filter the CSV to rows with a label ID.
+
+### Place masking
+
+A city, street or neighborhood tied to a patient is a location identifier under HIPAA Safe Harbor, so the report masks it. Run `build_cluster_analysis.py --places <file>`, with one place term per line. Each term is replaced, whole word and case-insensitive, with `[location]` in the trace appendix, the evidence table and the CSV, and the appendix intro then says places are replaced too.
+
+A longer term masks before a shorter one inside it. A store name (CVS, Safeway, Target) stays unless it is part of a listed term. With no file, the output is unchanged. The thread blocks and filed tickets are not changed.
+
+The round session builds the list: it scans the built report's appendix and the CSV for candidate places, shows Danny each one with its report line, and Danny confirms the list in chat. The file stays in the session scratchpad, never in the round folder or the repo, like the replaced-names list.
 
 ## Key findings to compute
 
@@ -135,7 +143,7 @@ Write these as data-grounded bullets, each recomputed from the built tables, nev
 - **Evidence strength.** Restate the 2+/1/mechanical-only split from the key findings, and that a mechanical spread figure not in a ticket's own evidence list has no appendix entry of its own.
 - **How priority was set.** State plainly that the filed priority reflects the failure mode's severity, how often it recurred, and the product owner's row-by-row call before filing. That call can differ from what the rubric scored. A one-off below the filing floor gets no ticket; it sits in the held list. Tell the reader to use category, not priority, as the clinical-severity signal.
 - **Reviewer list.** Name every reviewer and flag which one is the Care product reviewer (their own labeling comments are evidence too, not a conflict).
-- **Names-only anonymization.** State that messages and drafts appear in full with names replaced by placeholders, and that reviewer comments carry forward any `[redacted]` already in the ratings.
+- **Anonymization.** State that messages and drafts appear in full with names replaced by placeholders, and that reviewer comments carry forward any `[redacted]` already in the ratings. When the build masked places, also say that places are replaced with `[location]`.
 
 ## No session artifacts
 

@@ -458,11 +458,12 @@ Examples: Pass (a false-positive Fail under the original substring pattern), fro
 Type: pattern
 Source field: forbidden-writing-patterns.md § Hard verification searches; AGENTS.md § Writing, Mechanical
 Target field: full document
-Logic: Run each row: grep -c for the em dash character U+2014 (must be 0); grep -n "That's not"; grep -nE 'less a .* more a'; grep -nE "And that matters|That's the part everyone misses|Which is exactly the point"; grep -nE "It's the .* of"; grep -nE "^(Here's the thing|Let me be clear|The truth is|To be clear|I'll be honest)"; grep -nE '\b[0-9]+\s*(to|-)\s*[0-9]+\b', excluding matches inside `[Assumption: ...]` or `[estimate range]` tags, ISO dates matching `[0-9]{4}-[0-9]{2}-[0-9]{2}`, M/D/YY or M/D/YYYY dates matching `[0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4}`, and PRD section references matching `§[0-9]+(\.[0-9]+)?`; grep -niE '\b(several|a few|some time)\b' excluding matches inside `[Assumption: ...]` or `[estimate range]` tags; in the final paragraph and final three bullets grep -niE 'In short|At the end of the day|To summarize|In conclusion|Bottom line:'; grep -niE '\b(utilize|leverage|facilitate|in order to|prior to|subsequently|delve|landscape|ecosystem)\b'; grep -niE "It's worth noting|It's important to|Needless to say|At this point in time|moving forward|going forward". Any hit not covered by an explicit tag exception = FAIL; quote it.
+Logic: Run each row: grep -c for the em dash character U+2014 (must be 0); grep -n "That's not"; grep -nE 'less a .* more a'; grep -nE "And that matters|That's the part everyone misses|Which is exactly the point"; grep -nE "It's the .* of"; grep -nE "^(Here's the thing|Let me be clear|The truth is|To be clear|I'll be honest)"; grep -nE '\b[0-9]+\s*(to|-)\s*[0-9]+\b', excluding matches inside `[Assumption: ...]` or `[estimate range]` tags, ISO dates matching `[0-9]{4}-[0-9]{2}-[0-9]{2}`, M/D/YY or M/D/YYYY dates matching `[0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4}`, and PRD section references matching `§[0-9]+(\.[0-9]+)?`; grep -niE '\b(several|a few)\s+(\w+\s+){0,2}(minutes?|mins?|hours?|hrs?|days?|weeks?|months?|quarters?|sprints?|years?)\b|\bsome time\b' for vague durations only (a loose count such as "a few different scenarios" passes), excluding matches inside `[Assumption: ...]` or `[estimate range]` tags; in the final paragraph and final three bullets grep -niE 'In short|At the end of the day|To summarize|In conclusion|Bottom line:'; grep -niE '\b(utilize|leverage|facilitate|in order to|prior to|subsequently|delve|landscape|ecosystem)\b'; grep -niE "It's worth noting|It's important to|Needless to say|At this point in time|moving forward|going forward". Any hit not covered by an explicit tag exception = FAIL; quote it.
 ```
 
 **Source:** FM10
 **Added:** 2026-09-10
+**Revised:** 2026-11-30. The vague-quantity search matches vague durations only, so a loose count passes, to follow AGENTS.md.
 
 ---
 
@@ -524,7 +525,7 @@ Examples: Fail, from the December Provider Pay Model run: §1 said "O1 reruns ol
 
 ### E26: Over-Long Prose
 
-**Pass:** No prose paragraph exceeds four sentences and no sentence exceeds 35 words.
+**Pass:** No prose paragraph exceeds six sentences and no sentence exceeds 50 words.
 **Fail:** Any paragraph or sentence exceeds its limit.
 **Check type:** Code
 
@@ -532,12 +533,12 @@ Examples: Fail, from the December Provider Pay Model run: §1 said "O1 reruns ol
 Type: structural
 Source field: N/A
 Target field: prose blocks: consecutive non-blank lines not starting with |, #, >, or a list marker, including under-table notes
-Logic: For each prose block, split into sentences on [.!?] followed by a space or end of line, treating "e.g.", "i.e.", "vs.", "§", decimals, and "M/D/YY" dates as non-terminal. A bold lead that ends in a period counts as one sentence; a bold label that ends in a colon ("**Not sliced:**") opens the first sentence and does not count on its own, though its words count toward that sentence's 35. FAIL if any block has more than 4 sentences. For each sentence, count whitespace-separated tokens; FAIL if more than 35. Quote the offending block or sentence and its count.
+Logic: For each prose block, split into sentences on [.!?] followed by a space or end of line, treating "e.g.", "i.e.", "vs.", "§", decimals, and "M/D/YY" dates as non-terminal. A bold lead that ends in a period counts as one sentence; a bold label that ends in a colon ("**Not sliced:**") opens the first sentence and does not count on its own, though its words count toward that sentence's 50. FAIL if any block has more than 6 sentences. For each sentence, count whitespace-separated tokens; FAIL if more than 50. Quote the offending block or sentence and its count.
 ```
 
 **Source:** FM13a
 **Added:** 2026-09-10
-**Revised:** 2026-09-29. Bold-lead counting stated; in the Provider Drafts run E26 and E37 disagreed on it.
+**Revised:** 2026-09-29. Bold-lead counting stated; in the Provider Drafts run E26 and E37 disagreed on it. 2026-11-30: limits raised to 6 sentences and 50 words to follow AGENTS.md.
 
 ---
 

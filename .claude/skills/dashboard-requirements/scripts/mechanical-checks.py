@@ -36,9 +36,9 @@ LOGIC_HASHES = {
     "E08": "a72576e815f7bad25ac044eff15c89b6f90a1b3351428e6c849964f37f7f18b1",
     "E17": "bb9e01c3db033d6f1b566ae511dcd1a6b37a7351683d80b80fbf52d315c65ef7",
     "E21": "b17abdac5d82cd5a6f39a6d1bfe4efb011894473f99b0b31f0112ee99dac1807",
-    "E22": "2c907e9cb1199b55123faf4a0b7cdd4197975a998acb03faf4f55044b840d8a6",
+    "E22": "b04ad2f68dafe747aece959ecf607d5d0848f049fe995870723291d9b40fbafe",
     "E23": "4fdd7200b2e09a2031fb6b7dcf8d40a03b73ff633495689ac3297139730c6a83",
-    "E26": "7e7b1f19575f2d33afd78339b861e325d93bd9f28cf9283af80bf07674b2d876",
+    "E26": "72c98f392c9dddf3aef533703bd26a1337ad6e87fb9e82637791920101f2c2c4",
     "E28": "4da225d62b579c5238c77b440c79b634f8cf29d94a849fc00d593e829769c4f4",
     "E29": "6e0b3932e3792306fcabfff77e5b1ceefa0681584c7883bb8b5a35b49df3d44b",
     "E30": "ba0fa6d7aa1f3163262d28411b42d3274ca7551e33ce4c10fec28c8aa1a59e00",
@@ -280,7 +280,8 @@ def e22(ctx):
     scan("opener", r"^(Here[’']s the thing|Let me be clear|The truth is|To be clear|I[’']ll be honest)")
     scan("range", r"\b[0-9]+\s*(to|-)\s*[0-9]+\b",
          strip=[TAG.pattern, r"[0-9]{4}-[0-9]{2}-[0-9]{2}", r"[0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4}", r"§[0-9]+(\.[0-9]+)?"])
-    scan("vague quantity", r"\b(several|a few|some time)\b", re.I, strip=[TAG.pattern])
+    scan("vague duration", r"\b(several|a few)\s+(\w+\s+){0,2}(minutes?|mins?|hours?|hrs?|days?|weeks?|months?"
+         r"|quarters?|sprints?|years?)\b|\bsome time\b", re.I, strip=[TAG.pattern])
     blocks = prose_blocks(lines)
     bullets = [(n, line) for n, line in enumerate(lines, 1) if LIST_MARKER.match(line)][-3:]
     tail = ([(blocks[-1][0], blocks[-1][1])] if blocks else []) + bullets
@@ -345,13 +346,13 @@ def e26(ctx):
     bad = []
     for start, text in prose_blocks(ctx["lines"]):
         ss = sentences(text)
-        if len(ss) > 4:
+        if len(ss) > 6:
             bad.append(f"block at line {start}: {len(ss)} sentences: '{quote(text, 80)}'")
         for s in ss:
             words = len(s.split())
-            if words > 35:
+            if words > 50:
                 bad.append(f"line {start}: {words} words: '{quote(s, 80)}'")
-    return (FAIL, "; ".join(bad)) if bad else (PASS, "no prose block over 4 sentences, no sentence over 35 words")
+    return (FAIL, "; ".join(bad)) if bad else (PASS, "no prose block over 6 sentences, no sentence over 50 words")
 
 
 def e28(ctx):

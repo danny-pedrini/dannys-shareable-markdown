@@ -109,7 +109,7 @@ One-line lead: "[Build] is [one clause on what it does], randomized on [unit]." 
 | ----- | ------------ | ------- | -------------- |
 ```
 
-Arm assignment cell carries: the unit (member, provider, visit, or none), the control share, the ramp steps or `[TBD: Eng]`, and how the arm is recorded. Prose after the table is limited to the choices a careful reader would question: why this unit, why this ramp speed, known biases. Each paragraph opens with a bold lead and runs four sentences at most.
+Arm assignment cell carries: the unit (member, provider, visit, or none), the control share, the ramp steps or `[TBD: Eng]`, and how the arm is recorded. Prose after the table is limited to the choices a careful reader would question: why this unit, why this ramp speed, known biases. Each paragraph opens with a bold lead and runs six sentences at most.
 
 ### 2. Exposure and population
 
@@ -159,7 +159,7 @@ Four tiers, each with its fixed one-line lead and its table. IDs run A1 upward c
 
 **Alarm clause** on every guardrail row, one form only, in the Good cell: `↓ *(alarm if >20%; PRD §5.2)*` when a sourced threshold exists, or `↓ *(alarm threshold: [owner])*` when it does not (E28). The direction symbol may be ↑, ↓, or Hold.
 
-**Under-table notes.** Bold-led paragraphs under a table, four sentences maximum including the bold lead (E26), only for a definitional choice a careful reader would question. Rules and calibration examples are in `metric-taxonomy.md`.
+**Under-table notes.** Bold-led paragraphs under a table, six sentences maximum including the bold lead (E26), only for a definitional choice a careful reader would question. Rules and calibration examples are in `metric-taxonomy.md`.
 
 ### 3. Slices
 

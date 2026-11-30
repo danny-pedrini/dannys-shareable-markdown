@@ -89,7 +89,7 @@ A bare `TBD`, an unfilled `[owner]`, or an invented value is a failure (E33, E12
 
 ## Under-table notes
 
-A note earns its place when it explains a definitional choice a careful, informed reader would push back on, and it adds reasoning the row does not carry. Four sentences maximum, counting a bold lead that ends in a period as one, directly under the table it explains.
+A note earns its place when it explains a definitional choice a careful, informed reader would push back on, and it adds reasoning the row does not carry. Six sentences maximum, counting a bold lead that ends in a period as one, directly under the table it explains.
 
 Earned, from the Galen Phase 1 run:
 
