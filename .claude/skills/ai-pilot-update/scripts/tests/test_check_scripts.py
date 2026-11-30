@@ -175,7 +175,7 @@ CASES = [
     ("quote unattributed", "check_doc.py", {"update.md": [(" ([teammate], Nov 2)", "")]}, {}, [], "no (name, date) attribution"),
     ("quote misattributed", "check_doc.py", {"update.md": [("([teammate], Nov 2)", "([teammate], Nov 2)")]}, {}, [], "is attributed to ([teammate], Nov 2)"),
     ("quote conflict", "check_doc.py", {"interview-claims.md": [("| Re-asks | S-01 |", "| Re-asks | CONFLICT with S-01 notes |")]}, {}, [], "attribution conflict"),
-    ("bullet too long", "check_doc.py", {"update.md": [("We filed 6 tickets this week.", "We filed 6 tickets this week. Drafts improved. Providers noticed. The team agreed. Work continues.")]}, {}, [], "length: 6 sentences"),
+    ("bullet too long", "check_doc.py", {"update.md": [("We filed 6 tickets this week.", "We filed 6 tickets this week. Drafts improved. Providers noticed. The team agreed. Work continues. Metrics held.")]}, {}, [], "length: 7 sentences"),
     ("ramp date missing", "check_doc.py", {"feature.json": [('"2026-11-10"', '"2026-11-17"')]}, {}, [], "ramp: 1% of patients date Nov 17"),
     ("metric value unpublishable", "check_doc.py", {"update.md": [("Savings are", "Median handle time is 4.6 minutes. Savings are")]}, {}, [], "metrics: F-014"),
     ("gap without fix row", "check_doc.py", {"update.md": [("| Pricing and instruction clarity | Narrow checks |\n", "")]}, {}, [], "fix row 'Pricing and instruction clarity' is not in the eval-changes table"),
