@@ -69,6 +69,8 @@ Run every applicable check before you send. Do not deliver until all PASS. After
 
 **You must actually run the mechanical checks** (search the draft for forbidden patterns and plain-word bans). Treating a turn as too quick to check is a FAIL.
 
+Run them with `python3 tools/check_writing.py <file>`, or pipe a chat draft to it on stdin (add `--skip-quotes` when blockquotes hold quoted sources rather than your draft). Fix every FAIL, and rewrite a WARN only if it really is the pattern. The script only warns on sentence length, paragraph length, and rhythm, and it skips the other structural checks below and the compression-slop patterns, so those still need a read.
+
 **Universal (all output):**
 
 Structural (read the draft; answer yes/no):

@@ -27,7 +27,7 @@ Check every draft against this list before delivery. **Hard verification searche
 
 ## Hard verification searches
 
-Run these against the draft text before delivery. **PASS = zero matches** for each search, unless the row says otherwise.
+Run these against the draft text before delivery. **PASS = zero matches** for each search, unless the row says otherwise. `python3 tools/check_writing.py <file>` runs every row, plus Watch-for row #2. Rows #5 and #7 only warn, because they need a read to confirm.
 
 | #   | Search                                                                                     | How to run                                                                                                                                |
 | --- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -67,4 +67,4 @@ These patterns show up when a draft holds too many points and gets squeezed to f
 
 ## Living document
 
-Add a row when Danny catches a new pattern. This file is the living ban list.
+Add a row when Danny catches a new pattern. This file is the living ban list. If the new row can be searched, add it to `tools/check_writing.py` too.
