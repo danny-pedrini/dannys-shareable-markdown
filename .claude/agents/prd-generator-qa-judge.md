@@ -1,7 +1,7 @@
 ---
 name: prd-generator-qa-judge
 description: Independent QA judge for prd-generator runs. Reads one brief file of eval definitions, the artifact under test, and the ground-truth paths its launch prompt names, then writes one report to the run's qa-reports folder. Local files only; no MCP tools and no subagents. Use only when prd-generator's QA loop or handoff check launches it.
-model: claude-sonnet-5
+model: claude-sonnet-5-5
 tools: Read, Grep, Glob, Bash, Write
 ---
 

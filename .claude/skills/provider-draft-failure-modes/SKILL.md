@@ -20,7 +20,7 @@ CRITICAL. Follow without exception.
 
 NEVER:
 - File a ticket for an input issue (`references/rules-core.md`). File only the draft-controlled part of a mixed case.
-- File a new ticket below the filing floor (`references/priority-rubric.md` section 0): one counted instance is not enough unless it's severe safety. The only exception is a failure mode Danny moves to file at Gate 2. That includes a severe-safety failure mode with zero counted instances. Hold the rest as `held` rows in the evidence ledger. An evidence comment on a covering ticket stays allowed.
+- File a new ticket below the filing floor (`references/priority-rubric.md` section 0): one counted instance in this round's sample is not enough unless it's severe safety. Drafts from earlier rounds never count toward the floor or the level. The only exception is a failure mode Danny moves to file at Gate 2. That includes a severe-safety failure mode with zero counted instances. Hold the rest as `held` rows in the evidence ledger. An evidence comment on a covering ticket stays allowed.
 - File, comment, edit or label anything in Jira before Gate 3 approval for that row, or file the batch before Danny passes Gate 4. After filing, change a filed ticket only through the Amend steps.
 - File a ticket at any priority other than the one Danny set at Gate 3, or file one twice. Before retrying a failed create, check Jira for a partial create.
 - Make a dedup call without a full read of the ticket's description, every comment and its Development field.
@@ -195,7 +195,7 @@ When Gate 3 approves no new ticket, skip items 1 to 3 and the filing in item 4. 
 ## STEP 6: Evals, trace and delivery
 
 1. **Evals.** Run `run_evals.py --scratch <scratchpad> --trace <trace path>` and spawn the E13 judge subagent on the bodies and the report appendix. Update Last Result in `evals.md`.
-2. **Trace.** Compile the trace with `python3 -I <skill>/scripts/compile_trace.py --out <skill>/observability/traces/YYYY-MM-DD_HHMM_<slug>.json --meta <meta.json> --evals <evals.json>`, then append one line to `<skill>/observability/invocation-log.jsonl`, per `trace-schema.md`. Write the meta file's summaries and observations from the files in the round folder, never from memory.
+2. **Trace.** Compile the trace with `python3 -I <skill>/scripts/compile_trace.py --out <skill>/observability/traces/YYYY-MM-DD_HHMM_<slug>.json --meta <meta.json> --evals <evals.json>`, then append one line to `<skill>/observability/invocation-log.jsonl`, per `trace-schema.md`. Write the meta file's summaries and observations from the files in the round folder, never from memory. E16 reads the trace, so compile once without `--evals`, run the evals with `--trace`, then compile again with `--evals`.
 3. **Verify.** Spawn the verification subagent; it sets `verified: true` or lists what is wrong. Fix and re-verify once.
 4. **Deliver.** Present:
    - tickets filed (count by priority, key range) and comments posted;
@@ -252,7 +252,7 @@ A run that stops before Step 6 still appends a log line with `outcome` set to `p
 </observability>
 
 <iteration>
-**Version:** 3.6 | **Built:** 2026-10-21, from Round 3 (Project-Galen/Phase-3/Discovery/Round-3-Failure-Modes/) and the Round 1.5 machinery it reused.
+**Version:** 3.7 | **Built:** 2026-10-21, from Round 3 (Project-Galen/Phase-3/Discovery/Round-3-Failure-Modes/) and the Round 1.5 machinery it reused.
 
 | Version | Date | Change | Reason |
 | --- | --- | --- | --- |
@@ -274,6 +274,7 @@ A run that stops before Step 6 still appends a log line with `outcome` set to `p
 | 3.4 | 2026-11-30 | `build_cluster_analysis.py` fixes to the Evals report. An appendix entry's Tickets line also reads its trace table row, so an earlier-round draft names its tickets. The Expected line keeps the ticket's source links, and a bracketed source name with no URL takes it from the ticket's Sources list. A card prints a repeated quote line once with its count; evidence counts are unchanged. The appendix rejoins a paragraph break after "Dr." and similar abbreviations; `make_thread_blocks.py` is unchanged, so thread blocks and filed tickets keep theirs. Non-rating CSV rows write `n/a` as the ledger does. `cluster-report-spec.md` says each. | Provider Pilot Week 3 Step 5 doc QA round 2 |
 | 3.5 | 2026-11-30 | `build_cluster_analysis.py` fixes to the Evals report. An appendix entry for an earlier-round draft prints the ratings that round's export holds on it, labeled with the round; the trace table, evidence table, CSV and card counts still hold this round's evidence only. New `--places <file>` option masks each listed place term, whole word and case-insensitive, as `[location]` in the trace appendix, the evidence table and the CSV; with no file the output is unchanged. The list lives in the session scratchpad. `cluster-report-spec.md` says both and where the list comes from. | Provider Pilot Week 3 Step 5 doc QA round 3: the 5 Week 2 entries read "Not rated" despite a BAD rating each, and three drafts named a city or street, a location identifier under HIPAA Safe Harbor (Danny, chat, 2026-11-30) |
 | 3.6 | 2026-11-30 | Writing limits follow AGENTS.md. `ticket-qa-briefs.md` allows 6 sentences per paragraph and 50 words per sentence and bans vague durations instead of all vague quantities. `check_tickets.py` fails vague durations ("several weeks") and no longer fails a loose count ("a few different scenarios"). | Danny loosened the workspace checks to match his own writing (`danny-voice-exemplar.md`) and asked the skills to follow AGENTS.md |
+| 3.7 | 2026-11-30 | Counts, band, filing floor and level come from the round's own sample. A matched held ledger row adds nothing to them. `build_cluster.py` shows its earlier-round drafts apart, and its hold flag still goes to Gate 2. `priority-rubric.md` sections 0 and 2, `clustering-and-dedup.md` section 15 and `evidence-ledger.md` say so. `log_check.py` fails when `STATUS.md` holds Gate 2 or Gate 3 decisions and `run-log.md` has no `gate_answered` for that gate. A gate handled without a table still gets both events. New `scripts/compile_trace.py` compiles the Step 6 trace. A `retry_ok` whose resource differs now matches on step, server and tool, and the trace says so. `run_evals.py`: Jira keys are only real project prefixes. E11 uses them, E28 and E29 read the table under the heading, E9 counts `PD-` rows, and E22 splits judges on commas outside parentheses. | Provider Pilot Week 3 Step 6 ended with 7 failing evals. Danny, chat, 2026-11-30: "We want to file tickets for those things that are common in a given sample, not all samples combined." This replaces the 2026-11-22 ruling, which kept the floor cumulative |
 </iteration>
 
 <final_reminder>

@@ -308,7 +308,7 @@ authority did its job — do not manufacture findings, but do not rubber-stamp e
 
 ## Step 2.4: Question synthesizer
 
-Dispatch with **`model: claude-5-5-haiku`** — this agent originates no judgment, it only consolidates.
+Dispatch with **`model: claude-haiku-4-5`** — this agent originates no judgment, it only consolidates.
 
 Consolidate all open questions from the specs, their per-spec audits, and the cross-spec audit into one file: `prototypes/<feature>/.pipeline/reviews/_gate-2-questions.md`. Group by what the answer unblocks. Surface any requested **contract addition** (a spec needing a cross-cutting item the authority does not define) as its own group — those block the most downstream work.
 

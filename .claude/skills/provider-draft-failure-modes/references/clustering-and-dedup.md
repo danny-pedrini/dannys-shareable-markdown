@@ -199,7 +199,7 @@ Per memory `gate-tables-plain-language`: say what changes and why. Never present
 - "Providers" gives the count, and says "one provider" when every counted instance comes from one.
 - "Sources" names the source kinds behind the counted drafts in plain words, such as "thumbs-downs, edits".
 - "Dedup status" names the category in plain words and, where relevant, the ticket it relates to and why (for example "New: no existing ticket restricts this content to a personal diagnosis" or "Re-eval: a fix merged the same day drafts were generated; needs confirming it shipped").
-- "Filing call" says why in words, such as "hold: seen once, efficiency" or "file: 3 drafts from 2 providers, minor safety". A ledger match says which ledger row it matched and what it added.
+- "Filing call" says why in words, such as "hold: seen once, efficiency" or "file: 3 drafts from 2 providers, minor safety". A ledger match says which ledger row it matched and how many earlier-round drafts that row holds, which never change the call.
 
 **Held-items table** (columns: failure mode | severity class | counted instances | why held | evidence comment target | rounds waited). One row per `hold` FM and per prior `held` ledger row no FM matched, so the product owner sees every `held` row the ledger will carry.
 
@@ -213,10 +213,10 @@ Never put a row ID, rule ID, or decision-item ID into any table without also say
 
 ## 15. Held failure modes and the evidence ledger
 
-A held failure mode stays visible across rounds as a `held` row in the evidence ledger (`evidence-ledger.md`), so a second occurrence files. There is no separate watch list and no legacy seed: the 2026-11-10 ledger seeding covered Round 1.5, Round 3 and both Provider Pilot Round 1 passes.
+A held failure mode stays visible across rounds as a `held` row in the evidence ledger (`evidence-ledger.md`), so a repeat shows. It files only when one round's own evidence clears the floor (`priority-rubric.md` section 2). There is no separate watch list and no legacy seed: the 2026-11-10 ledger seeding covered Round 1.5, Round 3 and both Provider Pilot Round 1 passes.
 
 **The prior list (Step 1).** `ledger_tool.py prior` writes `watch-list-prior.md` from the ledger's `held` rows. Item is the ledger ID, such as `L-132`. Gate 1 shows the held rows and how many rounds each has waited.
 
-**Matching (2c).** Check every FM against every `watch-list-prior.md` item with the merge test (section 1), and record each match in `WATCH` by ledger ID. A match adds the item's counted drafts and providers, counting each once (`priority-rubric.md` section 2). Drafts match on `tr-` plus the first 8 hex characters. A match whose item carries a hold flag goes to the product owner at Gate 2, never straight to filing.
+**Matching (2c).** Check every FM against every `watch-list-prior.md` item with the merge test (section 1), and record each match in `WATCH` by ledger ID. A match adds nothing to this round's counts; `failure-modes.md` shows the item's earlier-round drafts apart (`priority-rubric.md` section 2). Drafts match on `tr-` plus the first 8 hex characters. A match whose item carries a hold flag goes to the product owner at Gate 2, never straight to filing.
 
 **The new rows.** After Step 4 the ledger writer adds each held FM as a `held` row, including ones with zero counted instances (they add nothing to a later count), or adds the FM's evidence to the row it matched (`evidence-ledger.md` section 5). A matched FM that still holds stays on the same row with both rounds' evidence. A matched FM that files turns the row's Status to `filed`. `build_cluster.py` writes no watch-list.md.

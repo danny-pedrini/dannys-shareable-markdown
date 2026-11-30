@@ -43,7 +43,7 @@ Three tables under the headings `## 1. Summary`, `## 2. Evidence` and `## 3. Not
 
 `filed`, `held`, `P3`, `closed` or `re-run pending`.
 
-- `held` means unticketed and below the filing floor. Add the topic after a colon when a held topic applies (`held: price`). A new issue below the floor never becomes a ticket and never becomes P3: it stays a `held` row until it recurs.
+- `held` means unticketed and below the filing floor. Add the topic after a colon when a held topic applies (`held: price`). A new issue below the floor never becomes a ticket and never becomes P3: it stays a `held` row until one round's own evidence clears the floor.
 - `P3` applies only to an existing ticket below the floor, set to "P3 - Everything Else" (Jira id 10004) after Danny approves the list. No round creates a ticket at P3.
 - `closed` covers Done and Won't Do tickets. A closed ticket stays in the ledger only when a later round matched it (a Regression or a re-eval comment).
 - `re-run pending` marks a ticket whose evidence is from an earlier model and waits for a re-run on the current one.
@@ -52,7 +52,7 @@ Three tables under the headings `## 1. Summary`, `## 2. Evidence` and `## 3. Not
 
 1. Run `python3 -I <skill>/scripts/ledger_tool.py check <ledger>`. A non-zero exit stops the step until the ledger is fixed.
 2. Run `python3 -I <skill>/scripts/ledger_tool.py prior <ledger> watch-list-prior.md`. It writes the prior list from the `held` rows, with the ledger ID as the Item. No subagent writes the prior list.
-3. Matching at 2c is unchanged (`clustering-and-dedup.md` section 15): `WATCH` names ledger IDs. A match adds the row's counted drafts and providers, counting each once.
+3. Matching at 2c follows `clustering-and-dedup.md` section 15: `WATCH` names ledger IDs. A match adds nothing to this round's counts, and `failure-modes.md` shows the row's earlier-round drafts apart (`priority-rubric.md` section 2). The ledger's own band and level are a record across rounds, not a filing input.
 4. At Gate 2 and in Step 6, the held list and "rounds waited" come from the ledger's `held` rows.
 
 ## 5. Writing it (after Step 4, and after Gate 3 when nothing files)

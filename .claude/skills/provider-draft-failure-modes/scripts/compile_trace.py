@@ -19,8 +19,9 @@ headers in export/*.md), ledger_rows, failure_modes, input_issues, tickets_plann
 PD- IDs in ticket-plan.md), tickets_filed (T- and PD- rows in filing-ledger.md), comments.
 
 A `retry_ok` marks the prior `mcp_error` with the same step, server, tool and resource recovered.
-When no error matches on all four, it marks every earlier unrecovered error with the same step,
-server and tool, and the trace `observations` names each loosened match.
+When no error matches on all four, it marks the latest earlier unrecovered error with the same step,
+server and tool, and the trace `observations` names each loosened match. A `step_end` with no
+earlier `step_start` takes its own time as `started`, and `observations` says so.
 """
 import argparse
 import datetime
@@ -85,12 +86,11 @@ def compile_log(events):
     mcp, stops, subs, qas, loosened = [], [], [], [], []
     for ts, step, ev, f in events:
         if ev in ("step_start", "step_end") and step not in steps:
-            steps[step] = {"step": step, "started": ts if ev == "step_start" else None,
-                           "finished": None, "outcome": "partial"}
+            steps[step] = {"step": step, "started": ts, "finished": None, "outcome": "partial"}
             order.append(step)
-        if ev == "step_start" and steps[step]["started"] is None:
-            steps[step]["started"] = ts
-        elif ev == "step_end":
+            if ev == "step_end":
+                loosened.append(f"step '{step}' has a step_end at {ts} with no earlier step_start; started is set to that time")
+        if ev == "step_end":
             steps[step]["finished"] = ts
             steps[step]["outcome"] = f.get("outcome", "partial")
         elif ev == "mcp_error":
@@ -103,7 +103,8 @@ def compile_log(events):
             for e in exact:
                 e["recovered"] = True
             if not exact:
-                loose = [e for e in mcp if (e["step"], e["server"], e["tool"]) == key and not e["recovered"]]
+                # Loosened match: only the latest earlier unrecovered error on the same step, server and tool.
+                loose = [e for e in mcp if (e["step"], e["server"], e["tool"]) == key and not e["recovered"]][-1:]
                 for e in loose:
                     e["recovered"] = True
                     loosened.append(f"the {ts} retry_ok ({step}, {key[1]}, {key[2]}) marks the {e['ts']} mcp_error "
@@ -179,7 +180,7 @@ def main():
         counts["tickets_approved"] = counts["tickets_filed"]
         notes.append("tickets_approved is taken from tickets_filed because the meta file gave no count.")
     if loosened:
-        notes.append("Loosened retry_ok matches: " + "; ".join(loosened) + ".")
+        notes.append("Compile notes: " + "; ".join(loosened) + ".")
     waiting = [g["gate"] for g in gates if g["presented"] and not g["answered"]]
     if waiting:
         print(f"WARN: {', '.join(waiting)} presented with no gate_answered; the run is waiting at a gate "
@@ -214,7 +215,7 @@ def main():
         trace["eval_results"] = json.load(open(a.evals))
     json.dump(trace, open(a.out, "w"), indent=2)
     print(f"wrote {a.out}: {len(steps)} steps, {len(gates)} gates, {len(mcp)} mcp errors "
-          f"({sum(e['recovered'] for e in mcp)} recovered, {len(loosened)} by a loosened match), "
+          f"({sum(e['recovered'] for e in mcp)} recovered), {len(loosened)} compile notes, "
           f"{len(stops)} stops, {len(subs)} subagents, {len(qas)} qa rounds; counts {counts}")
     return 0
 

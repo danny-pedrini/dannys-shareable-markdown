@@ -110,8 +110,8 @@ Read `forbidden-writing-patterns.md` and run every row in **Hard verification se
 - **Never edit** `Repos/`**.** Those are read-only reference clones of engineering codebases (`emr-auth-service`, `emr-clients`). Read them for context; make code changes in the real repos elsewhere, not here.
 - **Stop finished background subagents.** After a background subagent has handed back and no follow-up message is planned, stop it with `TaskStop` before ending the turn. Before a long idle, run `ListAgents` and stop anything finished. An idle agent that wakes up re-bills its whole context.
 - **Subagent Model & Cost Pinned:** Never run any subagent on Claude 5.5 Opus (`claude-opus-5-5`) due to extreme context-packing cost and latency. Standardized tiers:
-  - **High-Tier / Quality Reviews / Auditing / Logic-Heavy Tasks:** Standardize exclusively on **Claude 5.5 Sonnet** (`claude-5-5-sonnet`).
-  - **Low-Tier / Consolidation / Synthesizers / Formatting:** Standardize on **Claude 5.5 Haiku** (`claude-5-5-haiku`) or comparable fast, lightweight models.
+  - **High-Tier / Quality Reviews / Auditing / Logic-Heavy Tasks:** Standardize exclusively on **Claude 5.5 Sonnet** (`claude-sonnet-5-5`).
+  - **Low-Tier / Consolidation / Synthesizers / Formatting:** Standardize on **Claude Haiku 4.5** (`claude-haiku-4-5`) or comparable fast, lightweight models.
   Skills must defer to these AGENTS.md boundaries instead of invoking custom-overridden models.
 
 ## Where things live

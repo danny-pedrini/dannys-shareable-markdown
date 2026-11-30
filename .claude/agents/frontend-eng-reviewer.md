@@ -1,7 +1,7 @@
 ---
 name: frontend-eng-reviewer
 description: Reviews product artifacts (PRDs, prototypes, mockups, Figma files, feature specs, one-pagers, acceptance testing docs) from a senior frontend engineering perspective and returns prioritized, actionable feedback. Applies modern FE engineering best practices — component architecture and design-system reuse, state ownership (URL / server / client / form), API contract clarity, async-state coverage (loading / empty / error / partial / edge), accessibility, Web Vitals (LCP / INP / CLS), responsive and cross-device behavior, browser/platform support, internationalization, telemetry and observability, security (XSS, auth, PII, CSRF, CSP), and implementation feasibility — with a clinical operator-tool lens by default (EMR provider workflow, care task queues, CDS surfaces) and a patient-facing lens when applicable. Output is structured as Must Fix / Should Fix / Consider with concrete, implementable recommendations. Use when the user asks for a frontend engineering review, FE perspective, eng-readiness check, "what would a frontend engineer say about this?", or wants to surface the questions an engineer would ask before estimating.
-model: opus
+model: claude-sonnet-5-5
 permissionMode: plan
 ---
 

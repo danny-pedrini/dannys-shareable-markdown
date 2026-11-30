@@ -2,7 +2,7 @@
 
 Every eval runs at Step 6 against the final round folder, the Jira state recorded by filing QA, and the run trace. Code evals run as `python3 -I <skill>/scripts/run_evals.py` from the round folder; it prints one `E<n> PASS|FAIL|NOT MEASURABLE <detail>` line per eval (E1 to E39) and exits non-zero on any FAIL. E13 is the only judge eval; the orchestrator spawns it as a subagent.
 
-"Bodies" means `bodies/*.md` (the filed descriptions). "Comments" means the comment bodies in `ticket-comments.md` for comments posted per `comment-ledger.md`. "Report prose" means `cluster_analysis_prose.md`. "Report" means the built report file named in `round.json`. "Jira key" means a `<PREFIX>-<n>` token whose prefix is the `round.json` `jira` project, MLENG, or a prefix in a Key column of `existing-tickets.md`. Drug and code names such as GLP-1 and ICD-10 are not keys, and neither are session IDs such as FM-, T-, PD-, CR- and L- rows.
+"Bodies" means `bodies/*.md` (the filed descriptions). "Comments" means the comment bodies in `ticket-comments.md` for comments posted per `comment-ledger.md`. "Report prose" means `cluster_analysis_prose.md`. "Report" means the built report file named in `round.json`. "Jira key" means a `<PREFIX>-<n>` token whose prefix is the `round.json` `jira` project, MLENG, or a prefix in a Key column of `existing-tickets.md`. Drug and code names such as GLP-1 and ICD-10 are not keys, and neither are round artifact IDs such as FM-, T-, PD-, CR- and L- rows.
 
 ## Active Evals
 
@@ -16,9 +16,9 @@ Every eval runs at Step 6 against the final round folder, the Jira state recorde
 | E6 | Render-check graduation signal | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
 | E7 | No input issue filed | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
 | E8 | Filed only what was approved, at the approved priority | Generalization | Code | 2026-10-21 | Not measurable (Pilot Week 3: no `Your call: keep Pn` lines filled in the review sheet) |
-| E9 | Filed once | Generalization | Code | 2026-10-21 | Fail (Pilot Week 3, 2026-11-30: the epic query finds 12 children and the check counts 11 `T-` rows; the Task PD-1 has no `T-` row; 0 duplicates) |
+| E9 | Filed once | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3 temp copy, v3.7 re-run 2026-11-30: 12 epic children, 11 `T-` rows and 1 `PD-` row) |
 | E10 | No filing over a covering ticket | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
-| E11 | Every dedup call rests on a full read | Generalization | Code | 2026-10-21 | Fail (Pilot Week 3, 2026-11-30: dedup files carry no `Read:` lines in the fixed format) |
+| E11 | Every dedup call rests on a full read | Generalization | Code | 2026-10-21 | Fail (Pilot Week 3 temp copy, v3.7 re-run 2026-11-30: QCARE-218 and QCARE-60 are named in `dedup-verdicts.md` with no dedup `Read:` line; dedup QA reread both) |
 | E12 | Replaced names absent | Generalization | Code | 2026-10-21 | Not measurable (Pilot Week 3: no names file; it lived in an earlier session's scratchpad) |
 | E13 | No person name left in thread sections | Generalization | Judge | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30: 0 names in 12 bodies and 121 appendix entries; 1 possible, reviewer initials) |
 | E14 | No session artifacts | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
@@ -29,14 +29,14 @@ Every eval runs at Step 6 against the final round folder, the Jira state recorde
 | E19 | Body length within Jira's limit | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
 | E20 | Writing checklist | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
 | E21 | No conflict-flag ticket while the scope is off | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
-| E22 | Report categories and judges are valid | Generalization | Code | 2026-10-21 | Fail (Pilot Week 3, 2026-11-30: a comma inside a judge's parenthetical splits it, so "partly)" is not found) |
-| E23 | Filing floor | Generalization | Code | 2026-11-06 | Pass (Pilot Week 3, 2026-11-30) |
-| E24 | Held one-offs recorded | Generalization | Code | 2026-11-06 | Pass (Pilot Week 3, 2026-11-30: 70 held failure modes, all on the ledger) |
-| E25 | Recommendation follows the scale | Generalization | Code | 2026-11-06 | Fail (Pilot Week 3, 2026-11-30: T-2 files at P2 on this round's drafts per Danny's 2026-11-22 ruling; the rubric, counting carried-over drafts, gives P1) |
+| E22 | Report categories and judges are valid | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3 temp copy, v3.7 re-run 2026-11-30) |
+| E23 | Filing floor | Generalization | Code | 2026-11-06 | Pass (Pilot Week 3, 2026-11-30). Fail on a v3.7 rebuild of a temp copy: T-9, T-10 and T-11 cleared the floor only on Week 2 drafts |
+| E24 | Held one-offs recorded | Generalization | Code | 2026-11-06 | Pass (Pilot Week 3, 2026-11-30: 70 held failure modes, all on the ledger). Fail on a v3.7 rebuild of a temp copy: FM-09, FM-14, FM-36, FM-37 and FM-69 become holds and the ledger records them as filed or commented |
+| E25 | Recommendation follows the scale | Generalization | Code | 2026-11-06 | Pass on a v3.7 rebuild of a Pilot Week 3 temp copy, 2026-11-30 (T-2 scores P2 on this round's drafts). Fail on the round's own `failure-modes.md`, built under v3.6 |
 | E26 | No nested subagents | Generalization | Code | 2026-11-06 | Pass (Pilot Week 3, 2026-11-30) |
-| E27 | Resume continuity | Generalization | Code | 2026-11-06 | Fail (Pilot Week 3, 2026-11-30: `STATUS.md` holds Gate 2 answers and `run-log.md` has no `gate_answered` line for Gate 2) |
-| E28 | Dedup QA reread coverage | Generalization | Code | 2026-11-06 | Fail (Pilot Week 3, 2026-11-30: keys cited in the dedup verdicts have no row in a dedup QA "Tickets read" table, including non-Jira terms such as GLP-1) |
-| E29 | Format checker key coverage | Generalization | Code | 2026-11-06 | Fail (Pilot Week 3, 2026-11-30: GLP-1, ICD-10 and PD-1 are missing from "Jira keys verified") |
+| E27 | Resume continuity | Generalization | Code | 2026-11-06 | Fail (Pilot Week 3 temp copy, v3.7 re-run 2026-11-30: `STATUS.md` holds Gate 2 answers and `run-log.md` has no `gate_answered` line for Gate 2; a real gap, and `log_check.py` now fails on it at the gate) |
+| E28 | Dedup QA reread coverage | Generalization | Code | 2026-11-06 | Pass (Pilot Week 3 temp copy, v3.7 re-run 2026-11-30: 129 keys reread) |
+| E29 | Format checker key coverage | Generalization | Code | 2026-11-06 | Pass (Pilot Week 3 temp copy, v3.7 re-run 2026-11-30: 42 keys verified) |
 | E30 | Evidence ledger consistent and complete | Generalization | Code | 2026-11-10 | Pass (Pilot Week 3, 2026-11-30) |
 | E31 | No new ticket filed at P3 | Generalization | Code | 2026-11-10 | Pass (Pilot Week 3, 2026-11-30) |
 | E32 | Thread blocks never split a URL or a word | Generalization | Code | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |

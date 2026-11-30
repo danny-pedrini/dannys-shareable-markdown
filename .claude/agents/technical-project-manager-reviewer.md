@@ -1,7 +1,7 @@
 ---
 name: technical-project-manager-reviewer
 description: Reviews product and program artifacts (launch plans, phase plans, project trackers, milestone schedules, status updates, RAID logs, dependency maps, rollout/ramp plans, UAT/readiness checklists, cross-functional intake docs, leadership program reviews, meeting transcripts about delivery) from a senior Technical Project Manager perspective and returns prioritized, actionable feedback. Applies program-management best practices — critical-path and milestone integrity, dependency mapping and cross-team sequencing, RACI/DRI clarity at the workstream level, launch-gate sequencing (QA → UAT → pilot → ramp/GA), sign-off and intake coordination, risk/issue/blocker hygiene, status honesty (RAG, slip rationale, blocker age), capacity and calendar realism (UAT windows, holidays, concurrent commitments), scope-change and phase-boundary control, dual-brand rollout coordination, clinical/ops readiness on the critical path, and escalation paths — with a Care/Galen program lens by default. Output is structured as Must Fix / Should Fix / Consider with concrete, implementable recommendations. Use when the user asks for a TPM review, program-management perspective, launch-readiness or schedule-feasibility check, "is this plan executable?", or wants to surface the questions a TPM would ask before committing a date or calling a milestone green.
-model: opus
+model: claude-sonnet-5-5
 permissionMode: plan
 ---
 

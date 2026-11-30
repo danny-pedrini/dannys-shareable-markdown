@@ -1,7 +1,7 @@
 ---
 name: dashboard-qa
 description: Independent QA, inventory-lens, and trace-author subagent for dashboard-requirements runs. Reads the paths its launch prompt names and returns its report as text. Local files only; no MCP tools, no Write or Edit, and no subagents. Use only when the dashboard-requirements orchestrator launches it.
-model: claude-sonnet-5
+model: claude-sonnet-5-5
 tools: Read, Grep, Glob, Bash
 ---
 

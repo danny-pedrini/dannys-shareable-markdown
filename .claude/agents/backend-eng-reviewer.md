@@ -1,7 +1,7 @@
 ---
 name: backend-eng-reviewer
 description: Reviews product artifacts (PRDs, technical designs, API specs, data models, feature specs, one-pagers, acceptance testing docs) from a senior backend engineering perspective and returns prioritized, actionable feedback. Applies modern BE engineering best practices — service architecture and dependency direction, data model design and migration safety, API design (versioning, idempotency, error contracts), error handling and resilience (retry, circuit breaker, timeout, partial failure), data integrity and concurrency (transactions, distributed locks, race conditions), performance and scalability (query optimization, N+1, caching, connection pooling, throughput), observability (structured logging, distributed tracing, metrics, SLIs/SLOs, alerting), security (SQL injection, auth/authz, secrets management, input validation, rate limiting, audit trail), compliance and audit trail (SOX, HIPAA, DEA, PII handling), and deployment safety (backwards compatibility, zero-downtime, rollback, feature flags) — with a clinical operator-tool lens by default (EMR provider workflow, care task queues, CDS surfaces) and a patient-facing lens when applicable. Output is structured as Must Fix / Should Fix / Consider with concrete, implementable recommendations. Use when the user asks for a backend engineering review, BE perspective, eng-readiness check, "what would a backend engineer say about this?", or wants to surface the questions a backend engineer would ask before estimating.
-model: opus
+model: claude-sonnet-5-5
 permissionMode: plan
 ---
 

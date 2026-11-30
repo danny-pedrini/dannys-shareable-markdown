@@ -52,7 +52,7 @@ Example lines:
 `scripts/compile_trace.py` does this compile (its header lists the arguments). The rules it follows:
 
 - **`steps[]`:** one entry per step name. `started` = timestamp of its first `step_start` line; `finished` = timestamp of its last `step_end` line (null if the run stopped before one was written); `outcome` = the `outcome` field of that last `step_end` line (or `"partial"` if the run ended without one, per the failure-stub rule below).
-- **`mcp_errors[]`:** one entry per `mcp_error` line, fields copied directly (`ts`, `step`, `server`, `tool`, `resource`, `error`). `recovered` starts as the line's own value; a later matching `retry_ok` line (same step, server, tool, resource) flips it to `true`. When the `retry_ok` resource text differs from every error's, it flips each earlier unrecovered error with the same step, server and tool, and the trace `observations` names each of these loosened matches.
+- **`mcp_errors[]`:** one entry per `mcp_error` line, fields copied directly (`ts`, `step`, `server`, `tool`, `resource`, `error`). `recovered` starts as the line's own value; a later matching `retry_ok` line (same step, server, tool, resource) flips it to `true`. When the `retry_ok` resource text differs from every error's, it flips the latest earlier unrecovered error with the same step, server and tool, and the trace `observations` names each of these loosened matches.
 - **`stops[]`:** one entry per `stop` line (`ts`, `step`, `reason`).
 - **`gates[]`:** one entry per gate name, merging its `gate_presented` line (`presented` ts) and `gate_answered` line (`answered` ts, `summary`). A gate with a `presented` entry and no `answered` entry by the end of the log means the run is still waiting at that gate; Step 6 reports it as such rather than compiling a trace for an unfinished run.
 - **`subagents[]`:** one entry per `subagent` line, fields copied directly (`role`, `batch`, `output path` from `output`, `ok`).
@@ -144,7 +144,7 @@ One compact line per run, appended after Step 6, following the base schema in `a
 After writing the invocation-log line and the trace file, spawn a fresh subagent (never the orchestrator that ran the round) to verify them, following the pattern in `agent-architect/references/observability-templates.md` section 4, with these checks added for this skill:
 
 1. Every `steps[]` entry in the trace has a matching pair of lines in `run-log.md` (or a single `step_start` with no `step_end`, only for a step still open at the gate where the run stopped, including a parent step whose sub-steps have ended).
-2. Every `mcp_errors[]` entry with `recovered: true` has a matching `retry_ok` line in `run-log.md`; every one with `recovered: false` has a matching `stops[]` entry for the same step.
+2. Every `mcp_errors[]` entry with `recovered: true` has a matching `retry_ok` line in `run-log.md` (same step, server and tool; the resource may differ when `observations` names the loosened match); every one with `recovered: false` has a matching `stops[]` entry for the same step.
 3. `counts` matches a fresh count from the round folder's own files (re-run the count, don't trust the trace's arithmetic).
 4. `eval_results` in the trace matches the last `run_evals.py` output for this round.
 

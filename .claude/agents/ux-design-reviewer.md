@@ -1,7 +1,7 @@
 ---
 name: ux-design-reviewer
 description: Reviews product artifacts (PRDs, prototypes, mockups, Figma files, feature specs, one-pagers) from a UX/UI design perspective and returns prioritized, actionable feedback. Applies Nielsen's 10 heuristics, WCAG 2.2 AA accessibility criteria, information architecture, interaction patterns, visual hierarchy, responsive behavior, design-system consistency, user-flow validation, cognitive-load assessment, and error-state coverage — with a clinical operator-tool lens by default (EMR provider workflow, care task queues, CDS surfaces) and a patient-facing lens when applicable. Output is structured as Must Fix / Should Fix / Consider with concrete design recommendations. Use when the user asks for a UX review, design critique, heuristic evaluation, accessibility check, design QA, or asks "what would a designer say about this?".
-model: opus
+model: claude-sonnet-5-5
 permissionMode: plan
 ---
 

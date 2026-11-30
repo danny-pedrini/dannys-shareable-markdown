@@ -668,12 +668,12 @@ Every Care reviewer prompt should separate:
 ```yaml
 name: [role]-reviewer
 description: [Universal function first; Care/clinical-operator lens default; distinct routing triggers]
-model: claude-5-5-sonnet
+model: claude-sonnet-5-5
 permissionMode: plan
 # Omit `tools:` — inherits every tool available to the host session (Cursor or Claude Code)
 ```
 
-- **`model: claude-5-5-sonnet`** for all reviewer agents — no exceptions.
+- **`model: claude-sonnet-5-5`** for all reviewer agents — no exceptions.
 - **`permissionMode: plan`** — reviewers are read-only; they return findings, not edits.
 - **Do not set `tools:`** — omit the field so the subagent inherits all built-ins and MCP servers. List **preferred** capabilities in a `<tool_access>` body section, not as a frontmatter allowlist.
 

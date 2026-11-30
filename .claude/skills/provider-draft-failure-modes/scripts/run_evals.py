@@ -839,7 +839,7 @@ def run_log_sessions():
 def jira_prefixes():
     """Jira project prefixes this round can cite: the round.json `jira` project, the old MLENG
     project, and every prefix in a Key column of existing-tickets.md. A prefix that appears only in
-    prose (GLP-1, ICD-10) or as a session ID (FM-, T-, PD-, CR-, L-, batch-code rows) is not one."""
+    prose (GLP-1, ICD-10) or as a round artifact ID (FM-, T-, PD-, CR-, L-) is not one."""
     pre = {"MLENG"}
     proj = (RC.load("round.json").get("jira") or {}).get("project")
     if proj:
@@ -852,15 +852,15 @@ def jira_prefixes():
     return pre - ARTIFACT_PREFIXES
 
 
-_PREFIXES = None
+_PREFIXES = {}  # round folder -> prefixes, so an importer that changes folder gets fresh ones
 
 
 def jira_keys(text):
     """Jira keys in text: `<PREFIX>-<n>` tokens whose prefix is a real project (jira_prefixes())."""
-    global _PREFIXES
-    if _PREFIXES is None:
-        _PREFIXES = jira_prefixes()
-    return {k for k in re.findall(r"\b[A-Z][A-Z0-9]*-\d+\b", text or "") if k.split("-")[0] in _PREFIXES}
+    pre = _PREFIXES.get(os.getcwd())
+    if pre is None:
+        pre = _PREFIXES[os.getcwd()] = jira_prefixes()
+    return {k for k in re.findall(r"\b[A-Z][A-Z0-9]*-\d+\b", text or "") if k.split("-")[0] in pre}
 
 
 def table_under(text, name):

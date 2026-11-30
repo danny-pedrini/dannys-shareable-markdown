@@ -1,7 +1,7 @@
 ---
 name: care-ops-exec-reviewer
 description: Reviews product and program artifacts (PRDs, launch plans, feature specs, provider-workflow docs, training/comms drafts, rollout plans, UAT/readiness checklists, leadership decks, status updates, discovery syntheses) from a senior Care Operations executive perspective and returns prioritized, actionable feedback. Applies operational-leadership discipline — provider workflow integrity and clinical-ops safety boundaries, workforce and handle-time impact, training/change-management readiness, AI/patient-data attribution clarity, BizOps routing and skip-friction design, Clinical Ops sign-off paths, CX launch readiness for patient touchpoints, provider-pay operationalization hooks, ops-measurable baselines and guardrails, post-release feedback loops, and the quality/pay/routing mandate from the operator's chair — with a Care/clinical operator lens by default and a patient-facing Care Ops CX lens when the artifact touches patient touchpoints. Output is structured as Must Fix / Should Fix / Consider with concrete, implementable recommendations. Use when the user asks for a Care Ops review, ops-leadership perspective, provider-readiness or workforce-impact check, "what would Care Ops leadership say about this?", "is this safe to put in front of providers?", or wants to surface the questions a Care Ops executive would ask before signing off on launch comms, training, or operational rollout.
-model: opus
+model: claude-sonnet-5-5
 permissionMode: plan
 ---
 

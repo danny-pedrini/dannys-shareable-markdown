@@ -11,6 +11,7 @@ Two things set a failure mode's level. **Severity** comes from its **worst credi
 > **Source:** Severity-and-frequency scale, filing floor and counting rules: Danny, chat, 2026-11-05 (`Project-Galen/Phase-3/Launch/Failure-Mode-Rules-Skill-Fix-Handoff.md` sections 1, 2 and 5).
 > **Source:** Level changes (severe-safety one-off to P1; minor-safety recurring to P2; minor-safety common stays P1): Danny, chat, 2026-11-10 (skill v2.2).
 > **Source:** Eval-only rule (5 or more distinct eval-judge drafts are common), the P3 rule (existing tickets below the floor only, never a new ticket) and the evidence ledger replacing the watch list: Danny, chat, 2026-11-10 (skill v2.3).
+> **Source:** Counts, band, floor and level come from the round's own sample: Danny, chat, 2026-11-30 (skill v3.7): "We shouldn't be filing tickets based on failure modes identified in previous rounds because, by that logic, every failure mode would eventually become a P1 bug ticket, which does not make sense. We want to file tickets for those things that are common in a given sample, not all samples combined."
 
 ## 0. The scale, the filing floor and the safety or efficiency label (rewritten 2026-11-05, skill v2.0; levels changed 2026-11-10, skill v2.2)
 
@@ -25,7 +26,7 @@ Section 1 defines the classes. Section 2 defines counted drafts, counted instanc
 **The filing floor.** One instance of an issue is not grounds for a new ticket unless it's severe safety. Below the floor, the call is hold.
 
 - **Scope.** The floor applies to Bugs, Regressions included. It doesn't apply to decision items (section 3). It applies after the consolidation rule: failure modes that share one fix location and one expected behavior pool their counted drafts, instances and providers before the call, counting each draft and provider once.
-- **Hold.** No new ticket. The failure mode is recorded as a `held` row in the evidence ledger (`evidence-ledger.md`), which the next round reads, so a second occurrence files. An item with the price-hold flag goes to the product owner at Gate 2 instead of filing. An evidence comment on an open ticket that covers it stays allowed where it helps.
+- **Hold.** No new ticket. The failure mode is recorded as a `held` row in the evidence ledger (`evidence-ledger.md`), which shows how often it has come back. A later round files it only when that round's own evidence clears the floor. An item with the price-hold flag goes to the product owner at Gate 2 instead of filing. An evidence comment on an open ticket that covers it stays allowed where it helps.
 - **No counted instance.** Zero counted instances is band `none`. When the worst credible instance is severe safety, the failure mode shows at Gate 2 for the product owner's call. It is filed only on that go. Below severe safety, it holds and adds nothing to a later round's count.
 
 **Every ticket carries a `safety` or an `efficiency` label**, in addition to the round's labels in `round.json`. `safety` goes on severe-safety and minor-safety tickets. `efficiency` goes on efficiency-or-quality tickets, including those at P1 because they're common. Pre-fill the label in the ticket plan and show the list at Gate 3 so Danny can flip any.
@@ -95,7 +96,7 @@ Not on the list: a legacy row with Evidence basis `inferred`. Scripts read it as
 
 **Providers.** The distinct providers credited through counted drafts or sessions. Every row whose Reviewer is `unresolved` credits the same one provider, never one per draft; `sender_n` and `provider_n` handles count as written. An unmatched interview session handle stays its own provider (`ledger-schema.md` section 2a). Gate 2 flags every failure mode whose counted instances all come from one provider.
 
-**Ledger matches.** When a failure mode matches a `held` row in the evidence ledger, the row's counted instances and providers add to this round's, counting each draft and provider once.
+**Ledger matches.** When a failure mode matches a `held` row in the evidence ledger, the row's drafts and providers do not add to this round's counts. Counts, band, filing floor and level all come from this round's sample. Otherwise every failure mode that keeps coming back would end up a P1. `failure-modes.md` shows the row's earlier-round drafts separately so the product owner sees the repeat, and a hold flag on the row still sends the failure mode to Gate 2.
 
 **Bands.** One-off is exactly 1 counted instance. Recurring is 2+. Common is 5+ counted drafts with 2+ distinct providers credited through counted drafts; providers credited only through sessions don't count toward the 2. Zero counted instances is band `none`.
 

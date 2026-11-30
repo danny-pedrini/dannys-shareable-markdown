@@ -227,7 +227,7 @@ Append one line to `.claude/skills/idea-to-prototype/observability/invocation-lo
 
 ## Step 4.7: Independent trace authorship
 
-Spawn an independent subagent with **`model: claude-5-5-sonnet`** to author the trace by inspecting artifacts on disk. The orchestrator NEVER writes the trace — only the subagent does. Independent authorship exists because the orchestrator has cognitive momentum from running the pipeline and would confirm its own gate compliance uncritically.
+Spawn an independent subagent with **`model: claude-sonnet-5-5`** to author the trace by inspecting artifacts on disk. The orchestrator NEVER writes the trace — only the subagent does. Independent authorship exists because the orchestrator has cognitive momentum from running the pipeline and would confirm its own gate compliance uncritically.
 
 Tiering is safe here because the work is structured inspection against a fixed schema plus a JSONL cross-check — every finding is checkable against disk. Do NOT narrow this agent's *scope* to save cost; the full trace has caught real errors in the orchestrator's self-report, including a wrong `duration_s` and a wrong timezone offset on a prior run.
 

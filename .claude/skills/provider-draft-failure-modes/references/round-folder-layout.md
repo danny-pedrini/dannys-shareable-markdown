@@ -371,7 +371,7 @@ its reason, such as `hold: seen once, efficiency`. Beyond the four calls, the sc
 `merged` for an absorbed FM, `pending dedup` for an FM that clears the floor while its `STATUS`
 is empty, and `-` on a pre-v2.0 round.
 Any `|` inside a status or flags value prints as `;`. Each FM's detail adds Severity class,
-Counts, Filing call and Watch-list match lines, and a Spread line when spread is listed but not
+Counts, Filing call and Watch-list match lines, an Earlier rounds (not counted) line on a matched FM, and a Spread line when spread is listed but not
 yet backed.
 
 ```
