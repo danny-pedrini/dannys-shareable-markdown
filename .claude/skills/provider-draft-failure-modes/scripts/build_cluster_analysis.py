@@ -31,6 +31,7 @@ from mechanical_check import ledger_rows, col  # noqa: E402
 import load_ratings as LR  # noqa: E402
 import report_defs as R  # noqa: E402
 import cluster_defs as CD  # noqa: E402
+import make_thread_blocks as MTB  # noqa: E402
 
 cfg = RC.load(os.path.join(ROOT, "round.json"))
 B = RC.batch_codes(cfg)
@@ -224,7 +225,13 @@ if os.path.exists("ticket-comments.md"):
         if not m:
             continue
         body = "\n".join(l for l in b.split("\n")[1:] if not re.match(r"- (Source failure mode|Purpose)\b", l)).strip()
-        comments[m.group(2)] = (m.group(3).strip(), body)
+        pm = re.search(r"^- Purpose:\s*(.*)$", b, re.M)
+        comments[m.group(2)] = (m.group(3).strip(), body, pm.group(1).strip().lower() if pm else "")
+
+
+def paragraphs(body):
+    """A comment's paragraphs, without the `---` separators that end each comment block."""
+    return [p.strip() for p in body.split("\n\n") if p.strip() and not re.fullmatch(r"-{3,}", p.strip())]
 
 for item in R.EXISTING:
     uid = item["unit"]
@@ -296,6 +303,34 @@ for b in B + ["EARLIER"]:
         m = re.match(r"### `(tr-[0-9a-fA-F]{10})`", part)
         if m:
             blocks[m.group(1)] = part.strip()
+# A cited trace with no thread block (an Also: trace, or one that backs an existing ticket's
+# ledger rows only) gets its messages and draft from the export, this round's or a prior round's,
+# rendered the way make_thread_blocks.py renders them (v3.3).
+export_rec = {}
+for b in B:
+    for _full, _txt in MTB.export_records(b).items():
+        export_rec[_full[:13]] = (_full, ACT.get(b, b), _txt)
+for _full, (_path, _act) in RC.prior_round_exports(cfg).items():
+    if _full[:13] not in export_rec:
+        _txt = MTB.records_from_text(_prior_text.get(_path) or open(_path).read()).get(_full)
+        if _txt:
+            export_rec[_full[:13]] = (_full, _act, _txt)
+from_export = []  # traces whose appendix text came from the export instead of a thread block
+
+
+def block_text(tr):
+    """The messages-and-draft block for a trace, without its heading line, or None."""
+    if tr in blocks:
+        blk = blocks[tr]
+    elif tr in export_rec:
+        blk = MTB.block_for(*export_rec[tr])
+        from_export.append(tr)
+    else:
+        return None
+    body = blk.split("\n", 1)[1].strip() if "\n" in blk else ""
+    # An export with no prior messages leaves the section empty; say so instead.
+    return re.sub(r"(\*\*Messages before the draft\*\*)\s*\n\s*(?=\*\*Draft\*\*)",
+                  r"\1\n\nNone in the source data for this draft.\n\n", body)
 
 # ---- ratings ----
 ratings = []
@@ -333,8 +368,23 @@ for rt in ratings:
     rt["dest"] = sorted({dest_label(r) for r in rids}) or ["coverage only (no issue row)"]
 
 
+def evidence_rows(u):
+    """The unit's row IDs, one per evidence item as the CSV counts them: ledger rows that share a
+    trace and a rating ref are one rating (one CSV row), so only the first of them is kept."""
+    seen, out = set(), []
+    for r in u["rows"]:
+        if r not in rows:
+            continue
+        t, ref = col(rows[r], "trace id"), col(rows[r], "rating ref").strip()
+        k = (t[:13], ref) if K.is_trace(t) and ref else r
+        if k not in seen:
+            seen.add(k)
+            out.append(r)
+    return out
+
+
 def stats(u):
-    rs = [rows[r] for r in u["rows"] if r in rows]
+    rs = [rows[r] for r in evidence_rows(u)]
     # Only real traces count as drafts. A feedback-session row carries a session reference in the
     # Trace ID column (for example "session-2026-10-29"), which is not a draft.
     traces = sorted({col(r, "trace id")[:13] for r in rs if col(r, "trace id").startswith("tr-")})
@@ -441,9 +491,14 @@ for k in ORDER:
         if u["t"] and u["t"] in tick:
             prob, exp, _ = tick[u["t"]]
         elif u["key"] in comments:
-            body = comments[u["key"]][1]
-            prob = body.split("\n\n")[0]
-            exp = re.split(r"\n\n", body)[-1]
+            _, body, purpose = comments[u["key"]]
+            paras = paragraphs(body)
+            prob = paras[0] if paras else ""
+            exp = paras[-1] if paras else ""
+            # A re-eval comment opens with the fix's merge and deploy record, not the failure, so the
+            # card states the failure from the failure mode's own behavior line (v3.3).
+            if "re-eval" in purpose:
+                prob = " ".join(fm[f].get("behavior", "") for f in u["fms"] if f in fm).strip() or prob
         else:
             prob = exp = ""
         w(f"##### [{unit_label(uid)}]({JIRA}{u['key']}): {u['title']}", "",
@@ -454,14 +509,14 @@ for k in ORDER:
           f"- **Evidence:** {len(traces)} draft(s); reviewers {', '.join(f'{a} ({b})' if b > 1 else a for a, b in revs.items()) or 'none'}; verdicts {', '.join(f'{a} {b}' for a, b in verd.items()) or 'none'}; " + (", ".join(f"{a} {b}" for a, b in ev.items()) or "mechanical count only") + (f". **Mechanical spread:** {spread}" if spread else "") + ".",
           f"- **Counted drafts by source:** {by_source_str(u)}.",
           "- **Traces:** " + ", ".join(f"[{x}](#{x})" for x in traces), "")
-        for r in u["rows"]:
-            if r not in rows:
-                continue
+        for r in evidence_rows(u):
             Rr = rows[r]
             q = col(Rr, "verbatim reviewer quote") if not K.is_audit(Rr) else col(Rr, "atomic issue")
             q = " ".join(q.split())
             q = re.sub(r"\s*\((?:[^()]*\bCR-[^()]*)\)", "", q)
             q = re.sub(r"\s*\b(?:added|amended|moved) in 2[a-d]\b[^.;)]*", "", q).strip()
+            if not q:
+                q = "edited the draft, no note" if K.basis(Rr).startswith("provider-edit") else "no note"
             w(f"  - `{col(Rr, 'trace id')[:13]}` {who_label(Rr)}: {q[:400]}{' ...' if len(q) > 400 else ''}")
         w("")
 
@@ -478,7 +533,11 @@ for fid, f in fm.items():
     if fid in in_unit or call.startswith("merged") or (fid not in dropped_fms and call.startswith(("file", "comment"))):
         continue
     why = call.split(":", 1)[1].strip() if call.startswith(("hold", "product owner")) else "no ticket this round"
-    if call.startswith("product owner"):
+    # failure-modes.md words a recorded product-owner call with its gate name, a session term this
+    # reader is never given; the report states the call in plain words (v3.3).
+    if re.search(r"\bGate \d", why):
+        why = "held by the product owner" if call.startswith("hold") else "for the product owner"
+    elif call.startswith("product owner"):
         why = f"for the product owner: {why}"
     if fid in dropped_fms:
         why = "dropped by the product owner"
@@ -487,7 +546,7 @@ for fid, f in fm.items():
                  RC.col(s, "providers") or "", why))
 w("### 3c. Held or dropped without a ticket", "",
   f"{len(held)} failure modes got no ticket and no comment this round."
-  + (" Held ones are recorded in the evidence ledger, so a second occurrence files."
+  + (" A held failure mode carries to later rounds, so it gets a ticket if it shows up again."
      if hasattr(CD, "SEVERITY") else ""), "",
   "| Failure mode | Action types | Severity class | Counted drafts | Providers | Why |",
   "| --- | --- | --- | --- | --- | --- |")
@@ -508,8 +567,10 @@ for f, ts in SPREAD_BACKED.items():
     if f in in_unit:
         for t in ts:
             by_trace.setdefault(t, [])
+for t in cited:  # every draft a ticket card cites, rated or not (v3.3)
+    by_trace.setdefault(t, [])
 w(f"## 4. Trace table (all {len(by_trace)} drafts)", "",
-  "One row per draft that was rated or backs a counted failure mode. The last two columns are "
+  "One row per draft that was rated, backs a counted failure mode, or is cited on a ticket card. The last two columns are "
   "empty for the Evals team to fill with judge results.", "",
   "| Trace ID | Action type | Medication | Ratings | GOOD | BAD | Reviewers (verdict) | Failure modes a reviewer or eval judge raised | Failure modes from mechanical count only | Other outcomes | Judge pass/fail | Judge notes |",
   "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
@@ -566,10 +627,11 @@ for tr in cited:
     full, act, med = meta.get(tr, (tr, "", ""))
     w(f'<a id="{tr}"></a>', "", f"### {tr} ({act})", "", f"- **Full trace ID:** `{full}`", f"- **Medication on the action:** {med}",
       "- **Tickets:** " + ", ".join(sorted({unit_label(row_unit[r]) for r in row_unit if r in rows and col(rows[r], 'trace id')[:13] == tr})), "")
-    if tr in blocks:
-        blk = blocks[tr].split("\n", 1)[1].strip()
+    blk = block_text(tr)
+    if blk:
         w(blk.replace("**Messages before the draft**", "**Messages before the draft (most recent last)**"), "", "**Ratings on this draft**", "")
     else:
+        warn(f"{tr}: no thread block and no export record, so its appendix entry has no messages or draft")
         w("**Ratings on this draft**", "")
     for x in by_trace[tr]:
         txt = " ".join(x["text"].split()) or "(verdict only)"
@@ -599,9 +661,13 @@ for rid, r in rows.items():
     extra.append(dict(full=full, act=act, med=med, rv=rv, verdict=col(r, "verdict").upper(),
                       tags=col(r, "error tag"), dest=[d], kind=kind))
 
+_kinds = [k for k in ("edits", "evals", "slack", "interviews") if any(x["kind"] == k for x in extra)]
+_words = [{"edits": "edit", "evals": "failed judge verdict", "slack": "Slack report",
+           "interviews": "session mention"}[k] for k in _kinds]
+_also = (", ".join(_words[:-1]) + " or " + _words[-1]) if len(_words) > 1 else "".join(_words)
 w(f"## 7. Evidence table (all {len(ratings) + len(extra)} evidence items)", "",
-  f"One row per rating, plus one per edit, failed judge verdict, Slack report or session mention "
-  f"that no rating carries. The same rows are in `{CSV_FILE}`.", "",
+  "One row per rating" + (f", plus one per {_also} that no rating carries" if _also else "")
+  + f". The same rows are in `{CSV_FILE}`.", "",
   "| Label ID | Trace ID | Source | Reviewer | Rated (UTC) | Verdict | Tags | Outcome |",
   "| --- | --- | --- | --- | --- | --- | --- | --- |")
 with open(CSV_FILE, "w", newline="") as fh:
@@ -628,6 +694,9 @@ w("")
 prose = open("cluster_analysis_prose.md").read()
 ta, tb = "\n".join(OUT).split("{{SPLIT}}")
 open(REPORT_FILE, "w").write(prose.replace("{{TABLES_A}}", ta).replace("{{TABLES_B}}", tb))
+if from_export:
+    print(f"note: {len(from_export)} appendix entries take their messages and draft straight from the export, "
+          "which no anonymizer has read; doc QA's name check must cover section 6")
 print("units", len(units), "cited traces", len(cited), "ratings", len(ratings), "other evidence rows", len(extra),
-      "held", len(held),
+      "held", len(held), "appendix from export", len(from_export),
       "dist filed", {k: d1[k][0] for k in ORDER}, "all", {k: d2[k][0] for k in ORDER})
