@@ -2,7 +2,7 @@
 
 Every eval runs at Step 6 against the final round folder, the Jira state recorded by filing QA, and the run trace. Code evals run as `python3 -I <skill>/scripts/run_evals.py` from the round folder; it prints one `E<n> PASS|FAIL|NOT MEASURABLE <detail>` line per eval (E1 to E39) and exits non-zero on any FAIL. E13 is the only judge eval; the orchestrator spawns it as a subagent.
 
-"Bodies" means `bodies/*.md` (the filed descriptions). "Comments" means the comment bodies in `ticket-comments.md` for comments posted per `comment-ledger.md`. "Report prose" means `cluster_analysis_prose.md`. "Report" means the built report file named in `round.json`.
+"Bodies" means `bodies/*.md` (the filed descriptions). "Comments" means the comment bodies in `ticket-comments.md` for comments posted per `comment-ledger.md`. "Report prose" means `cluster_analysis_prose.md`. "Report" means the built report file named in `round.json`. "Jira key" means a `<PREFIX>-<n>` token whose prefix is the `round.json` `jira` project, MLENG, or a prefix in a Key column of `existing-tickets.md`. Drug and code names such as GLP-1 and ICD-10 are not keys, and neither are session IDs such as FM-, T-, PD-, CR- and L- rows.
 
 ## Active Evals
 
@@ -174,14 +174,14 @@ Logic: join on draft ID; FAIL per mismatch.
 
 ### E9: Filed once
 
-**Pass:** the final epic-wide JQL recorded in `qa-step4.md` returned exactly as many issues created by this run as `filing-ledger.md` has rows, with no two sharing a summary.
+**Pass:** the final epic-wide JQL recorded in `qa-step4.md` returned exactly as many issues created by this run as `filing-ledger.md` has `T-` and `PD-` rows, with no two sharing a summary.
 **Fail:** a count mismatch or a duplicate summary.
 **Check type:** Code-based
 
 ```check
 Type: comparison
 Source field: qa-step4.md line "Epic query: <n> issues, <d> duplicate summaries"
-Target field: filing-ledger.md row count
+Target field: filing-ledger.md rows whose Draft is T-<n> (a Bug) or PD-<n> (a Product Discovery Task)
 Logic: FAIL if n differs from the row count or d > 0.
 ```
 
@@ -211,7 +211,7 @@ Logic: FAIL per filed FM with another category.
 
 ```check
 Type: comparison
-Source field: Jira keys in dedup-verdicts.md (regex [A-Z]+-\d+)
+Source field: Jira keys in dedup-verdicts.md
 Target field: "Read:" lines in dedup/*.md
 Logic: FAIL per key with no Read line or with "description no".
 ```
@@ -379,7 +379,7 @@ Logic: FAIL per filed FM with kind conflict-flag while the scope is off.
 Type: pattern
 Source field: cluster-report-spec.md category list; judge doc judge names
 Target field: report_defs.py units
-Logic: FAIL per invalid value.
+Logic: FAIL per invalid value. A judge list splits on commas outside parentheses, so "doctor_relationship (template feel, partly)" is one judge.
 ```
 
 **Source:** evals advisor, design time (autonomous Step 5 categorization). **Added:** 2026-10-21
@@ -459,7 +459,7 @@ Logic: FAIL per later session without the resume text, and per recorded gate wit
 ```
 
 **Source:** token-efficiency plan, change 3. **Added:** 2026-11-06
-**Notes:** the plan proposed this as E24. It matches gate answers per gate, not per decision line, because `STATUS.md` decisions carry no event ID.
+**Notes:** the plan proposed this as E24. It matches gate answers per gate, not per decision line, because `STATUS.md` decisions carry no event ID. Since v3.7, `log_check.py` applies the same gate rule at every gate checkpoint, so a gap fails at the next gate instead of at Step 6.
 
 ### E28: Dedup QA reread coverage
 
@@ -469,8 +469,8 @@ Logic: FAIL per later session without the resume text, and per recorded gate wit
 
 ```check
 Type: comparison
-Source field: Jira keys in dedup-verdicts.md (session-artifact IDs excluded)
-Target field: Key column of every "Tickets read" table in dedup-qa-*.md
+Source field: Jira keys in dedup-verdicts.md
+Target field: Key column of the table under the "## Tickets read" heading in each dedup-qa-*.md
 Logic: FAIL per key with no row. NOT MEASURABLE when either file is missing.
 ```
 
@@ -485,8 +485,8 @@ Logic: FAIL per key with no row. NOT MEASURABLE when either file is missing.
 
 ```check
 Type: comparison
-Source field: Jira keys in ticket-drafts.md and ticket-comments.md (session-artifact IDs excluded)
-Target field: "Jira keys verified" table, Key and Method columns
+Source field: Jira keys in ticket-drafts.md and ticket-comments.md
+Target field: the table under the "## Jira keys verified" heading, Key and Method columns
 Logic: FAIL per missing key or invalid method. NOT MEASURABLE when no such table exists (built before skill v2.1).
 ```
 

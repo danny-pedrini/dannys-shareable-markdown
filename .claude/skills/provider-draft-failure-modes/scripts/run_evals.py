@@ -289,7 +289,8 @@ def eval_e9():
         report(9, "NOT MEASURABLE", "qa-step4.md has no 'Epic query: n issues, d duplicate summaries' line")
         return
     n, d = int(m.group(1)), int(m.group(2))
-    rows = [r for t in RC.parse_tables(fl) for r in t if re.fullmatch(r"T-\d+", RC.col(r, "draft") or "")]
+    # Bugs (T-) and Product Discovery Tasks (PD-) are both epic children the round filed.
+    rows = [r for t in RC.parse_tables(fl) for r in t if re.fullmatch(r"(T|PD)-\d+", RC.col(r, "draft") or "")]
     if n != len(rows) or d > 0:
         report(9, "FAIL", f"epic query found {n} issues ({d} duplicate summaries); filing-ledger.md has {len(rows)} rows")
     else:
@@ -353,7 +354,7 @@ def eval_e11():
     if not dv:
         report(11, "NOT MEASURABLE", "no dedup-verdicts.md")
         return
-    keys = sorted(set(re.findall(r"\b[A-Z]+-\d+\b", dv)))
+    keys = sorted(jira_keys(dv))
     if not keys:
         report(11, "NOT MEASURABLE", "no Jira keys named in dedup-verdicts.md")
         return
@@ -687,7 +688,8 @@ def eval_e22():
         if secondary and valid_cats and secondary not in valid_cats:
             problems.append(f"{key}: secondary category {secondary!r} not in the taxonomy")
         if known_judges:
-            for j in re.split(r",\s*", judges):
+            # Split on commas outside parentheses, so "doctor_relationship (template feel, partly)" is one judge.
+            for j in re.split(r",\s*(?![^()]*\))", judges):
                 jn = j.split(" (")[0].strip()
                 if not jn.startswith(("none dedicated", "none confirmed")) and jn.split()[0] not in known_judges:
                     problems.append(f"{key}: judge {jn!r} not found in the judge doc")
@@ -816,7 +818,7 @@ def eval_e25():
 # ---------------------------------------------------------------------------
 
 SESSION_RE = re.compile(r"\bsession ([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\b")
-ARTIFACT_PREFIXES = {"FM", "T", "C", "D", "CR", "SP"}
+ARTIFACT_PREFIXES = {"FM", "T", "C", "D", "CR", "SP", "PD", "L"}
 
 
 def run_log_sessions():
@@ -834,10 +836,38 @@ def run_log_sessions():
     return out
 
 
+def jira_prefixes():
+    """Jira project prefixes this round can cite: the round.json `jira` project, the old MLENG
+    project, and every prefix in a Key column of existing-tickets.md. A prefix that appears only in
+    prose (GLP-1, ICD-10) or as a session ID (FM-, T-, PD-, CR-, L-, batch-code rows) is not one."""
+    pre = {"MLENG"}
+    proj = (RC.load("round.json").get("jira") or {}).get("project")
+    if proj:
+        pre.add(proj)
+    for table in RC.parse_tables(read("existing-tickets.md") or ""):
+        for row in table:
+            m = re.fullmatch(r"([A-Z][A-Z0-9]*)-\d+", RC.col(row, "key").strip("`* "))
+            if m:
+                pre.add(m.group(1))
+    return pre - ARTIFACT_PREFIXES
+
+
+_PREFIXES = None
+
+
 def jira_keys(text):
-    """Jira keys in text, minus session-artifact IDs (FM-, T-, C-, D-, CR-, SP- and batch-code rows)."""
-    skip = ARTIFACT_PREFIXES | set(RC.batch_codes(RC.load("round.json")))
-    return {k for k in re.findall(r"\b[A-Z][A-Z0-9]*-\d+\b", text or "") if k.split("-")[0] not in skip}
+    """Jira keys in text: `<PREFIX>-<n>` tokens whose prefix is a real project (jira_prefixes())."""
+    global _PREFIXES
+    if _PREFIXES is None:
+        _PREFIXES = jira_prefixes()
+    return {k for k in re.findall(r"\b[A-Z][A-Z0-9]*-\d+\b", text or "") if k.split("-")[0] in _PREFIXES}
+
+
+def table_under(text, name):
+    """The first table under the `## <name>` heading, else the first table after the first mention
+    of <name> (rounds that used a different heading level). A file whose prose mentions the table
+    name before its heading still finds the right table."""
+    return RC.parse_table_after(text, f"## {name}") or RC.parse_table_after(text, name)
 
 
 def eval_e26():
@@ -894,7 +924,7 @@ def eval_e28():
         return
     reread = set()
     for path in qas:
-        for row in RC.parse_table_after(read(path), "Tickets read"):
+        for row in table_under(read(path), "Tickets read"):
             reread |= jira_keys(RC.col(row, "key"))
     missing = sorted(jira_keys(dv) - reread)
     report(28, "FAIL" if missing else "PASS",
@@ -910,7 +940,7 @@ def eval_e29():
         return
     verified = {}
     for path in qas:
-        for row in RC.parse_table_after(read(path), "Jira keys verified"):
+        for row in table_under(read(path), "Jira keys verified"):
             for k in jira_keys(RC.col(row, "key")):
                 verified[k] = RC.col(row, "method").strip("` ")
     if not verified:
@@ -1035,7 +1065,7 @@ def eval_e33():
         targets[m.group(1)] = True
     verified = {}  # key -> every Method any qa-step3-format*.md round recorded for it
     for path in qas:
-        for row in RC.parse_table_after(read(path), "Jira keys verified"):
+        for row in table_under(read(path), "Jira keys verified"):
             for k in jira_keys(RC.col(row, "key")):
                 verified.setdefault(k, []).append(RC.col(row, "method").strip("` "))
     if not verified:

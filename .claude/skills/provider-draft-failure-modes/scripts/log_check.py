@@ -8,7 +8,10 @@ Exits non-zero (and the orchestrator stops until fixed) when:
   3. the log is behind the work: a working file in the round folder (STATUS.md, qa-*.md, ledger and
      filing files, ticket and comment files, cluster_defs.py) is newer than the last logged event
      by more than 20 minutes. Log the missing events (or a `note` event saying what is not
-     recorded and why), then rerun.
+     recorded and why), then rerun;
+  4. STATUS.md has a non-empty "Gate 2 answers" or "Gate 3 record" section and run-log.md has no
+     `gate_answered` event for that gate (the E27 rule, caught at the gate instead of at Step 6).
+     A gate handled without a table still gets its gate_presented and gate_answered events.
 Prints warnings (exit 0) for: a gate_presented with no gate_answered, a step_start with no step_end
 for a step other than the latest, and the count of subagent and qa_round events.
 """
@@ -25,6 +28,20 @@ SLACK_MIN = 20
 WATCH = ["STATUS.md", "qa-*.md", "ledger/*.md", "ledger/qa/*.md", "filing-ledger*.md", "comment-ledger.md",
          "ticket-drafts.md", "ticket-comments.md", "ticket-plan.md", "cluster_defs.py", "report_defs.py",
          "dedup-verdicts.md", "bodies/index.json"]
+# STATUS.md sections that hold a gate's decisions, and the gate name its gate_answered event carries.
+GATE_SECTIONS = (("Gate 2", "Gate 2 answers"), ("Gate 3", "Gate 3 record"))
+
+
+def unlogged_gate_sections(status, log):
+    """[(gate, section, n lines)] for each STATUS.md gate section that holds a line other than a
+    heading and has no gate_answered event for its gate in run-log.md. Same rule as E27."""
+    out = []
+    for gate, section in GATE_SECTIONS:
+        m = re.search(rf"^## {section}\s*$(.*?)(?=^## |\Z)", status, re.M | re.S)
+        lines = [l for l in (m.group(1) if m else "").split("\n") if l.strip() and not l.lstrip().startswith("#")]
+        if lines and not re.search(rf"\| gate_answered \|.*\bgate=`?{gate}\b", log):
+            out.append((gate, section, len(lines)))
+    return out
 
 
 def main():
@@ -60,6 +77,12 @@ def main():
         gap = int((newest - last).total_seconds() // 60)
         print(f"FAIL: the log is behind the work: {newest_f} changed {gap} minutes after the last logged event "
               f"({last:%Y-%m-%dT%H:%M:%SZ}). Log what happened since, then rerun.")
+        rc = 1
+    status = open("STATUS.md").read() if os.path.exists("STATUS.md") else ""
+    for gate, section, n in unlogged_gate_sections(status, open("run-log.md").read()):
+        print(f"FAIL: STATUS.md '{section}' holds {n} line(s) and run-log.md has no gate_answered for {gate}. "
+              f"Log the gate with log_event.py (gate_presented, if missing, and gate_answered, gate={gate}) "
+              "when Danny answers it, then rerun.")
         rc = 1
     presented = {}
     for ts, step, ev, f in events:

@@ -26,7 +26,7 @@ One line per event:
 | `step_start` | (none required beyond step) | `steps[]` (`started`) |
 | `step_end` | `outcome=<success\|partial\|failure>` | `steps[]` (`finished`, `outcome`) |
 | `mcp_error` | `server=<name>; tool=<name>; resource=<id>; error=<message>; recovered=<true\|false>` | `mcp_errors[]` |
-| `retry_ok` | `server=<name>; tool=<name>; resource=<id>` | marks the matching prior `mcp_error` (same step, server, tool, resource) `recovered=true` |
+| `retry_ok` | `server=<name>; tool=<name>; resource=<id>` | marks the matching prior `mcp_error` (same step, server, tool, resource; or same step, server and tool when the resource differs) `recovered=true` |
 | `stop` | `reason=<one line>` | `stops[]` |
 | `gate_presented` | `gate=<name>; summary=<one line of what was shown>` | `gates[]` (`presented`, `summary`) |
 | `gate_answered` | `gate=<name>; summary=<one line of what was decided>` | `gates[]` (`answered`), appended to `summary` |
@@ -49,8 +49,10 @@ Example lines:
 
 ### Compiling `run-log.md` into the trace (Step 6)
 
+`scripts/compile_trace.py` does this compile (its header lists the arguments). The rules it follows:
+
 - **`steps[]`:** one entry per step name. `started` = timestamp of its first `step_start` line; `finished` = timestamp of its last `step_end` line (null if the run stopped before one was written); `outcome` = the `outcome` field of that last `step_end` line (or `"partial"` if the run ended without one, per the failure-stub rule below).
-- **`mcp_errors[]`:** one entry per `mcp_error` line, fields copied directly (`ts`, `step`, `server`, `tool`, `resource`, `error`). `recovered` starts as the line's own value; a later matching `retry_ok` line (same step, server, tool, resource) flips it to `true`.
+- **`mcp_errors[]`:** one entry per `mcp_error` line, fields copied directly (`ts`, `step`, `server`, `tool`, `resource`, `error`). `recovered` starts as the line's own value; a later matching `retry_ok` line (same step, server, tool, resource) flips it to `true`. When the `retry_ok` resource text differs from every error's, it flips each earlier unrecovered error with the same step, server and tool, and the trace `observations` names each of these loosened matches.
 - **`stops[]`:** one entry per `stop` line (`ts`, `step`, `reason`).
 - **`gates[]`:** one entry per gate name, merging its `gate_presented` line (`presented` ts) and `gate_answered` line (`answered` ts, `summary`). A gate with a `presented` entry and no `answered` entry by the end of the log means the run is still waiting at that gate; Step 6 reports it as such rather than compiling a trace for an unfinished run.
 - **`subagents[]`:** one entry per `subagent` line, fields copied directly (`role`, `batch`, `output path` from `output`, `ok`).

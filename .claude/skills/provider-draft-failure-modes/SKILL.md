@@ -41,6 +41,7 @@ ALWAYS:
 - Ask questions in one numbered batch in chat, each with a default.
 - Log as you go, with `python3 -I <skill>/scripts/log_event.py "<step>" <event> key=value ...` (the only way to write `run-log.md`; it stamps the UTC time itself and validates the fields; `step_end` takes `outcome=success`, `partial` or `failure` and nothing else). One call at each: step start and end; every subagent return (`subagent`); every QA round (`qa_round`); every MCP failure (`mcp_error`) and its recovery (`retry_ok`) or stop (`stop`); every gate presented and answered. Log it right after the event, before the next action. Never reconstruct a log line from memory later: a missing line is recorded with a `note` event saying what is not recorded.
 - Run `python3 -I <skill>/scripts/log_check.py` before presenting every gate, before Step 6, and first thing on every resume. A non-zero exit stops the round until the log is fixed.
+- Log a gate handled without a table, such as when Danny answers "whatever you think," with a `gate_presented` and a `gate_answered` event like any other gate.
 - Record every chat decision in `STATUS.md` (date, Danny's words, effect) before acting on it. `STATUS.md` decisions override `PROMPT.md` and the skill defaults for that round.
 - Route files to subagents by path per `<input_routing>`; never paste chat history or file content into a brief.
 - Have subagents return paths and counts only, and write large files in chunks (one Write, then appends).
@@ -194,7 +195,7 @@ When Gate 3 approves no new ticket, skip items 1 to 3 and the filing in item 4. 
 ## STEP 6: Evals, trace and delivery
 
 1. **Evals.** Run `run_evals.py --scratch <scratchpad> --trace <trace path>` and spawn the E13 judge subagent on the bodies and the report appendix. Update Last Result in `evals.md`.
-2. **Trace.** Write the trace to `<skill>/observability/traces/YYYY-MM-DD_HHMM_<slug>.json` and append one line to `<skill>/observability/invocation-log.jsonl`, per `trace-schema.md`, from the files in the round folder, never from memory.
+2. **Trace.** Compile the trace with `python3 -I <skill>/scripts/compile_trace.py --out <skill>/observability/traces/YYYY-MM-DD_HHMM_<slug>.json --meta <meta.json> --evals <evals.json>`, then append one line to `<skill>/observability/invocation-log.jsonl`, per `trace-schema.md`. Write the meta file's summaries and observations from the files in the round folder, never from memory.
 3. **Verify.** Spawn the verification subagent; it sets `verified: true` or lists what is wrong. Fix and re-verify once.
 4. **Deliver.** Present:
    - tickets filed (count by priority, key range) and comments posted;
