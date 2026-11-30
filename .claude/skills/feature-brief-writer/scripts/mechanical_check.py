@@ -223,6 +223,8 @@ def g1(doc, gate1):
 IMPLEMENTED_ROWS = {"0", "1", "3", "4", "5", "6", "8", "8b", "9"}
 JUDGE_ROWS = {"7"}  # row 7 is read by the Writing judge (G5)
 TAG = re.compile(r"\[Assumption:|\[estimate range\]")
+VAGUE_DURATION = re.compile(r"\b(?:several|a few)\s+(?:\w+\s+){0,2}(?:minutes?|mins?|hours?|hrs?|days?|weeks?"
+                            r"|months?|quarters?|sprints?|years?)\b|\bsome time\b", re.I)
 PLAIN = [r"\butiliz\w*", r"\bleverag\w*", r"\bfacilitat\w*", r"\bin order to\b", r"\bprior to\b",
          r"\bsubsequently\b", r"\bdelv\w*", r"\blandscapes?\b", r"\becosystems?\b"]
 FILLER = ["It's worth noting", "It's important to", "Needless to say", "At this point in time",
@@ -289,9 +291,9 @@ def g2(doc):
         for m in re.finditer(r"\d+\s*(to|-)\s*\d+", line):
             if not TAG.search(sentence_at(line, m.start())):
                 hit(n, "row 8 range", m.group(0))
-        for m in re.finditer(r"\b(several|a few|some time)\b", line, re.I):
+        for m in VAGUE_DURATION.finditer(line):
             if "[Assumption:" not in sentence_at(line, m.start()):
-                hit(n, "row 8b vague quantity", m.group(0))
+                hit(n, "row 8b vague duration", m.group(0))
     blocks = [b for b in re.split(r"\n\s*\n", text.strip()) if b.strip()]
     bullets = [l for l in text.splitlines() if re.match(r"^\s*[-*] ", l)][-3:]
     tail = (blocks[-1] if blocks else "") + "\n" + "\n".join(bullets)

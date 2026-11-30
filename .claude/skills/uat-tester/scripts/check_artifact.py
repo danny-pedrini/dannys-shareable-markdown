@@ -16,7 +16,9 @@ Checks:
   A3 numbers  every other standalone number appears in the corpus
   A4 names    every run of two or more Capitalized words appears in the corpus
   A5 writing  tools/check_writing.py on the artifact with quoted strings, URLs and code masked
-  A6 ticket   (--ticket) no data-testid, no source file paths, no cause or fix phrasing
+  A6 ticket   (--ticket) no data-testid, no source file paths, no cause or fix phrasing, outside code
+  A7 quotes   every > blockquote line, emphasis removed, appears in the corpus
+  A8 images   every .png the artifact names is listed in <run>/screenshots/index.md
 
 Fenced code blocks are skipped by A1 to A5. JSON files (sheet payloads) are checked on their
 string values.
@@ -48,6 +50,7 @@ NAME_RE = re.compile(r'\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+\b')
 DATE_RE = re.compile(r'\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}/\d{1,2}(?:/\d{2,4})?\b')
 LIST_NUM_RE = re.compile(r'^\s*\d+[.)]\s', re.M)
 FENCE_RE = re.compile(r'^\s*(```|~~~).*?^\s*\1', re.M | re.S)
+RUN = '.'
 STOPWORDS = {'The', 'A', 'An', 'This', 'That', 'These', 'On', 'In', 'At', 'For', 'Only', 'And',
              'But', 'Or', 'Then', 'When', 'If', 'With', 'From', 'To', 'Of', 'By', 'As'}
 TICKET_BANS = [
@@ -163,15 +166,16 @@ def check_file(path, corp, ticket):
     for n in sorted(set(NUM_RE.findall(scrub)), key=lambda x: float(x)):
         if not re.search(r'(?<!\d)' + re.escape(n) + r'(?!\d)', corp):
             fails.append(('A3', line_of(raw, n), f'number not in any source: {n}'))
-    # A4 names and proper phrases. A sentence-initial word or a leading stopword is dropped,
-    # and what is left must still be two or more capitalized words.
+    # A4 names and proper phrases. A sentence-initial word is dropped only when it is a stopword or
+    # an ordinary word (its lowercase form appears in the corpus), so a name at the start of a table
+    # cell or bullet is still checked. What is left must be two or more capitalized words.
     nb = URL_RE.sub(' ', body)
     names = set()
     for m in NAME_RE.finditer(nb):
         words = m.group(0).split()
-        before = nb[max(0, m.start() - 4):m.start()]
-        if m.start() == 0 or re.search(r'(^|\n|[.!?:|]\s+|^\s*[-*]\s+|\*\*|\d[.)]\s+)$', before) \
-                or re.search(r'\n\s*([-*]|\d+[.)])?\s*$', nb[max(0, m.start() - 8):m.start()]):
+        before = nb[max(0, m.start() - 8):m.start()]
+        at_start = m.start() == 0 or re.search(r'(\n\s*([-*]|\d+[.)]|\|)?\s*|[.!?:|]\s+|\*\*)$', before)
+        if at_start and (words[0] in STOPWORDS or re.search(r'\b' + words[0].lower() + r'\b', corp)):
             words = words[1:]
         while words and words[0] in STOPWORDS:
             words = words[1:]
@@ -180,6 +184,17 @@ def check_file(path, corp, ticket):
     for nm in sorted(names):
         if nm not in corp:
             fails.append(('A4', line_of(raw, nm), f'capitalized name or phrase not in any source: {nm}'))
+    # A7 blockquotes: each > line, markdown emphasis removed, appears in the corpus
+    for bq in re.findall(r'^\s*>\s?(.*)$', body, re.M):
+        plain = norm(re.sub(r'\*\*|__|\*|_', '', bq)).strip()
+        if len(plain) >= 12 and plain not in re.sub(r'\*\*|__|\*|_', '', corp):
+            fails.append(('A7', line_of(raw, bq), f'blockquote not verbatim in any source: "{plain[:90]}"'))
+    # A8 screenshots: every .png the artifact names is indexed in screenshots/index.md
+    index_path = os.path.join(RUN, 'screenshots', 'index.md')
+    index = open(index_path).read() if os.path.isfile(index_path) else ''
+    for png in sorted(set(re.findall(r'[\w.-]+\.png\b', body))):
+        if png not in index:
+            fails.append(('A8', line_of(raw, png), f'screenshot not in screenshots/index.md: {png}'))
     # A5 writing checks with quotes, URLs and inline code masked
     masked = QUOTE_RE.sub('"QUOTED"', URL_RE.sub('URL', raw))
     masked = NODE_RE.sub('NODE', masked)
@@ -196,10 +211,10 @@ def check_file(path, corp, ticket):
             fails.append(('A5', 0, 'tools/check_writing.py usage error: ' + res.stderr.strip()[:200]))
     finally:
         os.unlink(tmp)
-    # A6 ticket content
+    # A6 ticket content, outside code blocks (a fenced measurement snippet only observes)
     if ticket:
         for pat, what in TICKET_BANS:
-            for m in pat.finditer(URL_RE.sub(' ', raw)):
+            for m in pat.finditer(URL_RE.sub(' ', body)):
                 fails.append(('A6', line_of(raw, m.group(0)), f'{what}: {m.group(0)}'))
     return fails, warns
 
@@ -215,6 +230,8 @@ def main():
         print(f'run folder not found: {a.run}')
         return 2
     corp, used = corpus(a.run)
+    global RUN
+    RUN = a.run
     if not used:
         print('empty corpus: no saved sources in the run folder')
         return 2

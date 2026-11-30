@@ -53,3 +53,6 @@ Session-Handoffs/
 
 # Token-spend replay fixtures. Local only. May hold source excerpts.
 AI-Reference-Materials/Claude-Code-and-Skills/Token-Spend/replays/
+
+# uat-tester screenshots. Kept on disk in each run folder and attached to tickets.
+**/UAT-runs/*/screenshots/

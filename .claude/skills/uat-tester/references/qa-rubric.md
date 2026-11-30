@@ -108,6 +108,13 @@ Exemptions are listed once, at the end. Graders apply only those. No brief, chat
 **Fail:** Any field that differs, a missing link or attachment, an attachment filed twice, or a key on the wrong row.
 **Check:** grader, reading each ticket back from Jira and the sheet back from Sheets.
 
+## FM16: Briefs carry no exemption
+
+**Pass:** Every filled grader brief in `qa-reports/*-brief.md` equals its template in `references/grader-briefs.md` apart from filled `<...>` slots.
+**Fail:** Any added or changed sentence, above all one that tells the grader what to excuse, skip or treat as known.
+**Check:** the trace author (§5), recorded as `briefs_match_template`.
+**Calibration:** a past visual QA told its grader what to excuse, and a real defect passed.
+
 ## Exemptions
 
 Graders excuse only these:

@@ -56,7 +56,6 @@ HARD_SEARCH_PHRASES = [
     "That's not",
     "And that matters", "That's the part everyone misses", "Which is exactly the point",
     "Here's the thing", "Let me be clear", "The truth is", "To be clear", "I'll be honest",
-    "several", "a few", "some time",
     "In short", "At the end of the day", "To summarize", "In conclusion", "Bottom line:",
 ]
 RE_LESS_MORE = re.compile(r"less a\b.*\bmore a\b", re.I)
@@ -66,6 +65,9 @@ RE_ANALOGY = re.compile(r"\bIt'?s the .* of\b", re.I)
 # "20261020-122854"). A date range such as "Oct 15 to 19" is excluded separately by MONTH_RE.
 RE_RANGE = re.compile(r"(?<![\d-])\d{1,3}\s*(?:to|-)\s*\d{1,3}(?![\d-])")
 RANGE_EXEMPT = re.compile(r"\[Assumption:[^\]]*\(needs validation\)\]|\[estimate range\]", re.I)
+# A loose count ("a few different scenarios") is allowed by AGENTS.md; only vague durations fail.
+RE_VAGUE_DURATION = re.compile(r"\b(?:several|a few)\s+(?:\w+\s+){0,2}(?:minutes?|mins?|hours?|hrs?|days?|weeks?"
+                               r"|months?|quarters?|sprints?|years?)\b|\bsome time\b", re.I)
 MONTH_RE = re.compile(r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s*$", re.I)
 EM_DASH = "—"
 
@@ -121,6 +123,10 @@ def writing_hits(text):
     for w in HARD_SEARCH_PHRASES:
         for m in re.finditer(re.escape(w), clean, re.I):
             hits.append(f"hard search {w!r}: ...{clean[max(0,m.start()-30):m.end()+30]!r}...")
+    for m in RE_VAGUE_DURATION.finditer(clean):
+        window = clean[max(0, m.start() - 60):m.end() + 60]
+        if not RANGE_EXEMPT.search(window):
+            hits.append(f"vague duration {m.group(0)!r}: ...{window!r}...")
     if RE_LESS_MORE.search(clean):
         hits.append("hard search: 'less a ... more a' contrast metaphor")
     if RE_ANALOGY.search(clean):

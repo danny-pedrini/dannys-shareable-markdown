@@ -40,7 +40,7 @@ Examples come from Round 1 and the published Week 1 tab. They illustrate a failu
 | G2-9 | Challenged gates and claims not stated as settled | 2 | Judge | 2026-11-05 |
 | G2-10 | Danny's edits survive | 2 | Code | 2026-11-05 |
 | G2-11 | Clarity over punchiness | 2 | Judge | 2026-11-05 |
-| G2-12 | Bullets at 4 sentences or fewer | 2 | Code | 2026-11-05 |
+| G2-12 | Bullets at 6 sentences or fewer | 2 | Code | 2026-11-05 |
 | G2-13 | No 3-clause sentences | 2 | Code + Judge | 2026-11-05 |
 | G2-14 | Unpublished metric values stay out | 2 | Code | 2026-11-05 |
 | G2-15 | Audit findings labeled in the draft | 2 | Code | 2026-11-05 |
@@ -174,9 +174,9 @@ Examples come from Round 1 and the published Week 1 tab. They illustrate a failu
 **Pass:** the grader finds no sentence clipped so short it drops what readers need (an actor, a number, or the reason). **Fail:** any, quoted.
 **Example:** "make it more concise" turned into empty, clipped copy.
 
-### G2-12: Bullets at 4 sentences or fewer
+### G2-12: Bullets at 6 sentences or fewer
 **Pass:** `check_doc.py` prints no `length` problem on the final `update.md`, run after the last fix. **Fail:** any.
-**Example:** the Week 1 draft had bullets over 4 sentences.
+**Example:** the Week 1 draft had bullets over 4 sentences, the limit at the time. The limit rose to 6 on 2026-11-30 to follow AGENTS.md.
 
 ### G2-13: No 3-clause sentences
 **Pass:** the grader reads every REVIEW line `check_doc.py` prints and finds no sentence with 3 or more clauses. **Fail:** any, quoted.

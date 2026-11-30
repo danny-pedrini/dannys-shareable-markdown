@@ -15,7 +15,7 @@ A section tied to one round (*Example (Round 1): Appendix B, the edits pass*) co
 - Slack facts link the specific message's permalink. Other facts link the doc, page, sheet or ticket they came from, read this run.
 - Name owners with mailto links. Never cite Danny or his docs as a source; state his rulings plainly.
 - Never edit Danny's text unasked. Flag his typos and contradictions at Gate 2; he fixes or rules.
-- No bullet or paragraph over 4 sentences. No sentence with 3 or more comma-separated clauses. Run the full workspace writing checklist (AGENTS.md, `forbidden-writing-patterns.md`).
+- No bullet or paragraph over 6 sentences. No sentence with 3 or more comma-separated clauses. Run the full workspace writing checklist (AGENTS.md, `forbidden-writing-patterns.md`).
 - Write the prose in the voice of `danny-voice-exemplar.md`, starting with the Feature X doc exemplar.
 
 ## Header

@@ -82,7 +82,7 @@ Examples: Pass: "A teammate has built a model that predicts the provider's treat
 
 ### G5: Plain, uncompressed writing
 
-**Pass:** No compression slop (C1 to C6 in `forbidden-writing-patterns.md`), no forced triplet (row 7), no AI slop from the Watch-for list, and the AGENTS.md structural checks pass: one idea per sentence, no paragraph over 4 sentences, no sentence over 35 words unless splitting hurts clarity, the draft stops on its strongest line, and a cold reader understands every sentence on one read.
+**Pass:** No compression slop (C1 to C6 in `forbidden-writing-patterns.md`), no forced triplet (row 7), no AI slop from the Watch-for list, and the AGENTS.md structural checks pass: one idea per sentence, no paragraph over 6 sentences, no sentence over 50 words unless splitting hurts clarity, the draft stops on its strongest line, and a cold reader understands every sentence on one read.
 **Fail:** Any instance of C1 to C6, a row 7 triplet, AI slop, or a broken structural check.
 **Check type:** LLM judge
 
@@ -95,6 +95,7 @@ Examples: The C1 to C6 bad and fix pairs in forbidden-writing-patterns.md, and d
 
 **Source:** Phase 1 D4, FM4; Danny, Nov 18, 2026, on compressed shorthand in AI drafts
 **Added:** 2026-11-18
+**Revised:** 2026-11-30. Length limits follow AGENTS.md (6 sentences, 50 words), set from Danny's own writing in the voice exemplar.
 
 ### G6: Stop discipline
 

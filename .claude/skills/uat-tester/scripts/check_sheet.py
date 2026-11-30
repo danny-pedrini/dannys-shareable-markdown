@@ -12,13 +12,15 @@ Input files (formats in references/run-formats.md):
   context.md         "## Rulings" lines: "- <TEST-ID>: Pass (Danny, <date>): ..."
 
 Subcommands:
-  write   W1 range inside an owned range of the same mode
+  write   W1 range on the run's tab and inside an owned range of the same mode
           W2 every written cell reads back exactly (whitespace trimmed)
           W3 append mode: the before text is a prefix of the after text
           W4 every other cell in the after read equals the before read
           W5 no test row went from Blocked to Pass without a ruling
   counts  C1 every test row has Pass, Fail or Blocked
-          C2 every "<n> Pass|Fail|Blocked" claim in the named files equals the count
+          C2 every owner-tab count claim in the named files equals the count. A claim is a line
+             with "Counts:" or a line that states all three of Pass, Fail and Blocked. Other
+             counts (another tester's tab, a subset) are graded by the grader under FM7.
 
 Usage (from the workspace root):
   python3 .claude/skills/uat-tester/scripts/check_sheet.py write --run <run> --before <tsv> \
@@ -97,15 +99,16 @@ def rulings(run):
 def write_cmd(a, cfg):
     before, after = read_tsv(a.before), read_tsv(a.after)
     w = json.load(open(a.write))
-    _, c1, r1, c2, r2 = parse_range(w['range'])
+    tab, c1, r1, c2, r2 = parse_range(w['range'])
     mode = w.get('mode', 'replace')
     res = []
     inside = False
-    for o in cfg.get('owned', []):
-        _, oc1, or1, oc2, or2 = parse_range(o['range'])
-        if o.get('mode', 'replace') == mode and oc1 <= c1 and c2 <= oc2 and or1 <= r1 and r2 <= or2:
-            inside = True
-    res.append(('W1', inside, f"{w['range']} ({mode}) {'inside' if inside else 'NOT inside'} an owned range"))
+    if tab and tab.strip("'") == cfg.get('tab'):
+        for o in cfg.get('owned', []):
+            _, oc1, or1, oc2, or2 = parse_range(o['range'])
+            if o.get('mode', 'replace') == mode and oc1 <= c1 and c2 <= oc2 and or1 <= r1 and r2 <= or2:
+                inside = True
+    res.append(('W1', inside, f"{w['range']} ({mode}) {'inside' if inside else 'NOT inside'} an owned range on tab {cfg.get('tab')!r}"))
     bad2, bad3 = [], []
     written = set()
     for i, vals in enumerate(w['values']):
@@ -161,11 +164,14 @@ def counts_cmd(a, cfg):
     bad = []
     for f in a.files:
         text = open(f, encoding='utf-8').read()
-        for m in CLAIM_RE.finditer(text):
-            n, k = int(m.group(1)), m.group(2)
-            if n != tally[k]:
-                ln = text.count('\n', 0, m.start()) + 1
-                bad.append(f'{f} line {ln}: says {n} {k}, sheet has {tally[k]}')
+        for ln, line in enumerate(text.split('\n'), 1):
+            claims = CLAIM_RE.findall(line)
+            kinds = {k for _, k in claims}
+            if not ('Counts:' in line or kinds == set(RESULTS)):
+                continue
+            for n, k in claims:
+                if int(n) != tally[k]:
+                    bad.append(f'{f} line {ln}: says {n} {k}, sheet has {tally[k]}')
     res.append(('C2', not bad, '; '.join(bad) or 'every stated count matches'))
     res.append(('INFO', True, ', '.join(f'{tally[k]} {k}' for k in RESULTS)))
     return res

@@ -12,7 +12,7 @@ STATUS.md           state, decisions, Next line
 context.md          Danny's words verbatim, rulings, transcript excerpts graders need
 preflight.md        one row per tool or link check
 sources/            every source as the tool returned it
-sheet/              before.tsv, write-<n>.json, after-<n>.tsv
+sheet/              before.tsv, before-<n>.tsv, write-<n>.json, after-<n>.tsv
 evidence/           <test-id>.md, one per row run
 screenshots/        Staging and Figma PNGs, plus index.md (git-ignored, kept on disk)
 findings.md         execute triage
@@ -20,7 +20,7 @@ slack-drafts.md     asks Danny may send
 plan.md             file plan
 drafts.md           ticket and comment text
 filing-log.md       what was filed and the read-back
-qa-reports/         every script and grader report
+qa-reports/         every script and grader report, and each filled grader brief as <report>-brief.md
 source-reads/       graders' saved reads of external sources
 trace.json          written by the trace author
 verify.md           observability verifier report
@@ -101,9 +101,10 @@ One file per read: `<tool>-<resource>.md`, for example `sheet-danny-A1-K47.md`, 
 
 ## sheet/
 
-- `before.tsv`: the tester tab read from column A, as the tool returned it.
+- `before.tsv`: the tester tab read from column A at E1, as the tool returned it.
+- `before-<n>.tsv`: the same range read again just before write `<n>`. The write check compares against this file.
 - `write-<n>.json`: `{"range": "<Tab>!H6:J40", "mode": "replace" | "append", "values": ["...", "..."]}`. For append mode, `values` holds the full new cell text (old text plus the appended key), so the check can confirm the old text is still its prefix.
-- `after-<n>.tsv`: the read-back of the same rows from column A.
+- `after-<n>.tsv`: the read-back of the same range as `before-<n>.tsv`, from column A.
 
 ## evidence/<test-id>.md
 
@@ -162,7 +163,7 @@ Follow `Quality-of-Care/Phase-3/Launch/UAT-2026-11-28-ticket-plan-example.md`: s
 
 ## drafts.md
 
-A header listing link targets (requirements page, sheet row URL pattern, visit URL pattern), then one section per ticket or comment with the exact Jira text inside a ```` ```markdown ```` fence, and its attachment list.
+A header listing link targets (requirements page, sheet row URL pattern, visit URL pattern), then one section per ticket or comment with the exact Jira text inside a ```` ```markdown ```` fence, and its attachment list. Above each fence, a fields table: summary, parent, priority, labels, assignee, links, status move, and attachment file names exactly as `screenshots/index.md` lists them. After the decision batch, update the table with Danny's answers before filing. The filing grader compares Jira against this table.
 
 ## filing-log.md
 

@@ -122,7 +122,7 @@ Tool names are the Claude Code connectors. Pass IDs, URLs and node IDs exactly a
    5. Environment. Default: the profile's environment. Every run uses Staging unless Danny says otherwise for this run.
    6. For file: the execute run folder to read. Default: the newest run folder for this tab.
 4. Create the run folder per `references/run-formats.md`, or reuse the execute run's folder for file. Write `run.json`, `STATUS.md` and `context.md` (Danny's invoking message and answers, verbatim).
-5. Count the subagents this entry point needs and say it in one line: execute uses up to 4, file up to 7. A session hook blocks the ninth spawn, so each entry point runs in its own session.
+5. Count the subagents this entry point needs and say it in one line: execute uses up to 4 and file up to 7, plus 1 if Danny asks for the evals advisor. A session hook blocks the ninth spawn, so each entry point runs in its own session.
 
 ## STEP 1: Preflight
 
@@ -168,11 +168,11 @@ Follow `references/execute-method.md` for every row, in sheet order.
 
 1. Show Danny in one numbered chat batch: the counts by result (from `check_sheet.py counts`), every row's result and note, every ambiguous result, every requirements-versus-Figma conflict, and the Slack drafts. Each item has a default. Until sheet writes graduate (`<human_in_the_loop>`), wait for his answer before writing.
 2. Record his answers verbatim in `context.md`, including any ruling that changes a result ("Ruling" format in `references/run-formats.md`). Re-read every note a ruling touches and rewrite stale lines.
-3. Re-read the tab, then write the payload from `sheet/write-<n>.json`. Read it back to `sheet/after-<n>.tsv` and run `scripts/check_sheet.py write`. Fix and rewrite on any FAIL.
+3. Re-read the tab from column A to `sheet/before-<n>.tsv`, then write the payload from `sheet/write-<n>.json`. Read the same range back to `sheet/after-<n>.tsv` and run `scripts/check_sheet.py write` and `scripts/check_sheet.py counts`, saving reports to `qa-reports/execute-sheet-<n>.md`. Fix and rewrite on any FAIL.
 
 ### E5: QA
 
-Run `<qa_loop>` with the execute grader (`references/grader-briefs.md` §1) on `findings.md`, the sheet payloads and read-backs, the evidence files and `slack-drafts.md`.
+Run `<qa_loop>` with the execute grader (`references/grader-briefs.md` §1) on `findings.md`, the sheet payloads and read-backs, the evidence files and `slack-drafts.md`. Its scripts are `scripts/check_artifact.py` on `findings.md`, `slack-drafts.md` and every `sheet/write-*.json` (report `qa-reports/execute-r<n>-artifact.md`) and `scripts/check_sheet.py counts` on the latest read-back with those files (report `qa-reports/execute-r<n>-sheet.md`).
 
 ### E6: Evals, log, trace, verify
 
@@ -200,12 +200,12 @@ For each finding, read the same test row on every cross-read tab. Cite a tester 
 
 1. Write `plan.md` per `references/run-formats.md`: one block per proposed ticket or comment, with title, proposed priority and reason, duplicate-check result, evidence, and the surface each observation covers. Add a block for each finding not filed, with the reason.
 2. Copy Danny's answers and any transcript excerpts the plan cites into `context.md`.
-3. Run `scripts/check_artifact.py` on `plan.md`, then `<qa_loop>` with the plan grader (§2).
+3. Run `scripts/check_artifact.py` on `plan.md` (report `qa-reports/plan-r<n>-artifact.md`), then `<qa_loop>` with the plan grader (§2).
 
 ### F4: Drafts, then full-trace QA
 
 1. Write `drafts.md`: each ticket and comment in `ticket-format.md`, from the plan, the evidence files and the saved sources only. Steps come from the evidence log. Attachments come from `screenshots/index.md` and name the visit and surface.
-2. Run `scripts/check_artifact.py --ticket` on `drafts.md`, then `<qa_loop>` with the full-trace grader (§3). It reads every claim against its source. It does not sample.
+2. Run `scripts/check_artifact.py --ticket` on `drafts.md` (report `qa-reports/drafts-r<n>-artifact.md`), then `<qa_loop>` with the full-trace grader (§3). It reads every claim against its source. It does not sample.
 
 ### F5: Decision batch
 
@@ -221,7 +221,7 @@ Only after his approval, and only what he approved:
 
 ### F7: Write back
 
-For each ticket, re-read the matching row, then append the key to the owned notes cell (append mode, never replace). Read back and run `scripts/check_sheet.py write`.
+For each ticket, re-read the matching rows to `sheet/before-<n>.tsv`, then append the key to the owned notes cell (append mode, never replace). Read back and run `scripts/check_sheet.py write`, saving the report to `qa-reports/writeback-sheet.md`.
 
 ### F8: Filing QA, close and present
 
@@ -234,7 +234,7 @@ For each ticket, re-read the matching row, then append the key to the owned note
 A QA pass is at most 2 rounds, each with a fresh grader.
 
 1. Run the scripts the step names first. Their output is recorded unchanged in `qa-reports/` and counts as a verdict.
-2. Spawn the step's grader with the Agent tool, its `subagent_type` from `references/grader-briefs.md`, `run_in_background: false`, and Claude Sonnet 5.5. It reads `references/qa-rubric.md` and the eval definitions assigned to it in `evals.md`, and writes its report to the path its brief names.
+2. Fill the step's grader brief from `references/grader-briefs.md`, save it to `qa-reports/<report name>-brief.md`, and spawn the grader with that text, using the Agent tool, its `subagent_type` from the brief, `run_in_background: false`, and Claude Sonnet 5.5. It reads `references/qa-rubric.md` and the eval definitions assigned to it in `evals.md`, and writes its report to the path its brief names.
 3. Check the report covers every failure mode its brief assigns, each with quoted evidence. A missing row counts as no answer: re-spawn once, then stop and tell Danny.
 4. All pass: continue. Any fail: fix each finding inside the fix scope, take each fix-boundary finding to Danny, re-run the scripts, and start round 2 with a fresh grader that grades everything again.
 5. Anything still failing after round 2 goes to Danny as `Open after QA: <FM>, <location>`. Never start a third round, because the session's subagent budget does not allow it.

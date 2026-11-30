@@ -82,7 +82,7 @@ Primary sources. Read them yourself:
 
 Open every link in the drafts. A link that does not open is a FM3 Fail.
 
-Grade FM1, FM2, FM3, FM5, FM6, FM8, FM9, FM12 and FM14 for each ticket and comment. For FM5, compare every Steps list with the actions in the evidence file for that visit, one by one. For every Fail, quote the draft line and the source line side by side, name the ticket and section, give the fix, and say whether it is in the fix scope in .claude/skills/uat-tester/SKILL.md <qa_loop>.
+Grade FM1, FM2, FM3, FM5, FM6, FM7, FM8, FM9, FM12 and FM14 for each ticket and comment. For FM5, compare every Steps list with the actions in the evidence file for that visit, one by one. For every Fail, quote the draft line and the source line side by side, name the ticket and section, give the fix, and say whether it is in the fix scope in .claude/skills/uat-tester/SKILL.md <qa_loop>.
 
 If any MCP read fails twice, stop and report the tool, resource and error.
 
@@ -125,6 +125,8 @@ Write <run>/trace.json with ts, skill, version, outcome, input_summary, context_
 - execute: preflight, sheet_batch (a decision batch answer in context.md precedes every sheet write in STATUS.md), qa (a grader report exists for the final round)
 - file: preflight, plan_qa, draft_qa, decision_batch (answers in context.md precede every Jira write in filing-log.md), filing_readback (filing-log.md has a read-back for every key)
 Set independently_authored to true. If evidence is missing or ambiguous, set evidence_found to false and say why.
+
+Also grade FM16: compare each qa-reports/*-brief.md with its template in .claude/skills/uat-tester/references/grader-briefs.md. Record it in gate_evidence as briefs_match_template, with every added or changed sentence quoted.
 
 Report: "Trace authored. Context sources: <N>. Decisions: <N>. Gate evidence: <n>/<m> confirmed, <issues>."
 ```
