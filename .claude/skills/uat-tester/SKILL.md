@@ -131,8 +131,8 @@ Test every tool and link this entry point uses before any work. Write one row pe
 | Check | Execute | File |
 |---|---|---|
 | DevTools `list_pages`, then `new_page` on the profile's sign-in URL. Danny signs in by hand. Confirm the page left the sign-in path. Save a `take_screenshot` to `screenshots/preflight.png` and confirm the file exists. | Yes | No |
-| Sheets read of the tester tab (header and all test rows) and each cross-read tab | Yes | Yes |
-| Sheets write test: write one owned cell's current value back to itself, read it back, and run `check_sheet.py write` on it | Yes | Yes |
+| Sheets read of the tester tab (header and all test rows, from column A, saved to `sheet/before-0.tsv`) and each cross-read tab | Yes | Yes |
+| Sheets write test: write one owned cell's current value back to itself, read it back, and run `check_sheet.py write` on it. Execute runs this at the end of E1, once `owned` is set. | E1 | Yes |
 | Live requirements page with `getConfluenceContent`, compared test by test with the local mirror. Any difference goes to Danny before drafting. | Yes | Yes |
 | Figma `create_session`, then `get_screenshot` on each profile node | Yes | Yes |
 | Jira `getJiraIssue` on the epic and one sibling ticket, to confirm project, issue type, priority names and labels | No | Yes |
@@ -144,7 +144,7 @@ Test every tool and link this entry point uses before any work. Write one row pe
 ### E1: Baseline
 
 1. Read the full tester tab from column A, every cross-read tab and the visits tab. Save each read verbatim to `sources/` and the tester tab also to `sheet/before.tsv`.
-2. Map columns from the header row, then fill `owned` in `run.json`: the visit, result and notes columns for the test rows, plus the tester notes block the profile names.
+2. Map columns from the header row, then fill `owned` in `run.json`: the visit, result and notes columns for the test rows, plus the tester notes block the profile names. Then run the Step 1 sheet-write test.
 3. Pick a visit for each row from the visits tab, honoring its notes. Record the choice in the row's evidence file.
 
 ### E2: Run each row

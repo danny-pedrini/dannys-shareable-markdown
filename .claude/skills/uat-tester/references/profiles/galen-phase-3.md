@@ -1,6 +1,6 @@
 # Profile: Galen Phase 3, AI-drafted provider messages (EMR)
 
-Values come from the 11/28 UAT run (execute session `3c7b9b10`, file session `b7451845`), the filed tickets QCARE-370 to QCARE-373, and Danny's 11/28 and 11/30 rulings. Step 1 re-reads every live source, so a value that has changed stops the run at preflight.
+Values come from the 11/28 UAT run (execute session `3c7b9b10-26ac-4f70-8a0f-5a535514fea2`: its sheet reads and writes, sign-in page and QA report; file session `b7451845-cade-4bca-85da-37cbe6841d1e`: its Jira writes), the filed tickets QCARE-370 to QCARE-373, Danny's 11/28 rulings recorded in the `emr-uat-bug-filing-conventions` memory (labels, assignees, priority defaults, link type, transitions), and his 11/30 answers in `design-notes.md`. Step 1 re-reads every live source, so a value that has changed stops the run at preflight.
 
 ## Run storage
 - runs_root: `Quality-of-Care/Phase-3/Launch/UAT-runs/`

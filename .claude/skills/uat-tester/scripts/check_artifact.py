@@ -20,7 +20,8 @@ Checks:
   A7 quotes   every > blockquote line, emphasis removed, appears in the corpus
   A8 images   every .png the artifact names is listed in <run>/screenshots/index.md
 
-Fenced code blocks are skipped by A1 to A5. JSON files (sheet payloads) are checked on their
+Code blocks are skipped by A1 to A6. The text inside a ```markdown fence is checked as prose,
+because drafts.md holds tickets in those fences. JSON files (sheet payloads) are checked on their
 string values.
 
 Usage (from the workspace root):
@@ -196,7 +197,7 @@ def check_file(path, corp, ticket):
         if png not in index:
             fails.append(('A8', line_of(raw, png), f'screenshot not in screenshots/index.md: {png}'))
     # A5 writing checks with quotes, URLs and inline code masked
-    masked = QUOTE_RE.sub('"QUOTED"', URL_RE.sub('URL', raw))
+    masked = QUOTE_RE.sub('"QUOTED"', URL_RE.sub('URL', strip_fences(raw)))
     masked = NODE_RE.sub('NODE', masked)
     with tempfile.NamedTemporaryFile('w', suffix='.md', delete=False) as tf:
         tf.write(masked)
@@ -205,7 +206,7 @@ def check_file(path, corp, ticket):
         res = subprocess.run([sys.executable, 'tools/check_writing.py', '--fail-only', '--skip-quotes', tmp],
                              capture_output=True, text=True)
         for l in res.stdout.splitlines():
-            if l.strip().startswith('FAIL') and 'PASS:' not in l:
+            if re.match(r'^FAIL\s+line\s+\d+', l.strip()):
                 fails.append(('A5', 0, l.strip()))
         if res.returncode == 2:
             fails.append(('A5', 0, 'tools/check_writing.py usage error: ' + res.stderr.strip()[:200]))
@@ -232,8 +233,9 @@ def main():
     corp, used = corpus(a.run)
     global RUN
     RUN = a.run
-    if not used:
-        print('empty corpus: no saved sources in the run folder')
+    run_files = [p for p in used if any(os.sep + s + os.sep in p for s in ('sources', 'evidence', 'source-reads'))]
+    if not run_files:
+        print('empty corpus: no saved sources, evidence or source reads in the run folder')
         return 2
     lines = ['# check_artifact.py report', '', f'Run: {a.run}', f'Corpus files: {len(used)}', '']
     total = 0
