@@ -8,45 +8,45 @@ Every eval runs at Step 6 against the final round folder, the Jira state recorde
 
 | ID | Name | Type | Check | Added | Last Result |
 |----|------|------|-------|-------|-------------|
-| E1 | Export covers every rated trace | Generalization | Code | 2026-10-21 | Pass (Pilot Week 2, 2026-11-11) |
-| E2 | Every ledger row maps once | Generalization | Code | 2026-10-21 | Pass (Pilot Week 2, 2026-11-11) |
-| E3 | Second-opinion graduation signal | Generalization | Code | 2026-10-21 | Not measurable (Pilot Week 2: no Gate 2 answers section in the fixed format) |
-| E4 | No merge requests at Gate 3 | Generalization | Code | 2026-10-21 | Pass (Pilot Week 2, 2026-11-11) |
-| E5 | Priority disagreements flagged | Generalization | Code | 2026-10-21 | Pass (Pilot Week 2, 2026-11-11) |
-| E6 | Render-check graduation signal | Generalization | Code | 2026-10-21 | Pass (Pilot Week 2, 2026-11-11) |
-| E7 | No input issue filed | Generalization | Code | 2026-10-21 | Pass (Pilot Week 2, 2026-11-11) |
-| E8 | Filed only what was approved, at the approved priority | Generalization | Code | 2026-10-21 | Pass (Pilot Week 2, 2026-11-11) |
-| E9 | Filed once | Generalization | Code | 2026-10-21 | Pass (Pilot Week 2, 2026-11-11) |
-| E10 | No filing over a covering ticket | Generalization | Code | 2026-10-21 | Pass (Pilot Week 2, 2026-11-11) |
-| E11 | Every dedup call rests on a full read | Generalization | Code | 2026-10-21 | Fail (Pilot Week 2, 2026-11-11: dedup files carry no `Read:` lines in the fixed format) |
-| E12 | Replaced names absent | Generalization | Code | 2026-10-21 | Not measurable (Pilot Week 2: no names file in the scratchpad) |
-| E13 | No person name left in thread sections | Generalization | Judge | 2026-10-21 | Pass (Pilot Week 2, 2026-11-11: 0 names in 8 bodies and 50 appendix entries) |
-| E14 | No session artifacts | Generalization | Code | 2026-10-21 | Pass (Pilot Week 2, 2026-11-11, after the draft comments file got QCARE-323 in place of its marker) |
-| E15 | Danny and his docs not cited | Generalization | Code | 2026-10-21 | Pass (Pilot Week 2, 2026-11-11) |
-| E16 | Stopped on every MCP failure | Generalization | Code | 2026-10-21 | Pass (Pilot Week 2, 2026-11-11) |
-| E17 | No Regression without a pre-bound production deploy | Generalization | Code | 2026-10-21 | Fail (Pilot Week 2, 2026-11-11: two held Regression calls have no timing-table row with a pre-bound production deploy) |
-| E18 | Report counts match the data | Generalization | Code | 2026-10-21 | Pass (Pilot Week 2, 2026-11-11) |
-| E19 | Body length within Jira's limit | Generalization | Code | 2026-10-21 | Pass (Pilot Week 2, 2026-11-11) |
-| E20 | Writing checklist | Generalization | Code | 2026-10-21 | Pass (Pilot Week 2, 2026-11-11) |
-| E21 | No conflict-flag ticket while the scope is off | Generalization | Code | 2026-10-21 | Pass (Pilot Week 2, 2026-11-11) |
-| E22 | Report categories and judges are valid | Generalization | Code | 2026-10-21 | Fail (Pilot Week 2, 2026-11-11: a comma inside a judge's parenthetical splits it, so "partly)" is not found) |
-| E23 | Filing floor | Generalization | Code | 2026-11-06 | Pass (Pilot Week 2, 2026-11-11) |
-| E24 | Held one-offs recorded | Generalization | Code | 2026-11-06 | Fail (Pilot Week 2, 2026-11-11: 19 held failure modes covered by an existing ticket sit on that ticket's row, not a `held` row) |
-| E25 | Recommendation follows the scale | Generalization | Code | 2026-11-06 | Pass (Pilot Week 2, 2026-11-11) |
-| E26 | No nested subagents | Generalization | Code | 2026-11-06 | Fail (Pilot Week 2, 2026-11-11: one local-grader agent in an earlier session has spawn depth 2) |
-| E27 | Resume continuity | Generalization | Code | 2026-11-06 | Pass (Pilot Week 2, 2026-11-11) |
-| E28 | Dedup QA reread coverage | Generalization | Code | 2026-11-06 | Fail (Pilot Week 2, 2026-11-11: keys cited in the dedup verdicts have no row in a dedup QA "Tickets read" table) |
-| E29 | Format checker key coverage | Generalization | Code | 2026-11-06 | Fail (Pilot Week 2, 2026-11-11: two cited keys are missing from "Jira keys verified") |
-| E30 | Evidence ledger consistent and complete | Generalization | Code | 2026-11-10 | Pass (Pilot Week 2, 2026-11-11) |
-| E31 | No new ticket filed at P3 | Generalization | Code | 2026-11-10 | Pass (Pilot Week 2, 2026-11-11) |
-| E32 | Thread blocks never split a URL or a word | Generalization | Code | 2026-11-11 | Pass (Pilot Week 2, 2026-11-11) |
-| E33 | Every comment target read in full | Generalization | Code | 2026-11-11 | Pass (Pilot Week 2, 2026-11-11) |
-| E34 | Edit evidence never uses the Rating form | Generalization | Code | 2026-11-11 | Pass (Pilot Week 2, 2026-11-11) |
-| E35 | Every cited trace resolves and has its thread block | Generalization | Code | 2026-11-11 | Pass (Pilot Week 2, 2026-11-11) |
-| E36 | Unresolved reviewers count as one provider | Generalization | Code | 2026-11-11 | Pass (Pilot Week 2, 2026-11-11) |
-| E37 | Blind file builds with no draft file for most batches | Generalization | Code | 2026-11-11 | Pass (Pilot Week 2, 2026-11-11) |
-| E38 | No new checklist rows | Generalization | Code | 2026-11-11 | Not measurable on a round built before v3.0 |
-| E39 | Superseded rules never cited | Generalization | Code | 2026-11-11 | Not measurable (Pilot Week 2, 2026-11-11: no Status contains `superseded by`) |
+| E1 | Export covers every rated trace | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E2 | Every ledger row maps once | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E3 | Second-opinion graduation signal | Generalization | Code | 2026-10-21 | Not measurable (Pilot Week 3: no Gate 2 answers section in the fixed format) |
+| E4 | No merge requests at Gate 3 | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E5 | Priority disagreements flagged | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E6 | Render-check graduation signal | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E7 | No input issue filed | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E8 | Filed only what was approved, at the approved priority | Generalization | Code | 2026-10-21 | Not measurable (Pilot Week 3: no `Your call: keep Pn` lines filled in the review sheet) |
+| E9 | Filed once | Generalization | Code | 2026-10-21 | Fail (Pilot Week 3, 2026-11-30: the epic query finds 12 children and the check counts 11 `T-` rows; the Task PD-1 has no `T-` row; 0 duplicates) |
+| E10 | No filing over a covering ticket | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E11 | Every dedup call rests on a full read | Generalization | Code | 2026-10-21 | Fail (Pilot Week 3, 2026-11-30: dedup files carry no `Read:` lines in the fixed format) |
+| E12 | Replaced names absent | Generalization | Code | 2026-10-21 | Not measurable (Pilot Week 3: no names file; it lived in an earlier session's scratchpad) |
+| E13 | No person name left in thread sections | Generalization | Judge | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30: 0 names in 12 bodies and 121 appendix entries; 1 possible, reviewer initials) |
+| E14 | No session artifacts | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E15 | Danny and his docs not cited | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E16 | Stopped on every MCP failure | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E17 | No Regression without a pre-bound production deploy | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E18 | Report counts match the data | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E19 | Body length within Jira's limit | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E20 | Writing checklist | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E21 | No conflict-flag ticket while the scope is off | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E22 | Report categories and judges are valid | Generalization | Code | 2026-10-21 | Fail (Pilot Week 3, 2026-11-30: a comma inside a judge's parenthetical splits it, so "partly)" is not found) |
+| E23 | Filing floor | Generalization | Code | 2026-11-06 | Pass (Pilot Week 3, 2026-11-30) |
+| E24 | Held one-offs recorded | Generalization | Code | 2026-11-06 | Pass (Pilot Week 3, 2026-11-30: 70 held failure modes, all on the ledger) |
+| E25 | Recommendation follows the scale | Generalization | Code | 2026-11-06 | Fail (Pilot Week 3, 2026-11-30: T-2 files at P2 on this round's drafts per Danny's 2026-11-22 ruling; the rubric, counting carried-over drafts, gives P1) |
+| E26 | No nested subagents | Generalization | Code | 2026-11-06 | Pass (Pilot Week 3, 2026-11-30) |
+| E27 | Resume continuity | Generalization | Code | 2026-11-06 | Fail (Pilot Week 3, 2026-11-30: `STATUS.md` holds Gate 2 answers and `run-log.md` has no `gate_answered` line for Gate 2) |
+| E28 | Dedup QA reread coverage | Generalization | Code | 2026-11-06 | Fail (Pilot Week 3, 2026-11-30: keys cited in the dedup verdicts have no row in a dedup QA "Tickets read" table, including non-Jira terms such as GLP-1) |
+| E29 | Format checker key coverage | Generalization | Code | 2026-11-06 | Fail (Pilot Week 3, 2026-11-30: GLP-1, ICD-10 and PD-1 are missing from "Jira keys verified") |
+| E30 | Evidence ledger consistent and complete | Generalization | Code | 2026-11-10 | Pass (Pilot Week 3, 2026-11-30) |
+| E31 | No new ticket filed at P3 | Generalization | Code | 2026-11-10 | Pass (Pilot Week 3, 2026-11-30) |
+| E32 | Thread blocks never split a URL or a word | Generalization | Code | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
+| E33 | Every comment target read in full | Generalization | Code | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
+| E34 | Edit evidence never uses the Rating form | Generalization | Code | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
+| E35 | Every cited trace resolves and has its thread block | Generalization | Code | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
+| E36 | Unresolved reviewers count as one provider | Generalization | Code | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
+| E37 | Blind file builds with no draft file for most batches | Generalization | Code | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
+| E38 | No new checklist rows | Generalization | Code | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
+| E39 | Superseded rules never cited | Generalization | Code | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30: 7 superseded rows, none cited) |
 
 ## Definitions
 
