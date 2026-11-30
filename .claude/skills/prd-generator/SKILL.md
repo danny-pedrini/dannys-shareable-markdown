@@ -348,7 +348,7 @@ Ambiguous verdicts (`Fail (ambiguous)`) are rubric feedback, not model failures.
 </observability>
 
 <iteration>
-**Version:** 3.9 | **Rewired:** 2026-10-13 | **Updated:** 2026-11-18
+**Version:** 3.10 | **Rewired:** 2026-10-13 | **Updated:** 2026-11-30
 
 | Version | Date | Change | Reason |
 |---|---|---|---|
@@ -363,6 +363,7 @@ Ambiguous verdicts (`Fail (ambiguous)`) are rubric feedback, not model failures.
 | 3.7 | 2026-11-02 | The Provider Pay PRD becomes the gold exemplar: `references/exemplar-gold.md` points to it, with what to imitate and what not to carry over, and is now routed to the plan subagents as well as the draft subagent | Danny named the Provider Pay PRD as the example of a good PRD |
 | 3.8 | 2026-11-06 | Token-efficiency changes, no check removed. Handoff with STATUS.md at H0, H1, and H2 so Danny can resume in a fresh session (new E44). QA judges run as `prd-generator-qa-judge` (Sonnet, local tools only) from per-group brief files, and write their own reports (new E45, E46). Scope and Content merge into one judge. Mechanical evals run as `scripts/mechanical_check.py`; E05 and E38 row 7 move to Fidelity. Parent loads only what it uses. MCP sources saved to `<run>/sources/`. Trace fields compiled by `scripts/compile_trace.py` | `AI-Reference-Materials/Claude-Code-and-Skills/Token-Spend/skill-plans/prd-generator.md` section 3 |
 | 3.9 | 2026-11-18 | Voice exemplar routed to the plan and draft subagents, no longer advisory. Contract: "Cite, don't restate" becomes "Say each fact once, where the reader first needs it"; new "Plain on first read" rule; a point that doesn't fit a sentence cap moves to the hand-off list instead of being squeezed in. New E47 First-Read Clarity (Scope-Content, P, D, R). Paths to `forbidden-writing-patterns.md` and `danny-voice-exemplar.md` fixed to the repo root, including `mechanical_check.py`, so E38 can find its rules file | Danny, comparing the AI-Recommended Next Actions PRD with his Feature X brief: shortening rules made the AI pack the same content into dense, jargon-heavy sentences |
+| 3.10 | 2026-11-30 | E38 row 8b in `mechanical_check.py` follows AGENTS.md: it fails vague durations ("several weeks") and no longer fails a loose count ("a few different scenarios") | Danny loosened the workspace checks to match his own writing (`danny-voice-exemplar.md`) and asked the skills to follow AGENTS.md |
 </iteration>
 
 <final_reminder>

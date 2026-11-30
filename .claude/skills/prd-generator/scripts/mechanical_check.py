@@ -579,7 +579,8 @@ def e38(doc, ctx):
     for m in re.finditer(r"\d+\s*(to|-)\s*\d+", scrubbed):
         if not TAG.search(sentence_of(scrubbed, m.start())):
             fails.append("row 8: \"%s\"" % m.group(0))
-    for m in re.finditer(r"\b(several|a few|some time)\b", scrubbed, re.I):
+    for m in re.finditer(r"\b(?:several|a few)\s+(?:\w+\s+){0,2}(?:minutes?|mins?|hours?|hrs?|days?|weeks?|months?"
+                         r"|quarters?|sprints?|years?)\b|\bsome time\b", scrubbed, re.I):
         if not TAG.search(sentence_of(scrubbed, m.start())):
             fails.append("row 8b: \"%s\"" % m.group(0))
     blocks = [b for b in re.split(r"\n\s*\n", text.strip()) if b.strip()]

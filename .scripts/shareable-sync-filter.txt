@@ -71,10 +71,12 @@
 # private workspace keeps it.
 - /AI-Reference-Materials/Claude-Code-and-Skills/Anthropic-Skills-Authoring-Best-Practices.md
 
-# What publishes: root-level files plus these four folders. Nothing else.
+# What publishes: root-level files plus these five folders. Nothing else.
+# tools/ holds check_writing.py, which the root AGENTS.md tells readers to run.
 + /AI-Reference-Materials/
 + /.claude/
 + /.scripts/
 + /Templates/
++ /tools/
 - /*/
 + /*
