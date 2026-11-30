@@ -66,8 +66,8 @@ RE_ANALOGY = re.compile(r"\bIt'?s the .* of\b", re.I)
 RE_RANGE = re.compile(r"(?<![\d-])\d{1,3}\s*(?:to|-)\s*\d{1,3}(?![\d-])")
 RANGE_EXEMPT = re.compile(r"\[Assumption:[^\]]*\(needs validation\)\]|\[estimate range\]", re.I)
 # A loose count ("a few different scenarios") is allowed by AGENTS.md; only vague durations fail.
-RE_VAGUE_DURATION = re.compile(r"\b(?:several|a few)\s+(?:\w+\s+){0,2}(?:minutes?|mins?|hours?|hrs?|days?|weeks?"
-                               r"|months?|quarters?|sprints?|years?)\b|\bsome time\b", re.I)
+RE_VAGUE_DURATION = re.compile(r"\b(?:several|a\s+few)\s+(?:\w+\s+){0,2}(?:minutes?|mins?|hours?|hrs?|days?|weeks?"
+                               r"|months?|quarters?|sprints?|years?)\b|\bsome\s+time\b", re.I)
 MONTH_RE = re.compile(r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s*$", re.I)
 EM_DASH = "—"
 
