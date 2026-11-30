@@ -116,8 +116,8 @@ One agent per batch group (the orchestrator splits the FM list into groups small
 2. Write one `Read:` line per key in the exact format `round-folder-layout.md` section 4 requires: `Read: <key> · description yes · comments <n> · Development <state> · <UTC time>`.
 3. Build a per-FM table, one row per candidate ticket, with columns: Ticket | Status, resolution date | Final scope after comments (one line) | Action types in scope | Behavior match | PR, merge UTC | Prod deploy (Development field) | Timing class.
 4. Apply the scope check (section 6) and the deploy-and-timing check (section 7) to reach a verdict.
-5. Search the epic inventory for better matches beyond the given candidates (a keyword sweep of `existing-tickets.md`); log what was checked even when nothing new is found. Scan the titles of every ticket a `prior_rounds` round filed (its `filing-ledger.md`), and read in full any whose title could match.
-6. Write, per FM: **Verdict**, **Why** (one paragraph tying the verdict to the scope and timing evidence), **Adds something the ticket lacks** (covered FMs only: yes or no, and what, such as a case, a wording, a constraint or an action type its scope omits), **Comment target** (that ticket only when it adds something, otherwise "none"), **Flag for Danny** (anything that needs his call, such as a Won't Do match, an unverified deploy or a conflicting reading; or "none"), **Better matches checked** (what was searched and the result).
+5. Search the epic inventory for better matches beyond the given candidates (a keyword sweep of `existing-tickets.md`); log what was checked even when nothing new is found. Scan the titles of every ticket a `prior_rounds` round filed (its `filing-ledger.md`), and read in full any whose title could match. A key you swept and did not read stays in **Better matches checked** as a key and title only. Never give it a verdict or a reason it doesn't match. If your verdict text needs to say why a key is not a match, read it in full first and write its `Read:` line.
+6. Write, per FM: **Verdict**, **Why** (one paragraph tying the verdict to the scope and timing evidence), **Adds something the ticket lacks** (covered FMs only: yes or no, and what, such as a case, a wording, a constraint or an action type its scope omits), **Comment target** (that ticket only when it adds something, otherwise "none"), **Flag for Danny** (anything that needs his call, such as a Won't Do match, an unverified deploy or a conflicting reading; or "none"), **Better matches checked** (what was searched and the result; for a key not read, its key and title only).
 
 A held-topic FM (section 3) gets the full dedup; its flag only means nothing is filed or commented on before the product owner rules. Say under Flag for Danny whether the matching ticket's expected behavior conflicts with any ruling on that topic.
 
@@ -129,7 +129,7 @@ A held-topic FM (section 3) gets the full dedup; its flag only means nothing is 
 
 ## 10. `dedup-verdicts.md` structure
 
-The orchestrator writes this file from every `dedup/<group>.md`. It must contain, in order:
+The orchestrator writes this file from every `dedup/<group>.md`. Name a Jira key in it only when a `dedup/` file has that key's `Read:` line. A key a dedup agent swept and did not read stays in its `dedup/<group>.md` (E11). It must contain, in order:
 
 1. A one-paragraph summary of counts by category.
 2. "How the calls were made": restate the scope check and the deploy-and-timing check (point to this file, don't retype them elsewhere).
