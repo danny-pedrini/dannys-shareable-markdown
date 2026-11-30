@@ -21,9 +21,10 @@ rsync -a --delete --exclude='*.log' --exclude='.shareable-sync/' "$SOURCE/.scrip
 rsync -a --delete "$SOURCE/AI-Reference-Materials/" "$TARGET/AI-Reference-Materials/"
 rsync -a --delete "$SOURCE/Learning-and-Development/" "$TARGET/Learning-and-Development/"
 rsync -a --delete "$SOURCE/Templates/" "$TARGET/Templates/"
-# CLAUDE.md is a symlink to AGENTS.md, so copy both or the link points at nothing.
-rsync -a "$SOURCE/AGENTS.md" "$TARGET/AGENTS.md"
-rsync -a "$SOURCE/CLAUDE.md" "$TARGET/CLAUDE.md"
+rsync -a --delete --exclude='__pycache__/' "$SOURCE/tools/" "$TARGET/tools/"
+# Every root-level file (AGENTS.md, its CLAUDE.md symlink, the writing rules), skipping dotfiles
+# like .env. No --delete, because the target root also holds files and folders the source lacks.
+rsync -a --exclude='.*' --exclude='*/' --exclude='*.log' --exclude='*.key' --exclude='*.pem' "$SOURCE/" "$TARGET/"
 mkdir -p "$TARGET/Quality-of-Care"
 rsync -a "$SOURCE/Quality-of-Care/Danny's To Do List.md" "$TARGET/Quality-of-Care/Danny's To Do List.md"
 # Renamed or moved on 2026-11-20 and 2026-11-23 (AI-Learning became AI-Reference-Materials). Remove the stale copies so the target matches the source.

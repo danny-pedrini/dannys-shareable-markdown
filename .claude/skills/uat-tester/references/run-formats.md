@@ -1,0 +1,180 @@
+# Run formats
+
+Every file a uat-tester run writes, and its format. Paths are relative to the run folder unless they start with `observability/`.
+
+## Run folder
+
+`<profile runs_root>/<YYYY-MM-DD>-<tab-slug>/`, for example `Quality-of-Care/Phase-3/Launch/UAT-runs/2026-11-28-danny/`. The execute and file entry points share one folder.
+
+```
+run.json            profile, tab, rows, environment, owned cells, entry points run
+STATUS.md           state, decisions, Next line
+context.md          Danny's words verbatim, rulings, transcript excerpts graders need
+preflight.md        one row per tool or link check
+sources/            every source as the tool returned it
+sheet/              before.tsv, write-<n>.json, after-<n>.tsv
+evidence/           <test-id>.md, one per row run
+screenshots/        Staging and Figma PNGs, plus index.md (git-ignored, kept on disk)
+findings.md         execute triage
+slack-drafts.md     asks Danny may send
+plan.md             file plan
+drafts.md           ticket and comment text
+filing-log.md       what was filed and the read-back
+qa-reports/         every script and grader report
+source-reads/       graders' saved reads of external sources
+trace.json          written by the trace author
+verify.md           observability verifier report
+```
+
+Screenshots stay on disk in the repo folder, so Danny can open or forward them, and they are attached to the tickets. The workspace `.gitignore` keeps `UAT-runs/*/screenshots/` out of git.
+
+## run.json
+
+```json
+{
+  "skill": "uat-tester",
+  "version": "1.0",
+  "ts": "<Step 0 start, ISO 8601>",
+  "profile": ".claude/skills/uat-tester/references/profiles/<profile>.md",
+  "sheet_id": "<id>",
+  "tab": "<tab name>",
+  "tab_gid": "<gid>",
+  "header_row": 5,
+  "test_rows": [6, 40],
+  "columns": {"test_id": "A", "visit": "H", "result": "I", "notes": "J"},
+  "owned": [{"range": "H6:J40", "mode": "replace"}, {"range": "J6:J40", "mode": "append"}, {"range": "A42:B47", "mode": "replace"}],
+  "environment": "Staging",
+  "entry_points": [{"name": "execute", "ts": "...", "outcome": "..."}]
+}
+```
+
+`owned` is filled at E1 from the header read. Replace mode is for results and notes the run writes. Append mode is for ticket keys added to an existing note.
+
+## STATUS.md
+
+```markdown
+# STATUS: <tab> UAT run, <date>
+
+Entry point: <execute | file> | Profile: <name> | Environment: <env>
+Next: <the one next action>
+
+## Done
+- <step> (<time>): <one line>
+
+## Decisions (Danny's words, verbatim)
+| Date | Item | Danny said | Effect |
+| --- | --- | --- | --- |
+
+## Stops and resumes
+- <time>: <what stopped, e.g. session expired> / <time>: resumed after "<Danny's words>"
+
+## Gotchas
+- <anything a resuming session must know>
+```
+
+## context.md
+
+Graders cannot see chat. Everything they need from it goes here.
+
+```markdown
+# Context for graders
+
+## Invocation (verbatim)
+<Danny's message>
+
+## Answers (verbatim, by batch)
+### <batch name>, <time>
+1. <question> / Danny: "<answer>"
+
+## Rulings
+- <TEST-ID>: <Pass | Fail | Blocked> (Danny, <date>): "<his words>"
+
+## Transcript excerpts
+- <file>:<line>: <excerpt, verbatim>
+```
+
+`scripts/check_sheet.py` reads the Rulings lines. Only a ruling lets a Blocked row become Pass.
+
+## sources/
+
+One file per read: `<tool>-<resource>.md`, for example `sheet-danny-A1-K47.md`, `confluence-3447291919.md`, `jira-QCARE-240.md`, `slack-search-<slug>.md`, `github-pr-4929.md`. Line 1: `Read <ISO time> with <tool> on <resource>.` Then the tool's output, unchanged.
+
+## sheet/
+
+- `before.tsv`: the tester tab read from column A, as the tool returned it.
+- `write-<n>.json`: `{"range": "<Tab>!H6:J40", "mode": "replace" | "append", "values": ["...", "..."]}`. For append mode, `values` holds the full new cell text (old text plus the appended key), so the check can confirm the old text is still its prefix.
+- `after-<n>.tsv`: the read-back of the same rows from column A.
+
+## evidence/<test-id>.md
+
+```markdown
+# <TEST-ID>: <test title>
+Visit: <visit ID> (<visit URL>) | Surface(s): <surfaces> | Result: <Pass | Fail | Blocked>
+
+## Actions
+1. <time> <method: click | scripted click | fill | value set by script | keys | navigate | reload> <control as named on screen>. Page after: <what it showed, verbatim UI text in quotes>.
+2. ...
+
+## Measurements
+<sampling script, samples kept, timings, limits>
+
+## Screenshots
+- `<file>`: <what it shows>
+
+## Not tested
+- <what the run could not do, and why>
+```
+
+## screenshots/index.md
+
+```markdown
+| File | Test | Visit | Surface | Shows | Source |
+| --- | --- | --- | --- | --- | --- |
+| <TEST-ID>-<visit>-<surface>-<n>.png | <TEST-ID> | <visit> | <surface> | <one line> | Staging |
+| figma-<node>.png | <TEST-IDs> | n/a | <frame name> | <one line> | Figma <file>/<node> |
+```
+
+## findings.md
+
+```markdown
+# Findings: <tab>, <date>
+Counts: <n> Pass, <n> Fail, <n> Blocked (from check_sheet.py counts on after-<n>.tsv)
+
+## Bugs
+### <TEST-ID>: <one line>
+- Observed: <what, on which visit and surface, by which method>
+- Expected: test <n> ("<title>") on the requirements page; Figma <node>
+- Evidence: evidence/<TEST-ID>.md, <screenshot files>
+- Other testers: <tab and row, matching or conflicting, quoted>
+
+## Questions for Danny
+## Needs data
+## Needs another person
+```
+
+## slack-drafts.md
+
+One block per ask: who it goes to, the channel, the searches run first and what they found, then the draft text. A line at the top says: "Drafts only. Danny sends."
+
+## plan.md
+
+Follow `Quality-of-Care/Phase-3/Launch/UAT-2026-11-28-ticket-plan-example.md`: source reads done, Jira facts, then one block per ticket with title, proposed priority and reason, duplicate check, evidence with the surface each observation covers, expected, actual, and what Danny decides. Then a block per finding not filed.
+
+## drafts.md
+
+A header listing link targets (requirements page, sheet row URL pattern, visit URL pattern), then one section per ticket or comment with the exact Jira text inside a ```` ```markdown ```` fence, and its attachment list.
+
+## filing-log.md
+
+```markdown
+| Draft | Key | Created | Parent | Priority | Labels | Assignee | Links | Attachments | Read back |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+```
+
+## Invocation log line
+
+```json
+{"ts":"<run.json ts>","skill":"uat-tester","input_summary":"<entry point>, <profile>, <tab>, <rows>","duration_s":0,"tool_calls":0,"outcome":"success | partial | failure","notes":"","version":"1.0","sheet_batch_unchanged":true,"eval_results":[{"id":"G1","r":"P"}]}
+```
+
+Omit `sheet_batch_unchanged` on file runs and `eval_results` when `evals.md` has no active evals.

@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+"""Mechanical checks on a uat-tester artifact: quotes, IDs, numbers, names, writing, ticket content.
+
+The orchestrator runs this before each grader and records its output unchanged. Its result is the
+verdict on the checks below. The grader still reads the artifact and confirms that each match is
+the right source.
+
+Corpus: every file under <run>/sources/, <run>/evidence/ and <run>/source-reads/, plus
+<run>/context.md, <run>/screenshots/index.md, the profile named in <run>/run.json, and
+.claude/skills/bug-ticket/references/ticket-format.md.
+
+Checks:
+  A1 quotes   every "double-quoted" or curly-quoted string of 3+ characters appears in the corpus
+  A2 ids      Jira keys, Figma node IDs, long numeric IDs and mixed-case alphanumeric IDs (visit and
+              patient IDs), including those inside URLs, appear in the corpus
+  A3 numbers  every other standalone number appears in the corpus
+  A4 names    every run of two or more Capitalized words appears in the corpus
+  A5 writing  tools/check_writing.py on the artifact with quoted strings, URLs and code masked
+  A6 ticket   (--ticket) no data-testid, no source file paths, no cause or fix phrasing
+
+Fenced code blocks are skipped by A1 to A5. JSON files (sheet payloads) are checked on their
+string values.
+
+Usage (from the workspace root):
+  python3 .claude/skills/uat-tester/scripts/check_artifact.py --run <run> --out <report.md> \
+      [--ticket] <artifact> [<artifact> ...]
+
+Exit codes: 0 no FAIL, 1 any FAIL, 2 usage or input error.
+"""
+
+import argparse
+import glob
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+QUOTE_RE = re.compile(r'"([^"\n]{3,}?)"|\u201c([^\u201d\n]{3,}?)\u201d')
+URL_RE = re.compile(r'https?://[^\s)>\]]+')
+JIRA_RE = re.compile(r'\b[A-Z][A-Z0-9]+-\d+\b')
+NODE_RE = re.compile(r'\b\d{2,6}[:-]\d{2,7}\b')
+LONGNUM_RE = re.compile(r'\b\d{6,}\b')
+MIXED_RE = re.compile(r'\b(?=[A-Za-z0-9]*\d)(?=[A-Za-z0-9]*[a-z])(?=[A-Za-z0-9]*[A-Z])[A-Za-z0-9]{8,14}\b')
+NUM_RE = re.compile(r'(?<![\w.:/-])\d+(?:\.\d+)?(?![\w:/-])')
+NAME_RE = re.compile(r'\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+\b')
+DATE_RE = re.compile(r'\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}/\d{1,2}(?:/\d{2,4})?\b')
+LIST_NUM_RE = re.compile(r'^\s*\d+[.)]\s', re.M)
+FENCE_RE = re.compile(r'^\s*(```|~~~).*?^\s*\1', re.M | re.S)
+STOPWORDS = {'The', 'A', 'An', 'This', 'That', 'These', 'On', 'In', 'At', 'For', 'Only', 'And',
+             'But', 'Or', 'Then', 'When', 'If', 'With', 'From', 'To', 'Of', 'By', 'As'}
+TICKET_BANS = [
+    (re.compile(r'data-testid', re.I), 'code test ID'),
+    (re.compile(r'\b[\w./-]+\.(?:tsx?|jsx?|py|java|kt|go|rb|cs)\b'), 'source file path'),
+    (re.compile(r'\broot cause\b', re.I), 'cause statement'),
+    (re.compile(r'\b(?:the fix is|to fix this|should be fixed by|suggested fix|proposed fix)\b', re.I), 'fix suggestion'),
+    (re.compile(r'\bcaused by\b', re.I), 'cause statement'),
+]
+
+
+def norm(s):
+    s = s.replace('\u201c', '"').replace('\u201d', '"').replace('\u2018', "'").replace('\u2019', "'")
+    s = s.replace('\\n', ' ').replace('\\t', ' ')
+    return re.sub(r'\s+', ' ', s)
+
+
+def read_text(path):
+    with open(path, encoding='utf-8', errors='replace') as fh:
+        raw = fh.read()
+    if path.endswith('.json'):
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            return raw
+        out = []
+
+        def walk(o):
+            if isinstance(o, str):
+                out.append(o)
+            elif isinstance(o, list):
+                for x in o:
+                    walk(x)
+            elif isinstance(o, dict):
+                for k, v in o.items():
+                    if k not in ('range', 'mode'):
+                        walk(v)
+        walk(data)
+        return '\n\n'.join(out)
+    return raw
+
+
+def corpus(run):
+    paths = []
+    for sub in ('sources', 'evidence', 'source-reads'):
+        paths += glob.glob(os.path.join(run, sub, '**', '*'), recursive=True)
+    paths += [os.path.join(run, 'context.md'), os.path.join(run, 'screenshots', 'index.md'),
+              '.claude/skills/bug-ticket/references/ticket-format.md']
+    rj = os.path.join(run, 'run.json')
+    if os.path.isfile(rj):
+        prof = json.load(open(rj)).get('profile')
+        if prof:
+            paths.append(prof)
+    text, used = [], []
+    for p in paths:
+        if os.path.isfile(p) and not p.endswith('.png'):
+            text.append(read_text(p))
+            used.append(p)
+    return norm('\n'.join(text)), used
+
+
+def strip_fences(t):
+    """Drop code blocks, but keep the text of ```markdown fences (drafts.md holds tickets in them).
+
+    Inside a markdown fence, a fence line with an info string opens an inner code block and the
+    next bare fence closes it; the bare fence after that closes the markdown fence.
+    """
+    out, stack = [], []
+    for line in t.split('\n'):
+        m = re.match(r'^\s*(```|~~~)\s*([\w-]*)\s*$', line)
+        if m:
+            info = m.group(2).lower()
+            if not stack:
+                stack.append('md' if info in ('markdown', 'md') else 'code')
+            elif stack[-1] == 'md' and info:
+                stack.append('code')
+            else:
+                stack.pop()
+            out.append('')
+            continue
+        out.append('' if stack and stack[-1] == 'code' else line)
+    return '\n'.join(out)
+
+
+def line_of(text, needle):
+    i = text.find(needle)
+    return text.count('\n', 0, i) + 1 if i >= 0 else 0
+
+
+def check_file(path, corp, ticket):
+    raw = read_text(path)
+    body = strip_fences(raw)
+    fails, warns = [], []
+    # A1 quotes
+    for m in QUOTE_RE.finditer(body):
+        q = m.group(1) or m.group(2)
+        if norm(q).strip() not in corp:
+            fails.append(('A1', line_of(raw, q), f'quote not found verbatim in any source: "{q[:90]}"'))
+    # A2 ids (URLs included)
+    ids = set(JIRA_RE.findall(body)) | set(LONGNUM_RE.findall(body)) | set(MIXED_RE.findall(body))
+    for n in NODE_RE.findall(body):
+        ids.add(n)
+    for i in sorted(ids):
+        alts = {i, i.replace('-', ':'), i.replace(':', '-')} if NODE_RE.fullmatch(i) else {i}
+        if not any(a in corp for a in alts):
+            fails.append(('A2', line_of(raw, i), f'ID not in any source: {i}'))
+    # A3 numbers, outside URLs, IDs, dates and list markers
+    scrub = URL_RE.sub(' ', body)
+    scrub = DATE_RE.sub(lambda m: ' ' if m.group(0) in corp else m.group(0), scrub)
+    scrub = LIST_NUM_RE.sub(' ', scrub)
+    for pat in (JIRA_RE, NODE_RE, LONGNUM_RE, MIXED_RE):
+        scrub = pat.sub(' ', scrub)
+    for n in sorted(set(NUM_RE.findall(scrub)), key=lambda x: float(x)):
+        if not re.search(r'(?<!\d)' + re.escape(n) + r'(?!\d)', corp):
+            fails.append(('A3', line_of(raw, n), f'number not in any source: {n}'))
+    # A4 names and proper phrases. A sentence-initial word or a leading stopword is dropped,
+    # and what is left must still be two or more capitalized words.
+    nb = URL_RE.sub(' ', body)
+    names = set()
+    for m in NAME_RE.finditer(nb):
+        words = m.group(0).split()
+        before = nb[max(0, m.start() - 4):m.start()]
+        if m.start() == 0 or re.search(r'(^|\n|[.!?:|]\s+|^\s*[-*]\s+|\*\*|\d[.)]\s+)$', before) \
+                or re.search(r'\n\s*([-*]|\d+[.)])?\s*$', nb[max(0, m.start() - 8):m.start()]):
+            words = words[1:]
+        while words and words[0] in STOPWORDS:
+            words = words[1:]
+        if len(words) >= 2:
+            names.add(' '.join(words))
+    for nm in sorted(names):
+        if nm not in corp:
+            fails.append(('A4', line_of(raw, nm), f'capitalized name or phrase not in any source: {nm}'))
+    # A5 writing checks with quotes, URLs and inline code masked
+    masked = QUOTE_RE.sub('"QUOTED"', URL_RE.sub('URL', raw))
+    masked = NODE_RE.sub('NODE', masked)
+    with tempfile.NamedTemporaryFile('w', suffix='.md', delete=False) as tf:
+        tf.write(masked)
+        tmp = tf.name
+    try:
+        res = subprocess.run([sys.executable, 'tools/check_writing.py', '--fail-only', '--skip-quotes', tmp],
+                             capture_output=True, text=True)
+        for l in res.stdout.splitlines():
+            if l.strip().startswith('FAIL') and 'PASS:' not in l:
+                fails.append(('A5', 0, l.strip()))
+        if res.returncode == 2:
+            fails.append(('A5', 0, 'tools/check_writing.py usage error: ' + res.stderr.strip()[:200]))
+    finally:
+        os.unlink(tmp)
+    # A6 ticket content
+    if ticket:
+        for pat, what in TICKET_BANS:
+            for m in pat.finditer(URL_RE.sub(' ', raw)):
+                fails.append(('A6', line_of(raw, m.group(0)), f'{what}: {m.group(0)}'))
+    return fails, warns
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--run', required=True)
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--ticket', action='store_true')
+    ap.add_argument('files', nargs='+')
+    a = ap.parse_args()
+    if not os.path.isdir(a.run):
+        print(f'run folder not found: {a.run}')
+        return 2
+    corp, used = corpus(a.run)
+    if not used:
+        print('empty corpus: no saved sources in the run folder')
+        return 2
+    lines = ['# check_artifact.py report', '', f'Run: {a.run}', f'Corpus files: {len(used)}', '']
+    total = 0
+    for f in a.files:
+        if not os.path.isfile(f):
+            print(f'artifact not found: {f}')
+            return 2
+        fails, _ = check_file(f, corp, a.ticket)
+        total += len(fails)
+        lines.append(f'## {f}: {"PASS" if not fails else f"FAIL ({len(fails)})"}')
+        for cid, ln, msg in fails:
+            lines.append(f'- {cid} line {ln}: {msg}')
+        lines.append('')
+    lines.append('RESULT: ' + ('PASS' if total == 0 else f'FAIL ({total})'))
+    os.makedirs(os.path.dirname(a.out) or '.', exist_ok=True)
+    open(a.out, 'w').write('\n'.join(lines) + '\n')
+    print('\n'.join(lines))
+    return 0 if total == 0 else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

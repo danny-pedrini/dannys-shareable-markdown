@@ -46,6 +46,22 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
+rsync -a --delete --exclude='__pycache__/' "$SOURCE/tools/" "$SYNC_REPO/tools/" >> "$LOG_FILE" 2>&1
+if [ $? -ne 0 ]; then
+    echo "$(date '+%Y-%m-%d %H:%M:%S') ERROR: rsync failed for tools/" >> "$LOG_FILE"
+    notify "AI tools sync failed — rsync error on tools/. Check ai-tools-sync.log"
+    exit 1
+fi
+
+# Every root-level file (AGENTS.md, its CLAUDE.md symlink, the writing rules), skipping dotfiles
+# like .env. No --delete, because the buffer root also holds README.md and the synced folders.
+rsync -a --exclude='.*' --exclude='*/' --exclude='*.log' --exclude='*.key' --exclude='*.pem' "$SOURCE/" "$SYNC_REPO/" >> "$LOG_FILE" 2>&1
+if [ $? -ne 0 ]; then
+    echo "$(date '+%Y-%m-%d %H:%M:%S') ERROR: rsync failed for root-level files" >> "$LOG_FILE"
+    notify "AI tools sync failed — rsync error on root-level files. Check ai-tools-sync.log"
+    exit 1
+fi
+
 cd "$SYNC_REPO" || { echo "$(date '+%Y-%m-%d %H:%M:%S') ERROR: Could not cd to $SYNC_REPO" >> "$LOG_FILE"; notify "Could not cd to sync buffer"; exit 1; }
 
 git add -A

@@ -271,7 +271,14 @@ if "## 4. Full ticket drafts" in open("ticket-drafts.md").read():
             continue
         prob = b.split("## Problem", 1)[1].split("\n## ", 1)[0].strip().split("\n\n")[0]
         exp = b.split("## Expected behavior", 1)[1].split("\n## ", 1)[0].strip().split("\n")[0].lstrip("- ")
-        exp = re.sub(r"\s*\((?:[^()]*https?://[^()]*|[^()]*Clinical Guidelines[^()]*)\)", "", exp)
+        # Drop a parenthetical source note, but never the target of a markdown link: the (url) right
+        # after "]" is the link, and stripping it left a bracketed name with no URL (v3.4).
+        exp = re.sub(r"(?<!\])\s*\((?:[^()]*https?://[^()]*|[^()]*Clinical Guidelines[^()]*)\)", "", exp)
+        # A bracketed name with no link target (a reference-style link) takes its URL from the
+        # ticket's own Sources list, the first "[name](url)" with the same name in the block (v3.4).
+        _links = dict(reversed(re.findall(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", b)))
+        exp = re.sub(r"\[([^\]]+)\](?![(\[])", lambda mm: f"[{mm.group(1)}]({_links[mm.group(1)]})"
+                     if mm.group(1) in _links else mm.group(0), exp)
         trs = []
         for line in b.split("## Evidence", 1)[1].split("\n## ", 1)[0].split("\n"):
             if line.startswith("- ") and not line.lower().startswith("- also"):
@@ -316,6 +323,14 @@ for _full, (_path, _act) in RC.prior_round_exports(cfg).items():
         if _txt:
             export_rec[_full[:13]] = (_full, _act, _txt)
 from_export = []  # traces whose appendix text came from the export instead of a thread block
+# The shared splitter ends a sentence after "Dr.", and the thread blocks behind filed tickets keep
+# that break. The report rejoins such a paragraph with the next one, so make_thread_blocks.py's
+# output is untouched (v3.4).
+ABBREV_BREAK_RE = re.compile(r"\b(Dr|Mr|Mrs|Ms|Mx|Prof|St|Jr|Sr|vs|e\.g|i\.e)\.\n>\n> ")
+
+
+def rejoin_abbrev(text):
+    return ABBREV_BREAK_RE.sub(r"\1. ", text)
 
 
 def block_text(tr):
@@ -327,7 +342,7 @@ def block_text(tr):
         from_export.append(tr)
     else:
         return None
-    body = blk.split("\n", 1)[1].strip() if "\n" in blk else ""
+    body = rejoin_abbrev(blk.split("\n", 1)[1].strip() if "\n" in blk else "")
     # An export with no prior messages leaves the section empty; say so instead.
     return re.sub(r"(\*\*Messages before the draft\*\*)\s*\n\s*(?=\*\*Draft\*\*)",
                   r"\1\n\nNone in the source data for this draft.\n\n", body)
@@ -509,6 +524,9 @@ for k in ORDER:
           f"- **Evidence:** {len(traces)} draft(s); reviewers {', '.join(f'{a} ({b})' if b > 1 else a for a, b in revs.items()) or 'none'}; verdicts {', '.join(f'{a} {b}' for a, b in verd.items()) or 'none'}; " + (", ".join(f"{a} {b}" for a, b in ev.items()) or "mechanical count only") + (f". **Mechanical spread:** {spread}" if spread else "") + ".",
           f"- **Counted drafts by source:** {by_source_str(u)}.",
           "- **Traces:** " + ", ".join(f"[{x}](#{x})" for x in traces), "")
+        # One draft can carry several rows with the same text (for example two edits, no note). Each
+        # row still counts in the Evidence line above; the card prints the line once with its count (v3.4).
+        qlines, qkind = collections.OrderedDict(), {}
         for r in evidence_rows(u):
             Rr = rows[r]
             q = col(Rr, "verbatim reviewer quote") if not K.is_audit(Rr) else col(Rr, "atomic issue")
@@ -517,7 +535,11 @@ for k in ORDER:
             q = re.sub(r"\s*\b(?:added|amended|moved) in 2[a-d]\b[^.;)]*", "", q).strip()
             if not q:
                 q = "edited the draft, no note" if K.basis(Rr).startswith("provider-edit") else "no note"
-            w(f"  - `{col(Rr, 'trace id')[:13]}` {who_label(Rr)}: {q[:400]}{' ...' if len(q) > 400 else ''}")
+            ql = f"  - `{col(Rr, 'trace id')[:13]}` {who_label(Rr)}: {q[:400]}{' ...' if len(q) > 400 else ''}"
+            qlines[ql] = qlines.get(ql, 0) + 1
+            qkind[ql] = "edits" if K.basis(Rr).startswith("provider-edit") else "rows"
+        for ql, n in qlines.items():
+            w(ql + (f" ({n} {qkind[ql]})" if n > 1 else ""))
         w("")
 
 # ---- held failure modes (no ticket this round) ----
@@ -603,6 +625,7 @@ def batch_of(action):
     return ""
 
 
+trace_tickets = {}  # trace -> ticket labels in its trace-table row
 for tr in sorted(by_trace, key=lambda x: (B.index(batch_of(meta[x][1])) if meta.get(x) and batch_of(meta[x][1]) in B else len(B), x)):
     rts = by_trace[tr]
     full, act, med = meta.get(tr, (tr, "", ""))
@@ -616,6 +639,9 @@ for tr in sorted(by_trace, key=lambda x: (B.index(batch_of(meta[x][1])) if meta.
         other = sorted(unrated_other.get(tr, ()))
     rv_ = sorted(tr_units[tr]["rev"] | set(tk))
     mc_ = sorted(tr_units[tr]["mech"] - set(rv_))
+    # The appendix Tickets line reads the same two columns, so an earlier-round draft with no row in
+    # this round's ledger still names its tickets (v3.4).
+    trace_tickets[tr] = {re.sub(r" \(eval judge [^)]*\)$", "", x) for x in rv_ + mc_}
     w(f"| {full} | {act} | {med} | {len(rts)} | {g} | {bd} | {who} | {', '.join(rv_)} | {', '.join(mc_)} | {', '.join(other)} | | |")
 w("")
 w("{{SPLIT}}")
@@ -626,7 +652,8 @@ w("## 6. Trace appendix (every draft cited above)", "",
 for tr in cited:
     full, act, med = meta.get(tr, (tr, "", ""))
     w(f'<a id="{tr}"></a>', "", f"### {tr} ({act})", "", f"- **Full trace ID:** `{full}`", f"- **Medication on the action:** {med}",
-      "- **Tickets:** " + ", ".join(sorted({unit_label(row_unit[r]) for r in row_unit if r in rows and col(rows[r], 'trace id')[:13] == tr})), "")
+      "- **Tickets:** " + ", ".join(sorted({unit_label(row_unit[r]) for r in row_unit if r in rows and col(rows[r], 'trace id')[:13] == tr}
+                                            | trace_tickets.get(tr, set()))), "")
     blk = block_text(tr)
     if blk:
         w(blk.replace("**Messages before the draft**", "**Messages before the draft (most recent last)**"), "", "**Ratings on this draft**", "")
@@ -658,7 +685,8 @@ for rid, r in rows.items():
     if rv in K.NON_PERSON and kind == "edits":
         rv = ", ".join(sorted(K.credited(r, K.trace_raters("ratings.md"), {}))) or rv
     d = dest_label(rid)
-    extra.append(dict(full=full, act=act, med=med, rv=rv, verdict=col(r, "verdict").upper(),
+    _v = col(r, "verdict")  # GOOD, BAD and FAIL in capitals; n/a as the ledger writes it (v3.4)
+    extra.append(dict(full=full, act=act, med=med, rv=rv, verdict=_v.upper() if _v.lower() in ("good", "bad", "fail") else _v.lower(),
                       tags=col(r, "error tag"), dest=[d], kind=kind))
 
 _kinds = [k for k in ("edits", "evals", "slack", "interviews") if any(x["kind"] == k for x in extra)]

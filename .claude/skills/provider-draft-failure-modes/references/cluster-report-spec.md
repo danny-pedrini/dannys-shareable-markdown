@@ -84,7 +84,7 @@ The summary table's last column, "Counted drafts by source," holds the same spli
   - `tr-xxxxxxxxxx` <reviewer> (<verdict>): <quote or paraphrase>
 ```
 
-On a comment card, "Ask on the ticket" is the comment's last paragraph, skipping the `---` separator. A re-eval comment opens with the fix's merge and deploy record, so its "What goes wrong" comes from the failure mode's behavior line instead. Evidence counts one item per CSV row: two ledger rows for the same rating count once and print one quote. An edit with no note prints "edited the draft, no note".
+On a comment card, "Ask on the ticket" is the comment's last paragraph, skipping the `---` separator. A re-eval comment opens with the fix's merge and deploy record, so its "What goes wrong" comes from the failure mode's behavior line instead. Evidence counts one item per CSV row: two ledger rows for the same rating count once and print one quote. An edit with no note prints "edited the draft, no note". When one draft has several rows with the same quote line, the card prints that line once with the count, for example "edited the draft, no note (2 edits)"; the Evidence line still counts each row. The Expected line keeps the ticket's source links. A source named in brackets with no URL takes its URL from the ticket's own Sources list.
 
 ### Held or dropped without a ticket (section 3c)
 
@@ -98,7 +98,7 @@ Columns: Trace ID (full form) \| Action type \| Medication \| Ratings \| GOOD \|
 
 ### Trace appendix (one entry per cited trace)
 
-One `<a id="tr-xxxxxxxxxx"></a>` anchor plus a `### tr-xxxxxxxxxx (<action>)` heading per trace, holding: full trace ID, medication on the action, tickets it supports, the messages before the draft (labeled *Patient* or *Provider / care team*, most recent last), the full draft, and every rating on that draft (reviewer, verdict, redacted comment). An unrated draft says so and points to the failure-mode detail. The messages and draft come from the trace's anonymized thread block. A trace with no block (an `Also:` trace, or one that backs only an existing ticket's rows) takes them from this round's or a `prior_rounds` export, and doc QA's name check covers those entries. When the source holds no messages before the draft, the entry says so. Names are anonymized; nothing else is changed, matching the filed tickets. Every trace table anchor referenced in the failure-mode cards must resolve to a defined anchor here. Every trace with a reviewer-raised or mechanical-only failure mode needs an entry, except a spread-only draft missing from the ticket's own evidence list.
+One `<a id="tr-xxxxxxxxxx"></a>` anchor plus a `### tr-xxxxxxxxxx (<action>)` heading per trace, holding: full trace ID, medication on the action, tickets it supports (every ticket in its trace table row's two ticket columns, so an earlier-round draft with no row this round still names its tickets), the messages before the draft (labeled *Patient* or *Provider / care team*, most recent last), the full draft, and every rating on that draft (reviewer, verdict, redacted comment). An unrated draft says so and points to the failure-mode detail. The messages and draft come from the trace's anonymized thread block. A trace with no block (an `Also:` trace, or one that backs only an existing ticket's rows) takes them from this round's or a `prior_rounds` export, and doc QA's name check covers those entries. When the source holds no messages before the draft, the entry says so. Names are anonymized; nothing else is changed, matching the filed tickets, except that a paragraph break right after an abbreviation such as "Dr." is rejoined, so "Dr. [Provider]" stays in one sentence. The thread blocks themselves keep the break. Every trace table anchor referenced in the failure-mode cards must resolve to a defined anchor here. Every trace with a reviewer-raised or mechanical-only failure mode needs an entry, except a spread-only draft missing from the ticket's own evidence list.
 
 ### Evidence table and CSV
 
@@ -108,7 +108,7 @@ The evidence table has one row per rating, plus one per edit, failed judge verdi
 label_id,trace_id,action_type,medication,reviewer,rated_at_utc,verdict,tags,outcome,failure_mode_tickets,categories,judge_pass_fail,judge_notes,source
 ```
 
-`source` is the row's source kind: `thumbs-downs`, `labeling`, `edits`, `evals`, `interviews` or `slack`, or `ratings` when a rating's sheet isn't recorded and the sheets differ in kind. Only rating rows carry a label ID and a rated time. Every other row carries the ledger's Verdict (`ledger-schema.md` section 1), such as `FAIL` on an eval row.
+`source` is the row's source kind: `thumbs-downs`, `labeling`, `edits`, `evals`, `interviews` or `slack`, or `ratings` when a rating's sheet isn't recorded and the sheets differ in kind. Only rating rows carry a label ID and a rated time. Every other row carries the ledger's Verdict (`ledger-schema.md` section 1), such as `FAIL` on an eval row or `n/a`, lowercase as the ledger writes it, on an edit row with no rating.
 
 `trace_id` is the full 32-character form, except that a session row holds its session reference. An eval row's reviewer is `eval`, and its tags name the judge. `failure_mode_tickets` holds the tickets a row maps to, and `categories` their categories.
 

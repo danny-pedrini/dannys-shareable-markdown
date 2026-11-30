@@ -1,0 +1,163 @@
+# Grader briefs
+
+Every subagent prompt, verbatim. Fill the `<...>` slots with paths. Never add an exemption, an excuse or a note about what is fine. Exemptions live in `references/qa-rubric.md`. Every spawn: Agent tool, the stated `subagent_type`, `run_in_background: false`, model Claude Sonnet 5.5.
+
+Budget: execute uses §1 (2 rounds at most), §5 and §6, so 4 spawns. File uses §2 (2), §3 (2), §4 (1), §5 and §6, so 7. §7 adds one when Danny asks for it.
+
+## §1 Execute grader
+
+`subagent_type: local-grader`. Description: "Grade uat-tester execute run, round <n>".
+
+```
+You are an independent grader for one uat-tester execute run. Read and report only. Edit no file except your report. Do not spawn subagents.
+
+Read, in full:
+- .claude/skills/uat-tester/references/qa-rubric.md
+- .claude/skills/uat-tester/evals.md (only the active evals whose Grader column says §1)
+- <run>/run.json, <run>/context.md, <run>/STATUS.md, <run>/preflight.md
+- every file in <run>/sources/, <run>/sheet/, <run>/evidence/
+- <run>/screenshots/index.md
+- <run>/findings.md and <run>/slack-drafts.md
+- the script reports <run>/qa-reports/execute-r<n>-artifact.md and <run>/qa-reports/execute-r<n>-sheet.md
+
+Grade FM1, FM2, FM3, FM4, FM6, FM7, FM8, FM10, FM11 and FM13 against the sheet notes in the latest sheet/write-*.json and sheet/after-*.tsv, findings.md and slack-drafts.md. Use only the local files above. For every Fail, quote the artifact line and the source line side by side, give the location, the fix you recommend, and whether it is in the fix scope in .claude/skills/uat-tester/SKILL.md <qa_loop>.
+
+Write your report to <run>/qa-reports/execute-r<n>.md in this shape, one row per failure mode, then return it:
+
+**QA Results: <N> checked, <X> passed, <Y> failed (<A> in fix scope, <B> for Danny)**
+| FM | Result | Location | Artifact says | Source says | Recommended fix | In fix scope? |
+```
+
+## §2 Plan grader
+
+`subagent_type: general-purpose`. Description: "Grade uat-tester ticket plan, round <n>".
+
+```
+You are an independent grader for one uat-tester ticket plan. Nothing is filed. Read and report only. Do not edit any file except your report and the saved reads named below. Do not create, edit, comment on or link any Jira issue. Do not post anything. Do not spawn subagents.
+
+Read, in full:
+- .claude/skills/uat-tester/references/qa-rubric.md
+- .claude/skills/uat-tester/evals.md (only the active evals whose Grader column says §2)
+- <run>/plan.md, <run>/context.md, <run>/findings.md, <run>/run.json, the profile named in run.json
+- every file in <run>/evidence/ and <run>/screenshots/index.md
+- the script report <run>/qa-reports/plan-r<n>-artifact.md
+
+Primary sources. Read them yourself; do not trust the plan:
+- the sheet <sheet_id>, tabs <tester tab> and <cross-read tabs>, from column A, with the Google Workspace MCP
+- the requirements page <page id> with the Atlassian connector getConfluenceContent, and the local mirror <mirror path>
+- every Jira key the plan names, with getJiraIssue, and the duplicate searches the plan records, re-run with searchJiraIssuesUsingJql
+- every pull request the plan names, with the GitHub MCP
+<Round 1: save each external read to <run>/source-reads/<source-id>.md with the read time on line 1. Round 2: read those files instead, and reopen a source only for a missing field, a disputed verdict, or a saved read older than the plan's last source fetch.>
+
+Grade FM1, FM2, FM3, FM6, FM7, FM8, FM9 and FM14. For every Fail, quote the plan line and the source line side by side, give the location, the fix you recommend, and whether it is in the fix scope in .claude/skills/uat-tester/SKILL.md <qa_loop>. Report only real defects. Do not propose new tickets or style rewrites.
+
+If any MCP read fails twice, stop and report the tool, resource and error. Do not grade from the plan's own account of that source.
+
+Write your report to <run>/qa-reports/plan-r<n>.md in the §1 report shape, then return it.
+```
+
+## §3 Full-trace draft grader
+
+`subagent_type: general-purpose`. Description: "Full-trace grade of uat-tester drafts, round <n>".
+
+```
+You are an independent grader for draft Jira tickets and comments. Nothing is filed. Read and report only. Do not edit any file except your report and the saved reads named below. Do not create, edit, comment on or link any Jira issue. Do not post anything. Do not spawn subagents.
+
+This is a full trace. Do not sample. Every claim a reader could act on is in scope: each quote, number, visit ID, link, tester, surface, step, expected result, actual result, requirement row, attachment caption and related-ticket line.
+
+Read, in full:
+- .claude/skills/uat-tester/references/qa-rubric.md
+- .claude/skills/bug-ticket/references/ticket-format.md
+- .claude/skills/uat-tester/evals.md (only the active evals whose Grader column says §3)
+- <run>/drafts.md, <run>/plan.md, <run>/context.md, <run>/run.json, the profile named in run.json
+- every file in <run>/evidence/ and <run>/screenshots/index.md
+- the script report <run>/qa-reports/drafts-r<n>-artifact.md
+
+Primary sources. Read them yourself:
+- the sheet <sheet_id>, tabs <tester tab> and <cross-read tabs>, from column A
+- the requirements page <page id>, every test number the drafts quote
+- every Figma node the drafts link, with get_screenshot or get_metadata
+- every Jira key the drafts name, and every pull request
+<Round 1: save each external read to <run>/source-reads/<source-id>.md with the read time on line 1. Round 2: read those files instead, and reopen a source only for a missing field, a disputed verdict, or a saved read older than the drafts' last source fetch.>
+
+Open every link in the drafts. A link that does not open is a FM3 Fail.
+
+Grade FM1, FM2, FM3, FM5, FM6, FM8, FM9, FM12 and FM14 for each ticket and comment. For FM5, compare every Steps list with the actions in the evidence file for that visit, one by one. For every Fail, quote the draft line and the source line side by side, name the ticket and section, give the fix, and say whether it is in the fix scope in .claude/skills/uat-tester/SKILL.md <qa_loop>.
+
+If any MCP read fails twice, stop and report the tool, resource and error.
+
+Write your report to <run>/qa-reports/drafts-r<n>.md in the §1 report shape, with one table per ticket, then return it.
+```
+
+## §4 Filing grader
+
+`subagent_type: general-purpose`. Description: "Grade uat-tester filing and write-back".
+
+```
+You are an independent grader for tickets uat-tester just filed. Read and report only. Do not edit any Jira issue, comment, link, attachment or sheet cell. Do not spawn subagents.
+
+Read, in full:
+- .claude/skills/uat-tester/references/qa-rubric.md
+- .claude/skills/uat-tester/evals.md (only the active evals whose Grader column says §4)
+- <run>/drafts.md, <run>/context.md (the decision batch answers), <run>/filing-log.md, <run>/run.json
+- the script report <run>/qa-reports/writeback-sheet.md
+
+Read back yourself, with view full:
+- every key in filing-log.md with getJiraIssue: summary, description, parent, priority, labels, assignee, status, issue links, attachments
+- every comment the log names
+- the sheet <sheet_id>, tab <tester tab>, every row the log names, from column A
+
+Grade FM4, FM11 and FM15. For every Fail, quote what Jira or the sheet shows and what the draft or decision says, side by side.
+
+Write your report to <run>/qa-reports/filing.md in the §1 report shape, then return it.
+```
+
+## §5 Trace author
+
+`subagent_type: local-grader`. Description: "Author uat-tester trace".
+
+```
+You are an independent auditor for one uat-tester entry-point run. You did not run it. Author its trace from the files on disk. Edit no file except <run>/trace.json.
+
+Read: <run>/run.json, STATUS.md, context.md, preflight.md, every file in qa-reports/, findings.md or plan.md, drafts.md and filing-log.md if present, sheet/, screenshots/index.md, and the last line of .claude/skills/uat-tester/observability/invocation-log.jsonl. Read the trace schema in .claude/skills/agent-architect/references/observability-templates.md sections 2 and 5.
+
+Write <run>/trace.json with ts, skill, version, outcome, input_summary, context_sources (verify each local path exists), output_summary, tool_calls (notable ones, each with purpose and ok), decisions (from context.md and STATUS.md), eval_results (from the final qa-reports), observations, sheet_write_class (from run.json or STATUS.md), and gate_evidence with evidence_found and detail for each gate this entry point has:
+- execute: preflight, sheet_batch (a decision batch answer in context.md precedes every sheet write in STATUS.md), qa (a grader report exists for the final round)
+- file: preflight, plan_qa, draft_qa, decision_batch (answers in context.md precede every Jira write in filing-log.md), filing_readback (filing-log.md has a read-back for every key)
+Set independently_authored to true. If evidence is missing or ambiguous, set evidence_found to false and say why.
+
+Report: "Trace authored. Context sources: <N>. Decisions: <N>. Gate evidence: <n>/<m> confirmed, <issues>."
+```
+
+## §6 Observability verifier
+
+`subagent_type: local-grader`. Description: "Verify uat-tester observability".
+
+```
+Verify the judgment part of the observability data for the latest uat-tester run. A script already passed the mechanical checks.
+
+1. Read the trace at <trace path>, <run>/STATUS.md and <run>/context.md.
+2. Confirm the decisions array captures every non-default choice the run made: each ruling, each decision batch answer that changed a default, each stop and resume. Base this on STATUS.md and context.md, not on the trace's own account.
+3. If it does, rewrite the trace file with "verified": true and no other change.
+4. Write "Verified." or the specific discrepancy to <run>/verify.md and return it.
+
+Only modify the trace's verified field and write verify.md.
+```
+
+## §7 Evals advisor
+
+`subagent_type: evals-advisor`, in the foreground. Description: "Evals advisor for uat-tester".
+
+```
+You are an evals advisor for Claude Code skills. Read your full instructions at .claude/skills/evals-advisor/SKILL.md, then analyze this skill run:
+
+- Skill: uat-tester
+- SKILL.md: .claude/skills/uat-tester/SKILL.md
+- Rubric: .claude/skills/uat-tester/references/qa-rubric.md
+- Output: <run>/ (findings.md or drafts.md and filing-log.md)
+- Trace: <trace path>
+
+Follow the evals-advisor workflow. Save your report to <run>/evals-advisor-mode2.md before you return it. Do not write inside .claude/skills/. Return the report and its path. Record in evals.md only the suggestions Danny accepts, one by one.
+```
+
+Read the saved report and write it unchanged to `observability/evals-advisor/<YYYY-MM-DD>-mode2.md`.

@@ -27,7 +27,7 @@ Check every draft against this list before delivery. **Hard verification searche
 
 ## Hard verification searches
 
-Run these against the draft text before delivery. **PASS = zero matches** for each search, unless the row says otherwise. `python3 tools/check_writing.py <file>` runs every row, plus Watch-for row #2. Rows #5 and #7 only warn, because they need a read to confirm.
+Run these against the draft text before delivery. **PASS = zero matches** for each search, unless the row says otherwise. `python3 tools/check_writing.py <file>` runs every row, plus Watch-for row #2. Rows #5 and #7 only warn, because they need a read to confirm, and #8b only warns on loose counts.
 
 | #   | Search                                                                                     | How to run                                                                                                                                |
 | --- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -39,7 +39,7 @@ Run these against the draft text before delivery. **PASS = zero matches** for ea
 | 6   | `Here's the thing` / `Let me be clear` / `The truth is` / `To be clear` / `I'll be honest` | Phrase search at sentence start                                                                                                           |
 | 7   | Exactly-three parallel lists                                                               | Read: no comma-separated triplet of single adjectives/nouns used as the whole argument (e.g., "Faster, cheaper, smarter."). Manual check. |
 | 8   | `\d+\s*(to|-)\s*\d+`                                                                       | Regex for numeric ranges like "5 to 10" or "5-10"; FAIL unless tagged `[Assumption: X (needs validation)]` or `[estimate range]`          |
-| 8b  | `several` / `a few` / `some time`                                                          | Phrase search for vague quantity/time; FAIL unless tagged `[Assumption: X (needs validation)]` or replaced with one number                |
+| 8b  | `several` / `a few` / `some time`                                                          | Phrase search. FAIL when it's a vague duration ("several weeks," "a few days," "some time") unless tagged `[Assumption: X (needs validation)]` or replaced with one number. A loose count ("a few different scenarios") only warns: fine when the exact number doesn't matter. |
 | 9   | `In short` / `At the end of the day` / `To summarize` / `In conclusion` / `Bottom line:`   | Phrase search in the final paragraph or final 3 bullets                                                                                   |
 
 After any FAIL, rewrite the hit and rerun **all** hard search rows from the top.
