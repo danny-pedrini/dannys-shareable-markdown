@@ -1,10 +1,10 @@
 """Checks on update.md: the code evals for Gate 2 in evals.md, plus the links check for G3-6.
 
 Run from the update folder:
-    python3 -I <skill>/scripts/check_doc.py [--feature ../../feature.json] [--themes ../../themes.md]
+    python3 -I <skill>/scripts/check_doc.py [--feature ../../feature.json]
         [--danny update-danny-1.md:update-agent-1.md ...]
 
-Reads update.md, facts.md, sources.md, tickets.json, theme-counts.json, eval-coverage.md,
+Reads update.md, facts.md, sources.md, tickets.json, category-counts.json, eval-coverage.md,
 interview-claims.md and feature.json (formats: references/ledger-formats.md and
 references/feature-file-schema.md). Checks:
   writing     plain words, filler, the hard verification searches, em dashes (quoted text exempt;
@@ -23,13 +23,18 @@ references/feature-file-schema.md). Checks:
               appears in update.md
   ramp        every dated ramp step in feature.json appears in update.md as "Mon D"
   superseded  no figure in feature.json sizing.superseded appears outside quotes
-  themes      theme table cells match theme-counts.json; interviewee count is at or above the floor;
-              the evals cell starts with the eval-coverage.md verdict and names its judges
-  eval gaps   every Gap or Partly theme with a fix row has that row in the eval-changes table;
-              a Gap with no fix row fails
-  tickets     the priority table counts match tickets in theme-counts.json (open tickets only);
-              "<N> tickets" phrases use the open counted total, a theme's count, a round's filed
-              count, or the open count filed outside a round ("<N> existing tickets" is exempt;
+  categories  each category table (columns in feature.json doc.category_table) belongs to one round
+              in category-counts.json (the only round, or the round named in the heading or the line
+              above the table); it lists every category with ticket rows, in the round's order;
+              ticket rows, drafts (audit-only shown apart), providers and open tickets (P0 and P1)
+              match the counts; the judge cell names every judge in its eval-coverage.md row and ends
+              "(confirmed)" or "(corrected)" as its Mapping says; the evals cell starts with the
+              verdict and, for Yes and Partly, names its judges
+  eval gaps   every Gap or Partly row of eval-coverage.md (category or ticket row) with a fix row
+              has that row in the eval-changes table; a Gap with no fix row fails
+  tickets     the priority table counts match tickets in category-counts.json (open tickets only);
+              "<N> tickets" phrases use the open counted total, a round's filed
+              count, a category's open count, or the open count filed outside a round ("<N> existing tickets" is exempt;
               the numbers check still requires it in facts.md)
   appendix A  every "Appendix A" table row links a Jira ticket; every linked key is in tickets.json,
               open, counted, in a round or filed outside one, and P0 or P1; every such ticket in
@@ -67,7 +72,8 @@ MONTH_RE = re.compile(r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-
 EM_DASH = "\u2014"
 
 ARTIFACTS = [r"\b(?:FM|T|D|F|S|C)-\d+\b", r"\b[A-Z]{2}-\d{3}\b", r"\btr-[0-9a-f]{6,}\b", r"\bprovider_\d+\b",
-             r"\bsession_[a-z]\b", r"\bGate \d\b", r"\brow-map\b", r"\bfiling-ledger\b", r"\btheme-counts\b",
+             r"\bsession_[a-z]\b", r"\bsender_\d+\b", r"\bGate \d\b", r"\brow-map\b", r"\bfiling-ledger\b",
+             r"\btheme-counts\b", r"\bcategory-counts\b", r"\breport_defs\b",
              r"\bfacts\.md\b", r"\bsources\.md\b", r"\beval-coverage\b", r"\binterview-claims\b", r"\bG\d-\d+\b"]
 NUM_WORDS = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8",
              "nine": "9", "ten": "10", "eleven": "11", "twelve": "12", "thirteen": "13", "fourteen": "14",
@@ -210,10 +216,9 @@ def number_tokens(text, exempt):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--feature", default="../../feature.json")
-    ap.add_argument("--themes", default="../../themes.md")
     ap.add_argument("--danny", nargs="*", default=[])
     a = ap.parse_args()
-    need = ["update.md", "facts.md", "sources.md", "theme-counts.json", "eval-coverage.md", a.feature]
+    need = ["update.md", "facts.md", "sources.md", "category-counts.json", "eval-coverage.md", a.feature]
     missing = [f for f in need if not os.path.exists(f)]
     if missing:
         print("check_doc.py: missing " + ", ".join(missing))
@@ -221,7 +226,7 @@ def main():
         return 1
     doc = open("update.md").read()
     feature = json.load(open(a.feature))
-    counts = json.load(open("theme-counts.json"))
+    counts = json.load(open("category-counts.json"))
     sources_text = open("sources.md").read()
     tickets = json.load(open("tickets.json")) if os.path.exists("tickets.json") else {}
     problems, review = [], []
@@ -314,58 +319,86 @@ def main():
             if label not in body:
                 problems.append(f"ramp: {st['step']} date {label} (feature.json ramp) is not in update.md")
 
-    labels = {t["name"]: t for t in counts["themes"]}
+    # eval-coverage.md: Row | Verdict | Judges | Report's judge | Mapping | Rule quoted | Files | Fix row
     cov = {}
     for l in open("eval-coverage.md"):
         c = cells(l)
-        if l.startswith("|") and len(c) >= 6 and c[0] in labels:
-            cov[c[0]] = {"verdict": c[1], "judges": [j.strip() for j in c[2].split(",") if j.strip() and j.strip() != "-"],
-                         "fix": c[5]}
-    tcols = feature.get("doc", {}).get("theme_table", {})
+        if l.startswith("|") and len(c) >= 8 and c[0] not in ("Row", "") and not re.match(r"^:?-{3}", c[0]):
+            cov[plain(c[0])] = {"verdict": c[1], "judges": [j.strip() for j in c[2].split(",") if j.strip() and j.strip() != "-"],
+                                "mapping": c[4].strip().lower(), "fix": c[7]}
+    ccols = feature.get("doc", {}).get("category_table", {})
+    col = lambda k, d: ccols.get(k, d)  # noqa: E731
+    rounds = counts.get("rounds", [])
     eval_rows, prio_rows, eval_before = None, None, ""
     for heading, before, header, rows in tables(doc):
         hp = [plain(h) for h in header]
-        if tcols.get("theme", "Theme") in hp and tcols.get("drafts", "Drafts flagged") in hp:
-            ix = {k: hp.index(v) for k, v in {"theme": tcols.get("theme", "Theme"), "drafts": tcols.get("drafts", "Drafts flagged"),
-                                               "interviews": tcols.get("interviews", "Providers interviewed who raised it"),
-                                               "tickets": tcols.get("tickets", "Tickets"),
-                                               "evals": tcols.get("evals", "Caught by evals today")}.items() if v in hp}
+        if col("category", "Category") in hp and col("drafts", "Drafts") in hp:
+            ro = rounds[0] if len(rounds) == 1 else next(
+                (r for r in rounds if r["name"] in heading or r["name"] in before), None)
+            if ro is None:
+                problems.append(f"categories: can't tell which round the table under {heading!r} reports; "
+                                "name the round in its heading or the line above it")
+                continue
+            labels = {c["name"]: c for c in ro["categories"]}
+            ix = {k: hp.index(v) for k, v in {"category": col("category", "Category"), "rows": col("rows", "Ticket rows"),
+                                               "drafts": col("drafts", "Drafts"), "providers": col("providers", "Providers"),
+                                               "tickets": col("tickets", "Open tickets"),
+                                               "judge": col("judge", "Judge that should catch it"),
+                                               "evals": col("evals", "Caught by evals today")}.items() if v in hp}
+            shown = []
             for r in rows:
-                name = plain(r[ix["theme"]])
+                name = plain(r[ix["category"]])
                 t = labels.get(name)
                 if t is None:
-                    problems.append(f"themes: table theme {name!r} is not in theme-counts.json")
+                    problems.append(f"categories: table category {name!r} is not in {ro['slug']}'s category-counts.json")
                     continue
+                shown.append(name)
+                if "rows" in ix and first_int(r[ix["rows"]]) != t["ticket_rows"]:
+                    problems.append(f"categories: {name}: ticket rows cell {plain(r[ix['rows']])!r}, the round has {t['ticket_rows']}")
                 d = plain(r[ix["drafts"]])
                 if first_int(d) != t["counted_drafts"]:
-                    problems.append(f"themes: {name}: drafts cell {d!r}, counted drafts are {t['counted_drafts']}")
+                    problems.append(f"categories: {name}: drafts cell {d!r}, counted drafts are {t['counted_drafts']}")
                 if t["audit_only"] and str(t["audit_only"]) not in re.findall(r"\d+", d)[1:]:
-                    problems.append(f"themes: {name}: drafts cell {d!r} does not show {t['audit_only']} audit-only drafts separately")
-                if "interviews" in ix:
-                    n = first_int(r[ix["interviews"]])
-                    if n is None or n < t["interviewee_floor"]:
-                        problems.append(f"themes: {name}: interviewee cell {r[ix['interviews']]!r} is below the session-row floor {t['interviewee_floor']}")
+                    problems.append(f"categories: {name}: drafts cell {d!r} does not show {t['audit_only']} audit-only drafts separately")
+                if "providers" in ix and first_int(r[ix["providers"]]) != t["providers"]:
+                    problems.append(f"categories: {name}: providers cell {plain(r[ix['providers']])!r}, credited providers are {t['providers']}")
                 if "tickets" in ix and "tickets_counted" in t:
                     tc = plain(r[ix["tickets"]])
                     if first_int(tc) != t["tickets_counted"]:
-                        problems.append(f"themes: {name}: tickets cell {tc!r}, counted tickets are {t['tickets_counted']}")
+                        problems.append(f"categories: {name}: tickets cell {tc!r}, open tickets are {t['tickets_counted']}")
                     for p in ("P0", "P1"):
                         n = t["tickets_by_priority"].get(p, 0)
-                        shown = re.search(rf"(\d+) {p}", tc)
-                        if (shown and int(shown.group(1)) != n) or (n and not shown):
-                            problems.append(f"themes: {name}: tickets cell {tc!r}, {p} count is {n}")
+                        hit = re.search(rf"(\d+) {p}", tc)
+                        if (hit and int(hit.group(1)) != n) or (n and not hit):
+                            problems.append(f"categories: {name}: tickets cell {tc!r}, {p} count is {n}")
+                cv = cov.get(name)
+                if cv is None and ("judge" in ix or "evals" in ix):
+                    problems.append(f"categories: {name}: no row in eval-coverage.md")
+                    continue
+                if "judge" in ix:
+                    jc = plain(r[ix["judge"]])
+                    want = "(corrected)" if cv["mapping"].startswith("corrected") else "(confirmed)"
+                    if not cv["mapping"].startswith(("confirmed", "corrected")):
+                        problems.append(f"categories: {name}: eval-coverage.md Mapping {cv['mapping']!r} is not confirmed or corrected")
+                    elif not jc.rstrip(" .").endswith(want):
+                        problems.append(f"categories: {name}: judge cell {jc!r} does not end {want!r} (eval-coverage.md Mapping)")
+                    for j in cv["judges"]:
+                        if j.lower() not in jc.lower():
+                            problems.append(f"categories: {name}: judge cell {jc!r} does not name judge {j!r}")
                 if "evals" in ix:
                     e = plain(r[ix["evals"]])
-                    cv = cov.get(name)
-                    if cv is None:
-                        problems.append(f"themes: {name}: no row in eval-coverage.md")
-                    else:
-                        if not e.lower().startswith(cv["verdict"].lower()):
-                            problems.append(f"themes: {name}: evals cell {e!r}, eval-coverage.md verdict is {cv['verdict']!r}")
-                        if cv["verdict"].lower() in ("yes", "partly"):
-                            for j in cv["judges"]:
-                                if j.lower() not in e.lower():
-                                    problems.append(f"themes: {name}: evals cell {e!r} does not name judge {j!r}")
+                    if not e.lower().startswith(cv["verdict"].lower()):
+                        problems.append(f"categories: {name}: evals cell {e!r}, eval-coverage.md verdict is {cv['verdict']!r}")
+                    if cv["verdict"].lower() in ("yes", "partly"):
+                        for j in cv["judges"]:
+                            if j.lower() not in e.lower():
+                                problems.append(f"categories: {name}: evals cell {e!r} does not name judge {j!r}")
+            want_order = [c["name"] for c in ro["categories"] if c["ticket_rows"]]
+            for name in want_order:
+                if name not in shown:
+                    problems.append(f"categories: {name} has {labels[name]['ticket_rows']} ticket rows but no row in the table")
+            if [n for n in shown if n in want_order] != [n for n in want_order if n in shown]:
+                problems.append(f"categories: table order {shown} differs from the round's category order {want_order}")
         elif hp and hp[0] == "Gap":
             eval_rows, eval_before = rows, before
         elif hp[:3] == ["Priority", "Definition", "Count"]:
@@ -400,12 +433,13 @@ def main():
             if total != tk["counted"]:
                 problems.append(f"tickets: priority table sums to {total}, counted total is {tk['counted']}")
         allowed = {tk["counted"], tk.get("outside_round", 0)}
-        allowed |= set(tk.get("filed_by_round", {}).values()) | {t.get("tickets_counted") for t in counts["themes"]}
+        allowed |= set(tk.get("filed_by_round", {}).values())
+        allowed |= {c.get("tickets_counted") for r in counts.get("rounds", []) for c in r["categories"]}
         for m in re.finditer(r"\b(\d+)( \w+)? tickets\b", strip_quotes(body)):
             if (m.group(2) or "").strip().lower() == "existing":
                 continue
             if int(m.group(1)) not in allowed:
-                problems.append(f"tickets: {m.group(0)!r} matches no ticket count in theme-counts.json")
+                problems.append(f"tickets: {m.group(0)!r} matches no ticket count in category-counts.json")
 
     appx = re.search(r"^## Appendix A\b.*?(?=^## |\Z)", doc, re.M | re.S)
     if appx:

@@ -21,7 +21,8 @@ A section tied to one round (*Example (Round 1): Appendix B, the edits pass*) co
 ## Header
 
 - H1: `feature.json` `doc.h1_format` (*Example (Round 1): "AI-Drafted Messages: Pilot Week 1 Update"*).
-- Byline paragraph: `<Mon D, YYYY> | <author>`.
+- Byline paragraph: `<Mon D, YYYY> | <author>`, with the snapshot date.
+- When the run date differs from the snapshot date, one line under the byline names both (data-methods section 0). *Example (Week 3): "Drafts through Nov 19; tickets, metrics and ramp status as of Nov 30."*
 
 ## TL;DR
 
@@ -41,14 +42,19 @@ A two-column key-value table with no header row and a shaded key column. In `upd
 
 ## 2. What the feedback says
 
-- One sentence on ranking: by consistency across providers and sources; severity and frequency come through ticket priority; a draft can fall under more than one theme.
-- The theme table, columns from `feature.json` `doc.theme_table`: `#`, Theme, What goes wrong, Drafts flagged, Providers interviewed who raised it, Tickets, Caught by evals today.
-  - Drafts flagged: counted drafts across all sources, then "plus N more found on review" when audit-only drafts exist. Add the split by source where it helps (data-methods section 1).
-  - Tickets: open counted total, then the P0 and P1 split in parentheses.
-  - Caught by evals today: the `eval-coverage.md` verdict, then the judge or judges that cover it, per Danny's ruling. Format: "Partly: doctor relationship"; "Gap (unit tests only)". *Example (Round 1): the Week 1 tab shows the verdict alone, because it predates the ruling.*
+- One sentence on how the table is built: the rows are the round's own categories from its cluster analysis, counting that round's drafts only; ticket priority carries severity and frequency; a draft can fall under more than one category.
+- One sentence saying categories are per round and aren't comparable to the Week 1 and Week 2 themes (or to an earlier round's categories).
+- The category table, one per new round, never pooled. With more than one round, name the round in the line above each table. Columns from `feature.json` `doc.category_table`: Category, Ticket rows, Drafts, Providers, Open tickets, Judge that should catch it, Caught by evals today. Rows follow the round's category order, clinical first; a category with no ticket rows is left out and named in one sentence.
+  - Ticket rows: tickets filed by the round plus existing tickets it commented on, primary category only.
+  - Drafts: the round's counted drafts, then "plus N more found on review" when audit-only drafts exist. Add the split by source where it helps (data-methods section 1).
+  - Providers: providers credited through counted drafts.
+  - Open tickets: the open counted total, then the P0 and P1 split in parentheses, for example "4 (1 P0, 2 P1)".
+  - Judge that should catch it: the judges from `eval-coverage.md`, ending "(confirmed)" or "(corrected)" as its Mapping says.
+  - Caught by evals today: the `eval-coverage.md` verdict, then the judge or judges that cover it. Format: "Partly: doctor relationship"; "Gap (unit tests only)". *Example (Round 1): the Week 1 tab shows the verdict alone, because it predates the ruling.*
+- One sentence after the table naming how many rows carry each category as a secondary.
 - A link to the round's full cluster analysis (`round.json` `report.google_doc_url`).
 - The lessons (data-methods section 2), each a bold lead sentence plus the numbers.
-- **Where our evals fall short:** one paragraph naming the run set and where it is listed. Then one bullet per Gap or Partly theme, grouping themes the same judges miss, quoting the judge rules that matter. End with what readers should watch instead until judges exist.
+- **Where our evals fall short:** one paragraph naming the run set and where it is listed. Then one bullet per Gap or Partly category or ticket row, grouping rows the same judges miss, quoting the judge rules that matter. End with what readers should watch instead until judges exist.
 
 ## 3. What the interviews added
 
@@ -56,7 +62,7 @@ Bold-led paragraphs for each corroborated finding, each followed by its supporti
 
 ## 4. Bug tickets
 
-- The priority scale table (Priority, Definition, Count) from `feature.json` `priority_scale` and `theme-counts.json` tickets. Counts are open tickets from every filed round plus those filed outside a round (data-methods section 5).
+- The priority scale table (Priority, Definition, Count) from `feature.json` `priority_scale` and `category-counts.json` tickets. Counts are open tickets from every filed round plus those filed outside a round (data-methods section 5).
 - The P0 tickets in plain words.
 - The efficiency issues raised to P1, as a numbered list.
 - Open tickets filed outside a round, each on its own line with a link.
@@ -67,7 +73,7 @@ Bold-led paragraphs for each corroborated finding, each followed by its supporti
 
 - **Model:** the change and its reasons, each reason a bold-led bullet with numbers. Each Slack fact ends with the speaker and date in parentheses, linked to the message's permalink (*Example (Round 1): "([AI Eng lead], Oct 28)"*).
 - **Content changes:** table (Change, Status, Ask); each Change cell links its page; each Ask names an owner with mailto.
-- **Eval considerations:** one paragraph naming the eval owner once with mailto, then a table (Gap, What closes it). One row per distinct `Fix row` label in `eval-coverage.md`; one row may close more than one theme's gap (*Example (Round 1): "Pricing and instruction clarity"*).
+- **Eval considerations:** one paragraph naming the eval owner once with mailto, then a table (Gap, What closes it). One row per distinct `Fix row` label in `eval-coverage.md`; one row may close more than one gap (*Example (Round 1): "Pricing and instruction clarity"*).
 
 ## 6. Ramp plan
 
@@ -84,7 +90,7 @@ Table of open P0 and P1 tickets (Priority, Label, The draft should...). Each thi
 
 ## Round appendices
 
-A round appendix holds source-specific detail the theme table can't show, such as edit depth (data-methods section 1). Its counts are already in the theme table, so it never adds to them. It opens with a Source paragraph that a reader can follow: the sheet and tab, the window, the raters with counts, and the read date. Then "What stands out" bullets, the classification method, and its tables. Never include patient names, and never include or link a per-draft log: each row is PHI about one patient's message.
+A round appendix holds source-specific detail the category table can't show, such as edit depth (data-methods section 1). Its counts are already in the category table, so it never adds to them. It opens with a Source paragraph that a reader can follow: the sheet and tab, the window, the raters with counts, and the read date. Then "What stands out" bullets, the classification method, and its tables. Never include patient names, and never include or link a per-draft log: each row is PHI about one patient's message.
 
 A round appendix carried forward by link keeps its heading and holds only the link to the prior tab's appendix (data-methods section 1).
 

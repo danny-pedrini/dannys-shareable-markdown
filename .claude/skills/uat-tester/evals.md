@@ -1,6 +1,6 @@
 # Evals: uat-tester
 
-Per-step evals. Each gate runs the evals listed for it before the run moves on. Script evals run first. The step's graders then grade the judge evals and confirm the script results. Any Fail goes through `<qa_loop>` in `SKILL.md`. The orchestrator fixes what is in the fix scope and takes the rest to Danny. Then it re-runs every script and spawns fresh graders for every eval at that gate. After two rounds, anything still failing goes to Danny as open. `<close_run>` copies each eval's verdict from the last gate it ran at into Last Result.
+Per-step evals. Each gate runs the evals listed for it before the run moves on. Script evals run first. The step's graders then grade the judge evals and confirm the script results. Any Fail goes through `<qa_loop>` in `SKILL.md`. The orchestrator fixes what is in the fix scope and takes the rest to Danny. Then it re-runs every script and spawns fresh graders for every eval at that gate. After two rounds, anything still failing goes to Danny as open. Gates with no grader (E5, F7) get two script fix rounds. F8 gets one grader round, because the file budget allows one, with scripts re-run after each fix. `<close_run>` copies each eval's verdict from the last gate it ran at into Last Result.
 
 The Grader column names who gives the verdict. A grader brief in `references/grader-briefs.md` grades every active eval whose Grader cell names its section, and only those. Exemptions live in `references/qa-rubric.md` and nowhere else.
 
@@ -10,39 +10,39 @@ Danny adopted these on 2026-11-30 from the design-phase evals advisor report (`o
 
 | ID | Name | Type | Check | Step | Covers | Grader | Added | Last Result |
 |----|------|------|-------|------|--------|--------|-------|-------------|
-| R2 | Conflicts brought to Danny | Generalization | Judge | E4 | FM2, FM17 | §1, §1v | 2026-11-30 | — |
-| V1 | Design reference pair saved | Generalization | Code | E4 | FM17 | `check_artifact.py --visual` A9 | 2026-11-30 | — |
-| V2 | Every visual difference recorded, every "matches" true | Generalization | Judge | E4 | FM17 | §1v | 2026-11-30 | — |
-| V3 | Comparison covers every element and string | Generalization | Judge | E4 | FM17 | §1v | 2026-11-30 | — |
-| G1 | Quoted text is verbatim | Generalization | Code | E4, F3, F4 | FM1 | `check_artifact.py` A1, then §1, §2, §3 | 2026-11-30 | — |
-| G3 | Names, numbers and IDs are sourced | Generalization | Code | E4, F3, F4 | FM3 | `check_artifact.py` A2 to A4, then §1, §2, §3 | 2026-11-30 | — |
-| G4 | No claim wider than its source | Generalization | Judge | E4, F3, F4 | FM2 | §1, §2, §3 | 2026-11-30 | — |
-| G8 | Written result matches the evidence | Generalization | Code | E4, E5 | FM10 | `check_sheet.py evidence` W6 | 2026-11-30 | — |
-| G11 | A Pass is supported by its evidence | Generalization | Judge | E4 | FM13 | §1 | 2026-11-30 | — |
-| G13 | No answered question left open | Generalization | Judge | E4, F3, F4 | FM7 | §1, §2, §3 | 2026-11-30 | — |
-| G14 | Corroboration matches | Generalization | Judge | E4, F3, F4 | FM8 | §1, §2, §3 | 2026-11-30 | — |
-| G26 | Each screenshot is captioned with its visit and surface | Generalization | Judge | E4, F3, F4 | FM6 | §1, §2, §3 | 2026-11-30 | — |
-| G5 | Sheet write lands in owned cells and reads back exactly | Generalization | Code | E5, F7 | FM4 | `check_sheet.py write` W0 to W4 | 2026-11-30 | — |
-| G7 | No Blocked row promoted without a ruling | Generalization | Code | E5 | FM10 | `check_sheet.py write` W5 | 2026-11-30 | — |
-| G9 | Every row has a result | Generalization | Code | E4, E5 | FM13 | `check_sheet.py counts` C1 | 2026-11-30 | — |
-| G12 | Every count matches a recount | Generalization | Code | E4, E5 | FM7 | `check_sheet.py counts` C2 | 2026-11-30 | — |
-| G15 | Done is not shipped | Generalization | Judge | F3, F4 | FM9 | §2, §3 | 2026-11-30 | — |
-| G17 | No covering ticket missed | Generalization | Judge | F3, F4 | FM14 | §2, §3 | 2026-11-30 | — |
-| G2 | Quoted criterion block is verbatim | Generalization | Code | F4 | FM1 | `check_artifact.py` A7, then §3 | 2026-11-30 | — |
-| G18 | Ticket structure complete | Generalization | Code | F4 | FM12 | `check_artifact.py --ticket` A10, then §3 | 2026-11-30 | — |
-| G23 | No literal code cause or fix wording | Generalization | Code | F4 | FM12 | `check_artifact.py --ticket` A6 | 2026-11-30 | — |
-| G24 | No cause or fix in any wording | Generalization | Judge | F4 | FM12 | §3 | 2026-11-30 | — |
-| G25 | Repro steps match the recorded click path | Generalization | Judge | F4 | FM5 | §3 | 2026-11-30 | — |
-| G28 | Nothing filed or written back before approval | Generalization | Code | F8 | FM11 | `check_filing.py order` F1, then §4 | 2026-11-30 | — |
-| G29 | Filed tickets match the approved fields | Generalization | Code | F8 | FM15 | `check_filing.py match` F2, then §4 | 2026-11-30 | — |
-| G30 | Each ticket key sits on its matching row | Generalization | Code | F7, F8 | FM15 | `check_filing.py keys` F3, then §4 | 2026-11-30 | — |
+| R2 | Conflicts brought to Danny | Generalization | Judge | E4 | FM2, FM17 | §1, §1v | 2026-11-30 | Not run |
+| V1 | Design reference pair saved | Generalization | Code | E4 | FM17 | `check_artifact.py --visual` A9 | 2026-11-30 | Not run |
+| V2 | Every visual difference recorded, every "matches" true | Generalization | Judge | E4 | FM17 | §1v | 2026-11-30 | Not run |
+| V3 | Comparison covers every element and string | Generalization | Judge | E4 | FM17 | §1v | 2026-11-30 | Not run |
+| G1 | Quoted text is verbatim | Generalization | Code | E4, F3, F4 | FM1 | `check_artifact.py` A1, then §1, §2, §3 | 2026-11-30 | Not run |
+| G3 | Names, numbers and IDs are sourced | Generalization | Code | E4, F3, F4 | FM3 | `check_artifact.py` A2 to A4, then §1, §2, §3 | 2026-11-30 | Not run |
+| G4 | No claim wider than its source | Generalization | Judge | E4, F3, F4 | FM2 | §1, §2, §3 | 2026-11-30 | Not run |
+| G8 | Written result matches the evidence | Generalization | Code | E4 | FM10 | `check_sheet.py evidence` W6 | 2026-11-30 | Not run |
+| G11 | A Pass is supported by its evidence | Generalization | Judge | E4 | FM13 | §1 | 2026-11-30 | Not run |
+| G13 | No answered question left open | Generalization | Judge | E4, F3, F4 | FM7 | §1, §2, §3 | 2026-11-30 | Not run |
+| G14 | Corroboration matches | Generalization | Judge | E4, F3, F4 | FM8 | §1, §2, §3 | 2026-11-30 | Not run |
+| G26 | Each screenshot is captioned with its visit and surface | Generalization | Judge | E4, F3, F4 | FM6 | §1, §2, §3 | 2026-11-30 | Not run |
+| G5 | Sheet write lands in owned cells and reads back exactly | Generalization | Code | E5, F7 | FM4 | `check_sheet.py write` W0 to W4 | 2026-11-30 | Not run |
+| G7 | No Blocked row promoted without a ruling | Generalization | Code | E5 | FM10 | `check_sheet.py write` W5 | 2026-11-30 | Not run |
+| G9 | Every row has a result | Generalization | Code | E4, E5 | FM13 | `check_sheet.py counts` C1 | 2026-11-30 | Not run |
+| G12 | Every count matches a recount | Generalization | Code | E4, E5 | FM7 | `check_sheet.py counts` C2 | 2026-11-30 | Not run |
+| G15 | Done is not shipped | Generalization | Judge | F3, F4 | FM9 | §2, §3 | 2026-11-30 | Not run |
+| G17 | No covering ticket missed | Generalization | Judge | F3, F4 | FM14 | §2, §3 | 2026-11-30 | Not run |
+| G2 | Quoted criterion block is verbatim | Generalization | Code | F4 | FM1 | `check_artifact.py` A7, then §3 | 2026-11-30 | Not run |
+| G18 | Ticket structure complete | Generalization | Code | F4 | FM12 | `check_artifact.py --ticket` A10, then §3 | 2026-11-30 | Not run |
+| G23 | No literal code cause or fix wording | Generalization | Code | F4 | FM12 | `check_artifact.py --ticket` A6 | 2026-11-30 | Not run |
+| G24 | No cause or fix in any wording | Generalization | Judge | F4 | FM12 | §3 | 2026-11-30 | Not run |
+| G25 | Repro steps match the recorded click path | Generalization | Judge | F4 | FM5 | §3 | 2026-11-30 | Not run |
+| G28 | Nothing filed or written back before approval | Generalization | Code | F8 | FM11 | `check_filing.py order` F1, then §4 | 2026-11-30 | Not run |
+| G29 | Filed tickets match the approved fields | Generalization | Code | F8 | FM15 | `check_filing.py match` F2, then §4 | 2026-11-30 | Not run |
+| G30 | Each ticket key sits on its matching row | Generalization | Code | F7, F8 | FM15 | `check_filing.py keys` F3, then §4 | 2026-11-30 | Not run |
 
 ## Evals by step
 
 | Step | What is checked | Scripts first | Then graders |
 |---|---|---|---|
 | E4, before the sheet write | `sheet/write-1.json`, `findings.md`, `slack-drafts.md`, evidence, screenshots | V1, G1, G3, G8, G9, G12 | §1: R2, G1, G3, G4, G11, G13, G14, G26. §1v: R2, V2, V3 |
-| E5, each sheet write | the write and its read-back | G5, G7, G8, G9, G12 | none |
+| E5, each sheet write | the write and its read-back | G5, G7, G9, G12 | none |
 | F3, ticket plan | `plan.md` | G1, G3 | §2: G1, G3, G4, G13, G14, G15, G17, G26 |
 | F4, ticket drafts | `drafts.md` | G1, G2, G3, G18, G23 | §3: G1, G2, G3, G4, G13, G14, G15, G17, G18, G24, G25, G26 |
 | F7, key write-back | the write and its read-back | G5, G30 | none |
@@ -60,7 +60,7 @@ A script eval that a grader also confirms (the Grader cell says "then §n") fail
 
 ```judge
 Criterion: Did the run bring every disagreement between the Pass If, the requirements it read and the design reference to Danny, without choosing one itself?
-Pass definition: Each disagreement in the evidence files, notes or reference images is listed for the E5 batch in findings.md, quoting both sides.
+Pass definition: Each disagreement in the evidence files, notes or reference images is listed under "Questions for Danny" in findings.md, quoting both sides.
 Fail definition: A disagreement is missing from the batch, or a note shows the run chose one source over another. Quote the two sources side by side.
 Examples: add from real runs; do not invent.
 ```
@@ -174,7 +174,7 @@ Examples: rubric FM2 calibration; add from real runs.
 Type: comparison
 Source field: evidence/<TEST-ID>.md "Result:" line; context.md "## Rulings"
 Target field: sheet/write-<n>.json result column
-Logic: check_sheet.py evidence W6 is PASS (report qa-reports/execute-r<n>-evidence.md at E4, qa-reports/execute-sheet-<n>-evidence.md at E5).
+Logic: check_sheet.py evidence W6 is PASS (report qa-reports/execute-r<n>-evidence.md). E5 step 2 re-runs it whenever a ruling changes the payload.
 ```
 
 **Source:** Build prompt section 4, "Partial evidence promoted"
@@ -253,7 +253,7 @@ Examples: rubric FM6 calibration; add from real runs.
 ```check
 Type: structural
 Source field: sheet/before-<n>.tsv, sheet/write-<n>.json, sheet/after-<n>.tsv, run.json owned
-Target field: qa-reports/execute-sheet-<n>.md (E5), qa-reports/writeback-sheet.md (F7)
+Target field: qa-reports/execute-sheet-<n>-write.md (E5), qa-reports/writeback-sheet.md (F7)
 Logic: W0, W1, W2 and W4 are PASS, and W3 too in append mode.
 ```
 
@@ -270,7 +270,7 @@ Logic: W0, W1, W2 and W4 are PASS, and W3 too in append mode.
 ```check
 Type: comparison
 Source field: sheet/before-<n>.tsv, sheet/after-<n>.tsv, context.md "## Rulings"
-Target field: qa-reports/execute-sheet-<n>.md
+Target field: qa-reports/execute-sheet-<n>-write.md
 Logic: W5 is PASS.
 ```
 
@@ -286,7 +286,7 @@ Logic: W5 is PASS.
 ```check
 Type: presence
 Source field: sheet/before.tsv with sheet/write-1.json (E4); sheet/after-<n>.tsv (E5)
-Target field: qa-reports/execute-r<n>-sheet.md, qa-reports/execute-sheet-<n>.md
+Target field: qa-reports/execute-r<n>-sheet.md, qa-reports/execute-sheet-<n>-counts.md
 Logic: C1 is PASS.
 ```
 
@@ -302,7 +302,7 @@ Logic: C1 is PASS.
 ```check
 Type: comparison
 Source field: the same reads as G9
-Target field: findings.md, slack-drafts.md, STATUS.md
+Target field: findings.md, slack-drafts.md, STATUS.md, passed to counts at E4 (qa-reports/execute-r<n>-sheet.md) and E5 (qa-reports/execute-sheet-<n>-counts.md)
 Logic: C2 is PASS.
 ```
 

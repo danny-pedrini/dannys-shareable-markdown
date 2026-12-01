@@ -25,7 +25,7 @@ Every number, date, status, name-with-claim and quote pointer the doc may use.
 ```
 | ID | Fact | Value | Kind | Source | Notes |
 | --- | --- | --- | --- | --- | --- |
-| F-001 | Thumbs-downed drafts, Round 1 | 77 | computed | theme-counts.json#rounds.0.drafts | |
+| F-001 | Drafts in the round, Week 3 | 363 | computed | category-counts.json#rounds.0.drafts | |
 | F-010 | Providers live today | 8 | read | S-05 | |
 | F-031 | Savings at a 20% cut | 1.17 | read | S-09 | $M, 2027, Scenario 2 |
 | F-032 | Savings lost per 5 points short of 20% | 0.29 | derived | F-031 | formula: F-031 / 4 ; doc says "about a quarter of the savings" |
@@ -46,7 +46,7 @@ A metric's value gets a Fact starting `Metric value:` and the metric code. While
 
 ## 3. `tickets.json`
 
-The live Jira read of every ticket the doc counts or links. It covers every round's filed keys, keys filed on the epic since the prior update, the prior update's outside-round keys, open tickets a ramp gate names, and any key the doc mentions.
+The live Jira read of every ticket the doc counts or links. It covers every round's filed keys, the existing tickets a round in scope commented on, keys filed on the epic in the snapshot window, the prior update's outside-round keys, open tickets a ramp gate names, and any key the doc mentions.
 
 ```json
 {"QCARE-286": {"priority": "P1 - Feature Blocker", "labels": ["Provider-draft-model", "pilot-provider-feedback", "safety"],
@@ -63,30 +63,36 @@ The live Jira read of every ticket the doc counts or links. It covers every roun
 ## 4. `interview-claims.md`
 
 ```
-| ID | Speaker | Date | Claim | Verbatim quote | Source and location | Theme | Corroborated by |
+| ID | Speaker | Date | Claim | Verbatim quote | Source and location | Category | Corroborated by |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| IC-01 | [teammate] | Nov 2 | Edits are mostly deletions | "I would say it's more deletion than adding to it." | S-07, quote index #12 | Length, repetition and buried asks | S-06 notes |
+| IC-01 | [teammate] | Nov 2 | Edits are mostly deletions | "I would say it's more deletion than adding to it." | S-07, quote index #12 | Templated repetition | S-06 notes |
 ```
 
 - One row per claim per speaker. Count claims by who said them, not how often they appear.
 - `Verbatim quote` is copied character for character from the source. `check_doc.py` matches the doc's quotes against this column.
 - When two sources attribute the same quote to different speakers, record both rows with `CONFLICT` in `Corroborated by`; the doc drops the quote.
-- A theme backed only by thin data names its two sources here; with one source it stays out of the doc.
+- `Category` is the round's category the claim supports, spelled as in `report_defs.CATEGORIES`, or `-`.
+- A finding backed only by thin data names its two sources here; with one source it stays out of the doc.
 
 ## 5. `eval-coverage.md`
 
+Format only; the judge names, rules and labels below are placeholders, not findings.
+
 ```
-| Theme | Verdict | Judges | Rule quoted | Files | Fix row |
-| --- | --- | --- | --- | --- | --- |
-| Re-asking for known facts | Partly | doctor relationship | "asks the patient for information the chart or thread already answers" | S-24 | Re-asks that no rule requires |
-| Pricing | Gap | - | none in any run-set judge; unit tests cover past cases | S-30 | Pricing and instruction clarity |
+| Row | Verdict | Judges | Report's judge | Mapping | Rule quoted | Files | Fix row |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Conversation handling | Partly | <judge as the doc writes it> | question_answered, done_in_one, direction | confirmed | "<rule, verbatim>" | S-24 | <eval-changes row label> |
+| Writing quality | Gap | - | none dedicated | confirmed | none in any run-set judge | S-30 | <eval-changes row label> |
+| QCARE-365 | Partly | <judge> | doctor_relationship, done_in_one | corrected: <what changed, and the passage that shows it> | "<rule, verbatim>" | S-25 | <eval-changes row label> |
 ```
 
-- `Theme` matches the `themes-working.md` label exactly.
-- `Verdict` is `Yes`, `Partly` or `Gap`. A theme only unit tests cover is `Gap`, and the doc says "(unit tests only)".
+- `Row` is a category name exactly as in `category-counts.json`, or a ticket row's unit ID for a ticket row graded on its own (eval-coverage-method section 2).
+- `Verdict` is `Yes`, `Partly` or `Gap`. A row only unit tests cover is `Gap`, and the doc says "(unit tests only)".
 - `Judges` uses the judge names as the doc writes them, comma separated, or `-`.
+- `Report's judge` is the report's mapping for the row, verbatim: the category's default from report section 1b, or the ticket row's `report_defs.CAT` judge.
+- `Mapping` is `confirmed` or `corrected: <what changed>`.
 - `Rule quoted` is verbatim from the prompt or output schema file in `Files`.
-- `Fix row` is the exact first-cell label of the eval-changes row that closes the gap. Separate more than one with `;`. A `Partly` theme with no planned change says `none: <reason>`, and the doc states the reason. A `Gap` always has a fix row.
+- `Fix row` is the exact first-cell label of the eval-changes row that closes the gap. Separate more than one with `;`. A `Partly` row with no planned change says `none: <reason>`, and the doc states the reason. A `Gap` always has a fix row.
 - Below the table, list every run-set judge read and every file with its `S-` ID, plus the judge count read first-hand ("10 of 10").
 
 ## 6. `comments.md`

@@ -2,6 +2,8 @@
 
 Every subagent prompt, verbatim. Fill the `<...>` slots with paths. Never add an exemption, an excuse or a note about what is fine. Exemptions live in `references/qa-rubric.md`. Every spawn: Agent tool, the stated `subagent_type`, `run_in_background: false`, model Claude Sonnet 5.5.
 
+Every grader grades the failure modes its brief names and every active eval in `.claude/skills/uat-tester/evals.md` whose Grader cell names its section. Its report has one row per failure mode and one row per eval ID, in the same table, with the ID in the first column. A script eval confirmed by a grader ("then §n") gets a row that says whether the script's verdict and the source agree.
+
 Budget: execute uses §1 (2 rounds at most), §1v (2), §5 and §6, so 6 spawns. File uses §2 (2), §3 (2), §4 (1), §5 and §6, so 7. §7 adds one when Danny asks for it.
 
 ## §1 Execute grader
@@ -13,12 +15,12 @@ You are an independent grader for one uat-tester execute run. Read and report on
 
 Read, in full:
 - .claude/skills/uat-tester/references/qa-rubric.md
-- .claude/skills/uat-tester/evals.md (only the active evals whose Grader column says §1)
+- .claude/skills/uat-tester/evals.md (grade every active eval whose Grader cell says §1, one report row each)
 - <run>/run.json, <run>/context.md, <run>/STATUS.md, <run>/preflight.md
 - every file in <run>/sources/, <run>/sheet/, <run>/evidence/
 - <run>/screenshots/index.md
 - <run>/findings.md and <run>/slack-drafts.md
-- the script reports <run>/qa-reports/execute-r<n>-artifact.md and <run>/qa-reports/execute-r<n>-sheet.md
+- the script reports <run>/qa-reports/execute-r<n>-artifact.md, <run>/qa-reports/execute-r<n>-sheet.md and <run>/qa-reports/execute-r<n>-evidence.md
 
 Grade FM1, FM2, FM3, FM6, FM7, FM8, FM10, FM11 and FM13 against the payload <run>/sheet/write-1.json (the visit, result and note for each row, not yet written to the sheet), findings.md and slack-drafts.md. The sheet's current values are in <run>/sheet/before.tsv. For FM13, read each row's Pass If on that tab and the row's evidence file. Use only the local files above. For every Fail, quote the artifact line and the source line side by side, give the location, the fix you recommend, and whether it is in the fix scope in .claude/skills/uat-tester/SKILL.md <qa_loop>.
 
@@ -37,7 +39,7 @@ You are an independent visual grader for one uat-tester execute run. You compare
 
 Read, in full:
 - .claude/skills/uat-tester/references/qa-rubric.md, FM17 and the Exemptions section
-- .claude/skills/uat-tester/evals.md (only the active evals whose Grader column says §1v)
+- .claude/skills/uat-tester/evals.md (grade every active eval whose Grader cell says §1v, one report row each)
 - <run>/run.json (design_refs lists the rows to grade)
 - <run>/screenshots/index.md
 - for each row in design_refs: its Staging screenshots and reference images named in the index (open each PNG and look at it), its evidence file <run>/evidence/<TEST-ID>.md, its Pass If on <run>/sheet/before.tsv, and its note in <run>/sheet/write-1.json
@@ -49,6 +51,8 @@ Write your report to <run>/qa-reports/execute-visual-r<n>.md, then return it:
 
 **Visual QA: <N> rows, <X> passed, <Y> failed**
 | Row | Result | Difference you saw | What the note or evidence says | Recommended fix | In fix scope? |
+
+Then one row per eval ID assigned to §1v (R2, V2, V3 today), with the ID in the first column, its Result, and the test rows behind any Fail.
 ```
 
 ## §2 Plan grader
@@ -60,9 +64,9 @@ You are an independent grader for one uat-tester ticket plan. Nothing is filed. 
 
 Read, in full:
 - .claude/skills/uat-tester/references/qa-rubric.md
-- .claude/skills/uat-tester/evals.md (only the active evals whose Grader column says §2)
+- .claude/skills/uat-tester/evals.md (grade every active eval whose Grader cell says §2, one report row each)
 - <run>/plan.md, <run>/context.md, <run>/findings.md, <run>/run.json, the profile named in run.json
-- every file in <run>/evidence/ and <run>/screenshots/index.md
+- every file in <run>/sources/, <run>/evidence/ and <run>/screenshots/index.md
 - the script report <run>/qa-reports/plan-r<n>-artifact.md
 
 Primary sources. Read them yourself; do not trust the plan:
@@ -91,9 +95,9 @@ This is a full trace. Do not sample. Every claim a reader could act on is in sco
 Read, in full:
 - .claude/skills/uat-tester/references/qa-rubric.md
 - .claude/skills/bug-ticket/references/ticket-format.md
-- .claude/skills/uat-tester/evals.md (only the active evals whose Grader column says §3)
+- .claude/skills/uat-tester/evals.md (grade every active eval whose Grader cell says §3, one report row each)
 - <run>/drafts.md, <run>/plan.md, <run>/context.md, <run>/run.json, the profile named in run.json
-- every file in <run>/evidence/ and <run>/screenshots/index.md
+- every file in <run>/sources/, <run>/evidence/ and <run>/screenshots/index.md
 - the script report <run>/qa-reports/drafts-r<n>-artifact.md
 
 Primary sources. Read them yourself:
@@ -121,9 +125,9 @@ You are an independent grader for tickets uat-tester just filed. Read and report
 
 Read, in full:
 - .claude/skills/uat-tester/references/qa-rubric.md
-- .claude/skills/uat-tester/evals.md (only the active evals whose Grader column says §4)
-- <run>/drafts.md, <run>/context.md (the decision batch answers), <run>/filing-log.md, <run>/run.json
-- the script report <run>/qa-reports/writeback-sheet.md
+- .claude/skills/uat-tester/evals.md (grade every active eval whose Grader cell says §4, one report row each)
+- <run>/drafts.md (each draft's fields table holds the approved values), <run>/context.md (the decision batch answers), <run>/filing-log.md, <run>/run.json
+- the script reports <run>/qa-reports/writeback-sheet.md, <run>/qa-reports/writeback-keys.md, <run>/qa-reports/filing-order.md and <run>/qa-reports/filing-match.md
 
 Read back yourself, with view full:
 - every key in filing-log.md with getJiraIssue: summary, description, parent, priority, labels, assignee, status, issue links, attachments

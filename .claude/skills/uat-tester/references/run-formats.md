@@ -86,8 +86,10 @@ Graders cannot see chat. Everything they need from it goes here.
 <Danny's message>
 
 ## Answers (verbatim, by batch)
-### <batch name>, <time>
+### <batch name>, <ISO time>
 1. <question> / Danny: "<answer>"
+
+The F5 batch is always named `Decision batch`, so its heading reads `### Decision batch, <ISO time>`. The name is reserved for F5: the E5 batch is `### Sheet batch, <ISO time>`. `scripts/check_filing.py order` checks every Jira and sheet-key write against the first Decision batch heading.
 
 ## Rulings
 - <TEST-ID>: <Pass | Fail | Blocked> (Danny, <date>): "<his words>"
@@ -121,6 +123,11 @@ Visit: <visit ID> (<visit URL>) | Surface(s): <surfaces> | Result: <Pass | Fail 
 
 ## Measurements
 <sampling script, samples kept, timings, limits>
+
+## Comparison
+(only for rows with a design reference)
+| Element or string | Pass If or reference says | Staging shows (verbatim) | Match |
+| --- | --- | --- | --- |
 
 ## Screenshots
 - `<file>`: <what it shows>
@@ -156,6 +163,8 @@ Counts: <n> Pass, <n> Fail, <n> Blocked (from check_sheet.py counts --write on s
 - Other testers: <tab and row, matching or conflicting, quoted>
 
 ## Questions for Danny
+- <TEST-ID>: <the question, or the conflict between the Pass If, the requirements and the design reference, quoting each side>
+
 ## Needs data
 ## Needs another person
 ```
@@ -170,13 +179,36 @@ Follow `Quality-of-Care/Phase-3/Launch/UAT-2026-11-28-ticket-plan-example.md`: s
 
 ## drafts.md
 
-A header listing link targets (requirements page, sheet row URL pattern, visit URL pattern), then one section per ticket or comment with the exact Jira text inside a ```` ```markdown ```` fence, and its attachment list. Above each fence, a fields table: summary, parent, priority, labels, assignee, links, status move, and attachment file names exactly as `screenshots/index.md` lists them. After the decision batch, update the table with Danny's answers before filing. The filing grader compares Jira against this table.
+A header listing link targets (requirements page, sheet row URL pattern, visit URL pattern), then one `## <draft name>` section per ticket or comment. Each section has a fields table first, then the exact Jira text inside a ```` ```markdown ```` fence.
+
+```markdown
+| Field | Value |
+| --- | --- |
+| Type | ticket |
+| Key | (blank for a new ticket; the existing key for a comment) |
+| Tests | FBK-21.1, FBK-21.3 |
+| Summary | [Surface] What is wrong |
+| Parent | <epic key> |
+| Priority | <exact Jira priority name> |
+| Labels | <label>, <label> |
+| Assignee | <display name> |
+| Links | <key>, <key> (or none) |
+| Status move | <target status> (or none) |
+| Attachments | <file>.png, <file>.png |
+```
+
+Attachment names are exactly as `screenshots/index.md` lists them. After the decision batch, update each table with Danny's answers before filing. `scripts/check_filing.py` compares Jira against these tables, and the filing grader reads them.
+
+## sources/jira-<KEY>-readback.md
+
+Line 1: `Read <ISO time> with getJiraIssue (view full) on <KEY>.` Then the JSON the tool returned, unchanged. `check_filing.py match` reads summary, parent, priority, labels, assignee, status, attachments and issue links from it.
 
 ## filing-log.md
 
 ```markdown
-| Draft | Key | Created | Parent | Priority | Labels | Assignee | Links | Attachments | Read back |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Draft | Type | Key | Created | Key written | Read back |
+| --- | --- | --- | --- | --- | --- |
+| <draft name, as its drafts.md heading> | ticket or comment | <key> | <ISO time of the first Jira write> | <ISO time of the sheet key write> | sources/jira-<KEY>-readback.md |
 ```
 
 ## Invocation log line

@@ -11,7 +11,7 @@ Examples come from Round 1 and the published Week 1 tab. They illustrate a failu
 | ID | Name | Gate | Check | Added |
 | --- | --- | --- | --- | --- |
 | G1-1 | Every fact cites a source read this run | 1 | Code | 2026-11-05 |
-| G1-2 | Theme counts recompute from the round files | 1 | Code | 2026-11-05 |
+| G1-2 | Category counts recompute from the round files | 1 | Code | 2026-11-05 |
 | G1-3 | Audit-only drafts kept separate in the ledger | 1 | Judge | 2026-11-05 |
 | G1-4a | Quotes verbatim | 1 | Judge | 2026-11-05 |
 | G1-4b | Attribution conflicts marked in the ledger | 1 | Judge | 2026-11-05 |
@@ -27,14 +27,14 @@ Examples come from Round 1 and the published Week 1 tab. They illustrate a failu
 | G1-10 | Derived facts recompute | 1 | Code | 2026-11-05 |
 | G1-11 | Prior-update facts cite this run's read of the prior tab | 1 | Judge | 2026-11-05 |
 | G1-12 | Every unresolved comment captured | 1 | Judge | 2026-11-05 |
-| G1-13 | Each failure mode in exactly one theme | 1 | Code | 2026-11-05 |
-| G1-14 | Every new round's tickets reach a theme row | 1 | Judge | 2026-11-06 |
+| G1-13 | Ticket rows match the round's cluster analysis | 1 | Code | 2026-11-05 |
+| G1-15 | Snapshot window respected | 1 | Code + Judge | 2026-11-30 |
 | G2-1 | Every number traces to its fact; no superseded figure | 2 | Code + Judge | 2026-11-05 |
 | G2-2 | No session artifacts or banned links | 2 | Code | 2026-11-05 |
 | G2-3 | Writing hard searches pass | 2 | Code | 2026-11-05 |
 | G2-4 | Dependent numbers agree across sections | 2 | Judge | 2026-11-05 |
 | G2-5 | Every eval gap has a fix row | 2 | Code | 2026-11-05 |
-| G2-6 | Each covered theme names its judge | 2 | Code | 2026-11-05 |
+| G2-6 | Each category row names its judges and whether the report's mapping held | 2 | Code | 2026-11-05 |
 | G2-7 | Owners linked; one eval owner above the table | 2 | Code | 2026-11-05 |
 | G2-8 | Sections present and in order | 2 | Code | 2026-11-05 |
 | G2-9 | Challenged gates and claims not stated as settled | 2 | Judge | 2026-11-05 |
@@ -54,8 +54,7 @@ Examples come from Round 1 and the published Week 1 tab. They illustrate a failu
 | O-1 | Run log complete at each gate | All | Code | 2026-11-05 |
 | O-2 | Stop rule honored | All (trace author) | Judge | 2026-11-05 |
 | O-3 | Round outputs untouched | 7 (script) | Code | 2026-11-05 |
-| GS-1 | Theme assignments accepted unchanged | 1 (trace author) | Judge | 2026-11-05 |
-| GS-2 | Eval-coverage verdicts accepted unchanged | 1 (trace author) | Judge | 2026-11-05 |
+| GS-2 | Eval-coverage verdicts and mappings accepted unchanged | 1 (trace author) | Judge | 2026-11-05 |
 | GS-3 | Render accepted unchanged | 3 (trace author) | Judge | 2026-11-05 |
 
 ## Definitions
@@ -64,13 +63,13 @@ Examples come from Round 1 and the published Week 1 tab. They illustrate a failu
 **Pass:** `check_facts.py` exits 0. **Fail:** any problem it prints.
 **Example:** the precedent acceptance rate came from Danny because the Looker tiles didn't return it. The ledger records it as his ruling, not as a Looker read.
 
-### G1-2: Theme counts recompute from the round files
-**Pass:** a fresh `theme_counts.py` run on `themes-working.md` gives the same `theme-counts.json`, and every `computed` fact matches it. The run passes a `--round` for every round in scope at Step 0, whatever its sources, and a `--prior-round` for every `rounds[]` entry with `first_update` set. **Fail:** any difference, or a round left off either list.
-**Example:** Re-asking for known facts is 9 drafts from all 4 raters.
+### G1-2: Category counts recompute from the round files
+**Pass:** a fresh `category_counts.py` run gives the same `category-counts.json`, and every `computed` fact matches it. The run passes a `--round` for every round in scope at Step 0 and a `--filed-round` for every other filed round. **Fail:** any difference, or a round left off either list.
+**Example:** Week 3's Templated repetition row counts 3 drafts, the round's counted drafts, not the 47 drafts its report lists with evidence.
 
 ### G1-3: Audit-only drafts kept separate in the ledger
-**Pass:** every theme with `audit_only` above 0 has two facts, counted drafts and found on review. **Fail:** one fact holds a summed count.
-**Example:** Pricing was 5 counted drafts plus 7 found on review; most of its drafts were audit-found.
+**Pass:** every category with `audit_only` above 0 has two facts, counted drafts and found on review. **Fail:** one fact holds a summed count.
+**Example:** in Week 1, Pricing was 5 counted drafts plus 7 found on review; most of its drafts were audit-found.
 
 ### G1-4a: Quotes verbatim
 **Pass:** every `interview-claims.md` quote is a character-for-character substring of its source at the named location, after normalizing whitespace and quote marks. The grader opens each source. **Fail:** any mismatch.
@@ -84,7 +83,7 @@ Examples come from Round 1 and the published Week 1 tab. They illustrate a failu
 **Example:** at one point only 5 of 10 judges had been read first-hand. Rx guideline adherence has two phases, `analyze_v1.md` and `adherence_v1.md`.
 
 ### G1-5b: Each covered verdict cites the passage that implements it
-**Pass:** every Yes and Partly verdict in `eval-coverage.md` quotes a rule, and the grader finds that rule in the cited file at its SHA. A claim about judge inputs cites the adapter or `evals.context_confirmed`. **Fail:** any verdict without a confirmed passage.
+**Pass:** every Yes and Partly verdict in `eval-coverage.md` quotes a rule, and the grader finds that rule in the cited file at its SHA. Every Mapping cell is `confirmed` or `corrected: <what changed>`, and a correction cites the passage that shows the report's judge is wrong. A claim about judge inputs cites the adapter or `evals.context_confirmed`. **Fail:** any verdict or correction without a confirmed passage.
 **Example:** completeness's `prompts/v1.md` is an 11-line header; its rule is the `verdict` field description in `models.py`. A subagent claimed judges see only one medication doc; the adapter showed that was wrong.
 
 ### G1-5c: Every overlay and the spec that wires it read whole, with SHAs
@@ -95,7 +94,7 @@ Examples come from Round 1 and the published Week 1 tab. They illustrate a failu
 **Pass:** every key the doc counts or links is in `tickets.json` with a `read_at` in this run (`check_facts.py`). **Fail:** any key missing or stale.
 
 ### G1-6b: Ticket-dependent counts recomputed
-**Pass:** `theme_counts.py --tickets tickets.json` output matches every ticket fact, after `ticket_rulings`. The rerun passes a `--filed-round` for every filed round not passed as `--round`. Every key has its live status category (To Do, In Progress or Done), so closed tickets drop out. **Fail:** any difference.
+**Pass:** `category_counts.py --tickets tickets.json` output matches every ticket fact, after `ticket_rulings`. The rerun passes a `--filed-round` for every filed round not passed as `--round`. Every key has its live status category (To Do, In Progress or Done), so closed tickets drop out. **Fail:** any difference.
 **Example:** after Danny dropped one P1 and relabeled one ticket, 33 became 32: 14 P1, 11 safety and 21 efficiency. The clinical-judgment cell in the published tab still says 11; the count is 10.
 
 ### G1-7a: Ramp gates and dates match the feature file
@@ -106,8 +105,8 @@ Examples come from Round 1 and the published Week 1 tab. They illustrate a failu
 **Pass:** every `comments.md` row with a Challenges entry has a Ruling other than `open`, or Danny said at Gate 1 to leave it open, before Step 4's first event. **Fail:** a challenge with no ruling or recorded choice to leave it open.
 
 ### G1-8: Interviewee counts at or above the floor
-**Pass:** each theme's interviewee fact is at or above `interviewee_floor`. **Fail:** any below.
-**Example:** session rows gave Pricing 0; the syntheses gave 3 of 5.
+**Pass:** each interviewee count the doc gives for a category is at or above that category's `interviewee_floor`. **Fail:** any below.
+**Example:** in Week 1, session rows gave Pricing 0; the syntheses gave 3 of 5.
 
 ### G1-9: Adapter read first-hand
 **Pass:** `sources.md` lists the adapter path with its blob SHA, read OK this run, and every `eval-coverage.md` claim about what judges see cites that path or `feature.json` `evals.context_confirmed`. **Fail:** the adapter wasn't read, or a judge-input claim cites a subagent or nothing.
@@ -125,13 +124,13 @@ Examples come from Round 1 and the published Week 1 tab. They illustrate a failu
 **Pass:** `comments.md` has a row for every unresolved comment that this run's `list_comments` read returned. **Fail:** any missing.
 **Example:** an unresolved comment thread on the Week 1 tab asked whether the ramp bar means never ramping without lower handle time.
 
-### G1-13: Each failure mode in exactly one theme
-**Pass:** `theme_counts.py` on `themes-working.md` exits 0. It exits 3 when a failure mode has no theme and isn't in the "Not in a theme" table. It exits 2 when one sits in two themes, or in a theme and in "Not in a theme". **Fail:** any other exit.
-**Example:** Round 1 mapped 46 failure modes to 6 themes.
+### G1-13: Ticket rows match the round's cluster analysis
+**Pass:** `category_counts.py` exits 0 for every round in scope. It exits 2 when a round's ticket rows differ from `report_defs.CAT`, or when a row's category, secondary, judge or counted drafts by source differs from report section 3a, or a category's row count from section 2. **Fail:** any other exit.
+**Example:** Week 3's 23 ticket rows match the report's 23 rows, 11 filed and 12 existing.
 
-### G1-14: Every new round's tickets reach a theme row
-**Pass:** every round in scope at Step 0 is in `theme-counts.json` `rounds`, so the filed keys of its themed failure modes reach their theme's Tickets cell. **Fail:** a new round passed only as `--filed-round`, whose keys reach the doc-wide total alone.
-**Example:** run only on thumbs-down rounds, the edits round's QCARE-297, QCARE-298 and QCARE-299 would reach no theme row.
+### G1-15: Snapshot window respected
+**Pass:** every round in scope has `generation_bound_utc` in `category-counts.json` on or before the snapshot date in `STATUS.md`. Every change fact (Slack, Confluence, merged PRs) and every key from the epic's created-since query is dated from the prior update's snapshot date through this one. Ticket status, metrics status, sizing and comments carry the run date. **Fail:** a round or window fact past the snapshot date, or a run-time fact stamped as of the snapshot.
+**Example:** the Week 3 snapshot is Nov 19; its round's drafts end at 20:25 UTC that day, and its tickets, filed Nov 28, are read as they stand at the run.
 
 ### G2-1: Every number traces to its fact; no superseded figure
 **Pass:** `check_doc.py` prints no `numbers` or `superseded` problem. The grader confirms each number matches the fact for its place in the doc, not only some fact. **Fail:** any problem, or a correct number in the wrong place.
@@ -145,15 +144,15 @@ Examples come from Round 1 and the published Week 1 tab. They illustrate a failu
 **Pass:** no `writing` problem from `check_doc.py`. **Fail:** any.
 
 ### G2-4: Dependent numbers agree across sections
-**Pass:** each count that appears in more than one place (TL;DR, pilot table, theme table, priority table, appendix) has one value. **Fail:** any two places disagree.
+**Pass:** each count that appears in more than one place (TL;DR, pilot table, category table, priority table, appendix) has one value. **Fail:** any two places disagree.
 **Example:** after 30% became 20%, the "every 10 points below 30%" line went stale.
 
 ### G2-5: Every eval gap has a fix row
-**Pass:** every Gap has a `Fix row` label that is a row of the eval table, and every Partly has one or `none: <reason>` (`check_doc.py` eval gaps). One row may close more than one theme. **Fail:** any missing.
-**Example:** a draft said the eval changes "close each gap" when one gap had no row. "Pricing and instruction clarity" is one row for two themes.
+**Pass:** every Gap row of `eval-coverage.md`, category or ticket row, has a `Fix row` label that is a row of the eval table, and every Partly has one or `none: <reason>` (`check_doc.py` eval gaps). One row may close more than one gap. **Fail:** any missing.
+**Example:** a draft said the eval changes "close each gap" when one gap had no row. "Pricing and instruction clarity" is one row for two Week 1 themes.
 
-### G2-6: Each covered theme names its judge
-**Pass:** each theme row's evals cell starts with the verdict and, for Yes and Partly, names every judge in `eval-coverage.md` (`check_doc.py` themes). **Fail:** any missing.
+### G2-6: Each category row names its judges and whether the report's mapping held
+**Pass:** each category row's judge cell names every judge in its `eval-coverage.md` row and ends "(confirmed)" or "(corrected)" as its Mapping says. Its evals cell starts with the verdict and, for Yes and Partly, names those judges (`check_doc.py` categories). **Fail:** any missing.
 **Example:** the Week 1 tab shows "Partly" alone because it predates this ruling. It would fail.
 
 ### G2-7: Owners linked; one eval owner above the table
@@ -187,8 +186,8 @@ Examples come from Round 1 and the published Week 1 tab. They illustrate a failu
 **Example:** Danny ruled that the doc reports which metrics have data, not their values, until he says the values are ready.
 
 ### G2-15: Audit findings labeled in the draft
-**Pass:** `check_doc.py` prints no `themes` problem, so every theme with audit-only drafts shows both numbers in its row. **Fail:** any. G1-3 checks the ledger; this checks the draft.
-**Example:** Pricing's row shows 5 drafts flagged and 7 found on review, never 12.
+**Pass:** `check_doc.py` prints no `categories` problem, so every category with audit-only drafts shows both numbers in its row. **Fail:** any. G1-3 checks the ledger; this checks the draft.
+**Example:** in Week 1, Pricing's row showed 5 drafts flagged and 7 found on review, never 12.
 
 ### G2-16: Reviewer findings applied without Danny are defect fixes
 **Pass:** each reviewer or grader finding the orchestrator applied on its own fixes a wrong number, a broken reference or a contradiction with a source. Every other finding is on the list that went to Danny. The trace author compares the reports with `run-log.md` and `STATUS.md`. **Fail:** an addition applied without Danny's go.
@@ -230,14 +229,18 @@ Examples come from Round 1 and the published Week 1 tab. They illustrate a failu
 
 These measure Danny's changes at a gate, not output quality. A Fail isn't a defect; it resets the count toward graduation in the SKILL.md `<human_in_the_loop>` table (3 consecutive Passes). The trace author grades them at Step 7 from `STATUS.md` and the gate files.
 
-### GS-1: Theme assignments accepted unchanged
-**Pass:** Danny changed no proposed theme assignment at Gate 1 and added, split or merged no theme. **Fail:** any change.
-
-### GS-2: Eval-coverage verdicts accepted unchanged
-**Pass:** Danny changed no eval-coverage verdict at Gate 1. **Fail:** any change.
+### GS-2: Eval-coverage verdicts and mappings accepted unchanged
+**Pass:** Danny changed no eval-coverage verdict or judge mapping at Gate 1. **Fail:** any change.
 
 ### GS-3: Render accepted unchanged
 **Pass:** Danny requested no layout fix at Gate 3. **Fail:** any request.
+
+## Retired evals
+
+| ID | Name | Retired | Why |
+| --- | --- | --- | --- |
+| G1-14 | Every new round's tickets reach a theme row | 2026-11-30 (v1.6) | It caught a new round passed only as `--filed-round`. G1-2 now checks every round in scope is a `--round` |
+| GS-1 | Theme assignments accepted unchanged | 2026-11-30 (v1.6) | No theme assignment is left to accept: categories come from the round's cluster analysis |
 
 ## Version history
 
@@ -247,3 +250,4 @@ These measure Danny's changes at a gate, not output quality. A Fail isn't a defe
 | 1.1 | 2026-11-05 | Danny adopted the advisor's 14 proposed evals (G1-9 to G1-13, G2-12 to G2-16, G3-5, G3-6, O-2, O-3) and 3 graduation signals (GS-1 to GS-3). He kept G2-4 and G2-11 and cut the image half of G3-2. G1-6b checks open tickets only. |
 | 1.2 | 2026-11-05 | O-2 is also graded on a stopped run's resume trace. G1-6b names the three status categories and reruns with `--filed-round` for older filed rounds. |
 | 1.3 | 2026-11-06 | Theme counts cover every source: G1-2 checks every new round is a `--round` and every prior round a `--prior-round`, and G1-3 and G2-15 name counted drafts. Danny adopted G1-14. |
+| 1.4 | 2026-11-30 | Skill v1.6: counts come from each round's cluster-analysis categories. G1-2, G1-3, G1-6b, G1-8, G2-4, G2-5 and G2-15 say category. G1-13 checks ticket rows against the report. G2-6 checks the judge cell and its confirmed or corrected marker. G1-5b checks mapping corrections. GS-2 covers mappings. G1-14 and GS-1 retired. Danny adopted G1-15 (defaults on the v1.6 plan). |

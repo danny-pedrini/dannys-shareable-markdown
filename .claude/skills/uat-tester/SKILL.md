@@ -96,7 +96,7 @@ Tool names are the Claude Code connectors. Pass IDs, URLs and node IDs exactly a
 - On Failure: Stopped. GitHub failed on [repo, PR or query]: [error]. Fix access or paste the PR state, and I'll resume.
 
 ### Tool: Read, Write, Edit, Bash
-- Use for: the run folder, the profile, scripts (`scripts/check_artifact.py`, `scripts/check_sheet.py`, `.claude/skills/agent-architect/references/verify_observability.py`), `curl` for Figma images and attachment uploads, and reading the lock file.
+- Use for: the run folder, the profile, scripts (`scripts/check_artifact.py`, `scripts/check_sheet.py`, `scripts/check_filing.py`, `.claude/skills/agent-architect/references/verify_observability.py`), `curl` for Figma images and attachment uploads, and reading the lock file.
 - When NOT to Use: never Bash writes under `.claude/skills/` (the sandbox blocks them; use Write or Edit). Never to edit `Repos/`.
 - On Failure: Stopped. [tool] failed on [path or command]: [error]. Fix access and I'll resume.
 
@@ -158,8 +158,8 @@ Follow `references/execute-method.md` for every row, in sheet order.
 2. Do the row's steps on the visit. Log every action to `evidence/<test-id>.md` as you go.
 3. Take a screenshot for every visual row and every Fail, saved to `screenshots/` and indexed in `screenshots/index.md` with row, visit, surface and what it shows.
 4. For a state shorter than a screenshot, sample the page every 16 ms per the method file, and record the timings and the method's limits.
-5. For each row with a design reference, compare the Staging capture with the reference image, element by element and string by string, per the method file. When the Pass If and the reference disagree, do not pick one. Add the item to the E5 batch.
-6. Set the result against the row's Pass If: Pass only when the whole Pass If was observed on the named surface; Fail when the evidence contradicts it; Blocked when any part could not run. A Blocked row with partial evidence stays Blocked, with the partial result in the note. When the Pass If is silent or ambiguous on a point, read the matching test on the saved requirements page for context, and say in the note that you did. A conflict between the Pass If and the requirements goes to the E5 batch.
+5. For each row with a design reference, compare the Staging capture with the reference image, element by element and string by string, per the method file, and write the comparison into the evidence file's Comparison section. When the Pass If and the reference disagree, do not pick one. Record the item for the E5 batch under "Questions for Danny" in `findings.md`, quoting both sides.
+6. Set the result against the row's Pass If, and write it on the evidence file's `Result:` line: Pass only when the whole Pass If was observed on the named surface; Fail when the evidence contradicts it; Blocked when any part could not run. A Blocked row with partial evidence stays Blocked, with the partial result in the note. When the Pass If is silent or ambiguous on a point, read the matching test on the saved requirements page for context, and say in the note that you did. A conflict between the Pass If and the requirements is recorded the same way as in step 5. Keep the `Result:` line current when a ruling changes the result.
 7. Write the row's visit, result and draft note into the payload `sheet/write-1.json`, in the note format in `references/execute-method.md`. Nothing is written to the sheet yet.
 
 ### E3: Triage
@@ -169,16 +169,17 @@ Follow `references/execute-method.md` for every row, in sheet order.
 
 ### E4: QA before the sheet write
 
-Run `<qa_loop>` on the payload, `findings.md`, the evidence files and `slack-drafts.md`. Nothing goes to the sheet until it passes or Danny accepts what is open.
+Run `<qa_loop>` on the payload, `findings.md`, the evidence files and `slack-drafts.md`, with the E4 row of "Evals by step" in `evals.md`. Nothing goes to the sheet until every eval at this gate passes or Danny accepts what is open.
 
-- Scripts: `scripts/check_artifact.py --visual` on `findings.md`, `slack-drafts.md` and `sheet/write-1.json` (report `qa-reports/execute-r<n>-artifact.md`), and `scripts/check_sheet.py counts --write sheet/write-1.json` on `sheet/before.tsv` with those files (report `qa-reports/execute-r<n>-sheet.md`).
+- Scripts: `scripts/check_artifact.py --visual` on `findings.md`, `slack-drafts.md` and `sheet/write-1.json` (report `qa-reports/execute-r<n>-artifact.md`); `scripts/check_sheet.py counts --write sheet/write-1.json` on `sheet/before.tsv` with `findings.md`, `slack-drafts.md` and `STATUS.md` (report `qa-reports/execute-r<n>-sheet.md`); and `scripts/check_sheet.py evidence` on `sheet/before.tsv` and the payload (report `qa-reports/execute-r<n>-evidence.md`).
 - Graders, spawned in the same turn: the execute grader (`references/grader-briefs.md` §1) and, when any row has a design reference, the visual grader (§1v).
 
 ### E5: Sheet write batch
 
 1. Show Danny in one numbered chat batch: the counts by result (from the E4 `counts` report), every row's result and note, every ambiguous result, every conflict between the Pass If, the requirements and the design reference, anything QA left open, and the Slack drafts. Each item has a default. Until sheet writes graduate (`<human_in_the_loop>`), wait for his answer before writing.
-2. Record his answers verbatim in `context.md`, including any ruling that changes a result ("Rulings" format in `references/run-formats.md`). Re-read every note a ruling touches and rewrite stale lines in the payload. Re-run the E4 scripts on the changed payload. If a ruling changed what a note says, and E4 used only one grader round, run the second round with fresh graders on the full payload.
-3. Re-read the tab from column A to `sheet/before-<n>.tsv`, then write the payload. Read the same range back to `sheet/after-<n>.tsv` and run `scripts/check_sheet.py write` and `scripts/check_sheet.py counts`, saving reports to `qa-reports/execute-sheet-<n>.md`. Fix and rewrite on any FAIL.
+2. Record his answers verbatim in `context.md` under `### Sheet batch, <ISO time>`, including any ruling that changes a result ("Rulings" format in `references/run-formats.md`). Re-read every note a ruling touches and rewrite stale lines in the payload. Re-run the E4 scripts on the changed payload, which re-checks G8. If a ruling changed what a note says, and E4 used only one grader round, run the second round with fresh graders on the full payload.
+3. Re-read the tab from column A to `sheet/before-<n>.tsv`, then write the payload. Read the same range back to `sheet/after-<n>.tsv`. Run the E5 row of "Evals by step": `scripts/check_sheet.py write` (report `qa-reports/execute-sheet-<n>-write.md`) and `scripts/check_sheet.py counts` on `sheet/after-<n>.tsv` with `findings.md`, `slack-drafts.md` and `STATUS.md` (report `qa-reports/execute-sheet-<n>-counts.md`).
+4. On any FAIL, fix the payload inside the fix scope, write it again as the next `<n>`, and re-run both checks. Allow at most two fix rounds. If a check still fails, stop and report `Open after QA: <eval ID>, <location>` to Danny. A fix that would change a result goes to Danny first.
 
 ### E6: Evals, log, trace, verify
 
@@ -206,16 +207,16 @@ For each finding, read the same test row on every cross-read tab. Cite a tester 
 
 1. Write `plan.md` per `references/run-formats.md`: one block per proposed ticket or comment, with title, proposed priority and reason, duplicate-check result, evidence, and the surface each observation covers. Add a block for each finding not filed, with the reason.
 2. Copy Danny's answers and any transcript excerpts the plan cites into `context.md`.
-3. Run `scripts/check_artifact.py` on `plan.md` (report `qa-reports/plan-r<n>-artifact.md`), then `<qa_loop>` with the plan grader (§2).
+3. Run `<qa_loop>` with the F3 row of "Evals by step": `scripts/check_artifact.py` on `plan.md` (report `qa-reports/plan-r<n>-artifact.md`), then the plan grader (§2). The drafts start only when every eval at this gate passes or Danny accepts what is open.
 
 ### F4: Drafts, then full-trace QA
 
-1. Write `drafts.md`: each ticket and comment in `ticket-format.md`, from the plan, the evidence files and the saved sources only. Steps come from the evidence log. Attachments come from `screenshots/index.md` and name the visit and surface.
-2. Run `scripts/check_artifact.py --ticket` on `drafts.md` (report `qa-reports/drafts-r<n>-artifact.md`), then `<qa_loop>` with the full-trace grader (§3). It reads every claim against its source. It does not sample.
+1. Write `drafts.md` per `references/run-formats.md`: each ticket and comment in `ticket-format.md`, with its fields table, from the plan, the evidence files and the saved sources only. Steps come from the evidence log. Attachments come from `screenshots/index.md` and name the visit and surface.
+2. Run `<qa_loop>` with the F4 row of "Evals by step": `scripts/check_artifact.py --ticket` on `drafts.md` (report `qa-reports/drafts-r<n>-artifact.md`), then the full-trace grader (§3). It reads every claim against its source. It does not sample. The decision batch waits until every eval at this gate passes or the open items go into it.
 
 ### F5: Decision batch
 
-Show Danny, in one numbered chat message, each draft and every open decision with a default: priority, one ticket or two, labels, assignee (the profile's default, or its backend assignee only when the evidence shows a backend defect), comment versus new ticket, any status move, every conflict from F2, every conflict between the Pass If, the requirements and the design reference, and anything QA left open. Wait. Record his answers verbatim in `context.md` and `STATUS.md`. A change to a draft goes back through Step F4's script and grader.
+Show Danny, in one numbered chat message, each draft and every open decision with a default: priority, one ticket or two, labels, assignee (the profile's default, or its backend assignee only when the evidence shows a backend defect), comment versus new ticket, any status move, every conflict from F2, every conflict between the Pass If, the requirements and the design reference, and anything QA left open. Wait. Record his answers verbatim in `context.md` under `### Decision batch, <ISO time>`, and in `STATUS.md`. Update each draft's fields table to match his answers. A change to a draft's text goes back through Step F4's scripts and grader.
 
 ### F6: File
 
@@ -223,27 +224,29 @@ Only after his approval, and only what he approved:
 1. Create each ticket with `createJiraIssue`: project, issue type, parent epic, summary, description in Markdown, priority, labels, assignee.
 2. Add each approved comment, transition and link (`executeWrite` `createJiraIssueLink`, link type from the profile).
 3. Attach each ticket's files with the two-step upload in `ticket-format.md`, using the file names its Evidence section names.
-4. Read each ticket back with `getJiraIssue` and confirm summary, parent, priority, labels, assignee, links and attachments. Write the results to `filing-log.md`.
+4. Read each ticket back with `getJiraIssue` (view full) and save the JSON to `sources/jira-<KEY>-readback.md`. Add its row to `filing-log.md`, with the time of its first write as Created.
 
 ### F7: Write back
 
-For each ticket, re-read the matching rows to `sheet/before-<n>.tsv`, then append the key to the owned notes cell (append mode, never replace). Read back and run `scripts/check_sheet.py write`, saving the report to `qa-reports/writeback-sheet.md`.
+1. Re-read the tab from column A, including the header row and every row a key goes on, to `sheet/before-<n>.tsv`. Build one append payload `sheet/write-<n>.json` for all the keys, each cell holding its old text plus the key. Write it, record the time as Key written in `filing-log.md`, and read the same range back to `sheet/after-<n>.tsv`.
+2. Run the F7 row of "Evals by step": `scripts/check_sheet.py write` (report `qa-reports/writeback-sheet.md`) and `scripts/check_filing.py keys --after sheet/after-<n>.tsv` (report `qa-reports/writeback-keys.md`). On any FAIL, fix the cell and re-run both. Allow at most two fix rounds, then stop and report `Open after QA: <eval ID>, <location>` to Danny.
 
 ### F8: Filing QA, close and present
 
-1. Run `<qa_loop>` with the filing grader (§4), one round. It reads every filed ticket and the sheet back. Fix a field with `editJiraIssue` only for a defect against the approved draft, then read back again.
-2. Run `<close_run>`.
-3. Present the keys with links, the filing log, the sheet cells written, anything not filed and why, and the grader results.
+1. Run the F8 row of "Evals by step". Scripts first: `scripts/check_filing.py order` (report `qa-reports/filing-order.md`), `match` (report `qa-reports/filing-match.md`) and `keys --after` the latest F7 read-back. On a script FAIL, fix the field with `editJiraIssue`, `addOrEditJiraIssueComment` or a sheet write, only toward the approved draft, read it back, and re-run the scripts. Allow at most two fix rounds, then stop and report `Open after QA: <eval ID>, <location>` to Danny. A FAIL that needs anything other than the approved value goes to Danny.
+2. Then spawn the filing grader (§4), one round only, because the file entry point's subagent budget allows one. It reads every filed ticket and the sheet back. Fix what it finds the same way, then re-run the scripts. Anything the scripts cannot confirm after the fix goes to Danny as open.
+3. Run `<close_run>`.
+4. Present the keys with links, the filing log, the sheet cells written, anything not filed and why, and the eval results by step.
 </workflow>
 
 <qa_loop>
-A QA pass is at most 2 rounds, each with a fresh grader.
+Each gate runs the evals its row in `evals.md` "Evals by step" lists, before the run moves on. A QA pass is at most 2 rounds, each with fresh graders.
 
-1. Run the scripts the step names first. Their output is recorded unchanged in `qa-reports/` and counts as a verdict.
-2. Fill the step's grader brief from `references/grader-briefs.md`, save it to `qa-reports/<report name>-brief.md`, and spawn the grader with that text, using the Agent tool, its `subagent_type` from the brief, `run_in_background: false`, and Claude Sonnet 5.5. It reads `references/qa-rubric.md` and the eval definitions assigned to it in `evals.md`, and writes its report to the path its brief names.
-3. Check the report covers every failure mode its brief assigns, each with quoted evidence. A missing row counts as no answer: re-spawn once, then stop and tell Danny.
-4. All pass: continue. Any fail: fix each finding inside the fix scope, take each fix-boundary finding to Danny, re-run the scripts, and start round 2 with a fresh grader that grades everything again.
-5. Anything still failing after round 2 goes to Danny as `Open after QA: <FM>, <location>`. Never start a third round, because the session's subagent budget does not allow it.
+1. Run the scripts for the gate's script evals first. Their output is recorded unchanged in `qa-reports/` and counts as a verdict.
+2. Fill the step's grader brief from `references/grader-briefs.md`, save it to `qa-reports/<report name>-brief.md`, and spawn the grader with that text, using the Agent tool, its `subagent_type` from the brief, `run_in_background: false`, and Claude Sonnet 5.5. It reads `references/qa-rubric.md` and the evals in `evals.md` whose Grader cell names its section, and writes its report to the path its brief names.
+3. Check the report has one row for every failure mode and every eval ID its brief assigns, each with quoted evidence. A missing row counts as no answer: re-spawn once, then stop and tell Danny.
+4. All pass: continue to the next step. Any fail: fix each finding inside the fix scope, take each fix-boundary finding to Danny, re-run every script, and start round 2 with fresh graders that grade every eval at the gate again, including the ones that passed.
+5. Anything still failing after round 2 goes to Danny as `Open after QA: <eval ID>, <location>`. Never start a third round, because the session's subagent budget does not allow it.
 
 **Fix scope (yours):** quotation marks on a paraphrase, a claim narrowed to what its source states, a wrong or missing link, a name, number or ID corrected to its source, a missing intermediate step taken from the evidence log, an attachment caption, a stale note line, a recomputed count, a missing Met row, a writing-rule hit outside a verbatim quote.
 
@@ -251,7 +254,7 @@ A QA pass is at most 2 rounds, each with a fresh grader.
 </qa_loop>
 
 <close_run>
-1. Compile each active eval's verdict from the final reports in `qa-reports/`, not from memory. Update Last Result in `evals.md`. Skip silently if `evals.md` has no active evals.
+1. For each active eval, take its verdict from the final round's reports at the last gate it ran at in this entry point, not from memory. Update Last Result in `evals.md` to `Pass, YYYY-MM-DD` or `Fail, YYYY-MM-DD`, and leave evals this entry point never ran unchanged.
 2. Append one line to `observability/invocation-log.jsonl` per `references/run-formats.md`.
 3. Spawn the trace author (§5). It writes `<run>/trace.json`. Read it and write it unchanged to `observability/traces/YYYY-MM-DD_HHMM_<tab>-<entry>.json`.
 4. Run `python3 .claude/skills/agent-architect/references/verify_observability.py --skill-dir .claude/skills/uat-tester --trace <trace> --output <run>/STATUS.md --max-age-min <minutes since ts, plus 10>`. Record its output unchanged. If it exits non-zero, show Danny the failed checks.
@@ -287,17 +290,18 @@ A QA pass is at most 2 rounds, each with a fresh grader.
 **Failure stub.** If a run stops before `<close_run>`, append this line before you send the stop message:
 
 ```json
-{"ts":"<Step 0 start>","skill":"uat-tester","input_summary":"<entry point, profile, tab>","outcome":"failure","notes":"Stopped at <step>: <tool> failed on <resource>: <error>","version":"1.1"}
+{"ts":"<Step 0 start>","skill":"uat-tester","input_summary":"<entry point, profile, tab>","outcome":"failure","notes":"Stopped at <step>: <tool> failed on <resource>: <error>","version":"1.2"}
 ```
 </observability>
 
 <iteration>
-**Version:** 1.1 | **Created:** 2026-11-30 | **Built with:** agent-architect, Full Process | **Design decisions:** `design-notes.md`
+**Version:** 1.2 | **Created:** 2026-11-30 | **Built with:** agent-architect, Full Process | **Design decisions:** `design-notes.md`
 
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 1.0 | 2026-11-30 | Initial release | Built from the 11/28 Galen Phase 3 UAT execute and file sessions |
 | 1.1 | 2026-11-30 | Execute grades against the Pass If, with the requirements as context. Design references per row (Figma, prototype URL or local file). A visual grader. QA runs before the sheet write. | Danny's review of the skill against his six requirements |
+| 1.2 | 2026-11-30 | 26 evals adopted and run at the gate where each applies, with a fix-and-rerun loop at every gate. New checks: W0, W6, A10, `check_filing.py`. | Danny: "add those 26 evals, each at the appropriate step in the skill's workflow so that it is loop like" |
 
 | Symptom | Check | Fix |
 |---|---|---|

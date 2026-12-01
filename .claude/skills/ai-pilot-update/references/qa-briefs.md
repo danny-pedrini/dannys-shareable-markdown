@@ -27,7 +27,7 @@ Paste these too into every gate grader's brief:
 
 ## Gate 1: fact grader
 
-**Inputs:** the update folder; `feature.json`; `themes-working.md`; every round folder in scope; the references `data-methods.md`, `eval-coverage-method.md` and `ledger-formats.md`; `evals.md`.
+**Inputs:** the update folder; `feature.json`; every round folder in scope, including its `report_defs.py` and cluster analysis; the references `data-methods.md`, `eval-coverage-method.md` and `ledger-formats.md`; `evals.md`.
 
 **Brief:**
 
@@ -35,7 +35,7 @@ Paste these too into every gate grader's brief:
 >
 > For each row of `facts.md`, check the Value against the source. For `computed` rows, rerun the script named in Source. For `derived` rows, recompute the formula. Check `tickets.json` against a live Jira read of every key.
 >
-> Check every quote in `interview-claims.md` character for character against its source, and check attribution against the session notes. Check every `eval-coverage.md` verdict by opening each cited file at its blob SHA and finding the quoted rule. A claim about what judges see or receive must cite the adapter or `feature.json` `evals.context_confirmed`. Check `comments.md` holds every unresolved comment `list_comments` returns.
+> Check every quote in `interview-claims.md` character for character against its source, and check attribution against the session notes. Check every `eval-coverage.md` verdict by opening each cited file at its blob SHA and finding the quoted rule. Check every `corrected` mapping against the report's judge for that row and the passage cited. A claim about what judges see or receive must cite the adapter or `feature.json` `evals.context_confirmed`. Check `comments.md` holds every unresolved comment `list_comments` returns. Check the snapshot date in `STATUS.md` against every window fact.
 >
 > Then grade the Gate 1 evals. Write your report to `qa-gate1-r<k>.md`.
 

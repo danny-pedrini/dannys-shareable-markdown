@@ -36,7 +36,8 @@ Path: `.claude/skills/ai-pilot-update/observability/traces/YYYY-MM-DD_HHMM_<feat
   "skill": "ai-pilot-update",
   "version": "1.1",
   "feature": "AI-Drafted Messages",
-  "update_date": "2026-11-10",
+  "update_date": "2026-11-19",
+  "run_date": "2026-11-30",
   "mode": "run",
   "outcome": "success",
   "duration_s": 0,
@@ -50,7 +51,7 @@ Path: `.claude/skills/ai-pilot-update/observability/traces/YYYY-MM-DD_HHMM_<feat
   "subagents": [{"role": "gate1-grader", "output": "qa-gate1-r1.md", "ok": true}],
   "qa_rounds": [{"gate": "Gate 1", "round": 1, "fails": 2, "defects": 2, "fixed": 2, "additions": 1}],
   "checks": [{"script": "check_facts.py", "result": "pass"}],
-  "counts": {"sources_read": 0, "facts": 0, "tickets": 0, "themes": 0, "judges_read": 0, "doc_writes": 0, "pages_rendered": 0, "danny_edit_snapshots": 0},
+  "counts": {"sources_read": 0, "facts": 0, "tickets": 0, "categories": 0, "ticket_rows": 0, "judges_read": 0, "doc_writes": 0, "pages_rendered": 0, "danny_edit_snapshots": 0},
   "eval_results": [{"eval_id": "G1-1", "name": "Every fact cites a source read this run", "result": "Pass", "detail": null}],
   "gate_evidence": {
     "preflight": {"evidence_found": true, "detail": "..."},
@@ -58,7 +59,7 @@ Path: `.claude/skills/ai-pilot-update/observability/traces/YYYY-MM-DD_HHMM_<feat
     "gate_2": {"evidence_found": true, "detail": "..."},
     "gate_3": {"evidence_found": true, "detail": "..."}
   },
-  "decisions": [{"decision": "theme_split", "rationale": "...", "phase": "Gate 1"}],
+  "decisions": [{"decision": "judge_mapping_corrected", "rationale": "...", "phase": "Gate 1"}],
   "observations": "...",
   "independently_authored": true
 }
@@ -66,7 +67,7 @@ Path: `.claude/skills/ai-pilot-update/observability/traces/YYYY-MM-DD_HHMM_<feat
 
 `eval_results` holds every gate's results from `eval-results.md`. At Step 7.3 the trace author adds its own verdicts for the evals `evals.md` assigns to it, and the orchestrator copies those into `eval-results.md` unchanged.
 
-`counts` come from the files, recounted by the trace author: `sources.md` rows, `facts.md` rows, `tickets.json` keys, `themes-working.md` themes, judges read in `eval-coverage.md`, `build-log.md` writes, rendered pages, and `update-danny-<n>.md` files.
+`update_date` is the snapshot date and `run_date` the day the folder was created, both from `STATUS.md`. `counts` come from the files, recounted by the trace author: `sources.md` rows, `facts.md` rows, `tickets.json` keys, categories with ticket rows and ticket rows in `category-counts.json`, judges read in `eval-coverage.md`, `build-log.md` writes, rendered pages, and `update-danny-<n>.md` files.
 
 ## 3. Gate evidence criteria (for the trace author)
 

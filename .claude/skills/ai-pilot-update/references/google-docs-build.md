@@ -37,7 +37,7 @@ Google Docs, Drive and Sheets have one connector each. In Claude Code, confirm a
 ## Rules
 
 - **Write only into the new dated tab.** Never touch another tab, the title, sharing or comments. Never set `suggest`.
-- **Find the tab by exact title.** `read_document` with no `tabId` lists every tab. The title must equal the date in `feature.json` `doc.tab_title_format`. Zero matches or two matches is a stop.
+- **Find the tab by exact title.** `read_document` with no `tabId` lists every tab. The title must equal `feature.json` `doc.tab_title_format` filled for this update: `{week}` first, then strftime on the snapshot date ("Week 3: 11/19/26"). Zero matches or two matches is a stop.
 - **The tab must be empty.** Its only element is one empty paragraph. Anything else is a stop: Danny decides.
 - **Fresh indexes for every index-based write.** Take indexes from the latest `read_document` or `find_text`. Pass `requiredRevisionId` from that read or from the previous write's response (`revisionId`, or `writeControl.requiredRevisionId`). Append-mode `insert_text` and `insert_table` guard themselves.
 - **On a revision mismatch** (a 400 because the doc changed), re-read the tab and compare it with `build-log.md`. Any change the skill didn't write, in the new tab or elsewhere in the doc, is a stop: tell Danny what changed and ask him to pause edits. Retry with fresh indexes only after his go.

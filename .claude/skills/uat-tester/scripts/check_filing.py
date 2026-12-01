@@ -206,7 +206,7 @@ def keys_cmd(a):
             r = by_test.get(t)
             if r is None:
                 bad.append(f'{name} ({key}): test {t} not on the tab')
-            elif key not in cell(after, r, nc):
+            elif not re.search(r'\b' + re.escape(key) + r'\b', cell(after, r, nc)):
                 bad.append(f'{name} ({key}): key not in the notes of row {r} ({t})')
             else:
                 n += 1

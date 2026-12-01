@@ -11,6 +11,9 @@ Worked example: `Quality-of-Care/Phase-3/Launch/UAT-2026-11-28-filed-tickets-exa
 - A claim never covers more surfaces, environments or visits than its source states. When a source does not name the surface, write "Not stated".
 - Every person, number and ID in the ticket appears in a source the run read.
 - Repro steps come from what the tester actually did, including every intermediate click, modal and confirm. The test sheet's steps are a starting point, not the record.
+- Every step states what to expect and what happened. A setup step with nothing to observe says `Expected and actual: <the state it leaves>`.
+- Every visit the tester used has a direct link. Another tester's visit is cited through a link to their sheet row only.
+- The requirement table's Met column holds only `Met`, `Not met` or `Not tested`. Put detail such as "wording differs" in the observed column.
 - Each attachment is named and described with the visit and surface it shows.
 - Write in Markdown and file with `contentFormat: "markdown"`.
 

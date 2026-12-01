@@ -6,7 +6,7 @@ Exits non-zero (and the orchestrator stops until fixed) when:
   1. run-log.md is missing or has no event lines;
   2. a line does not parse as `<UTC ts> | <step> | <event> | <fields>` with a known event type;
   3. the log is behind the work: a working file in the update folder (STATUS.md, sources.md,
-     facts.md, tickets.json, theme-counts.md, interview-claims.md, eval-coverage.md, comments.md,
+     facts.md, tickets.json, category-counts.md, interview-claims.md, eval-coverage.md, comments.md,
      update.md, qa-*.md, review-*.md, readback.json) is newer than the last logged event by more
      than 20 minutes. Log the missing events (or a `note` event saying what is not recorded and
      why), then rerun.
@@ -23,7 +23,7 @@ EVENTS = {"step_start", "step_end", "mcp_error", "stop", "retry_ok", "gate_prese
           "gate_answered", "subagent", "qa_round", "check", "note"}
 LINE = re.compile(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z) \| ([^|]+?) \| (\w+) \|(.*)$")
 SLACK_MIN = 20
-WATCH = ["STATUS.md", "sources.md", "facts.md", "tickets.json", "theme-counts.md", "interview-claims.md",
+WATCH = ["STATUS.md", "sources.md", "facts.md", "tickets.json", "category-counts.md", "interview-claims.md",
          "eval-coverage.md", "comments.md", "update.md", "qa-*.md", "review-*.md", "readback.json"]
 
 

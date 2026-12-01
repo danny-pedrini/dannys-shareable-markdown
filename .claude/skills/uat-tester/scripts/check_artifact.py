@@ -235,8 +235,12 @@ LINK_RE = re.compile(r'\[([^\]]*)\]\(([^)\s]+)\)')
 
 
 def md_bodies(raw):
-    """Each top-level ```markdown fence as (start line, text, inner code removed). No fence: the whole file."""
-    bodies, stack, cur, start = [], [], None, 0
+    """Each top-level ```markdown fence as (start line, text with inner code removed, type).
+
+    The type comes from the "| Type | ticket |" row of the fields table in the same "## " section
+    (drafts.md); it is None when the section has none. No fence at all: the whole file, type None.
+    """
+    bodies, stack, cur, start, sec_type = [], [], None, 0, None
     for n, line in enumerate(raw.split('\n'), 1):
         m = re.match(r'^\s*(```|~~~)\s*([\w-]*)\s*$', line)
         if m:
@@ -249,12 +253,18 @@ def md_bodies(raw):
                 stack.append('code')
             else:
                 if stack.pop() == 'md' and not stack:
-                    bodies.append((start, '\n'.join(cur)))
+                    bodies.append((start, '\n'.join(cur), sec_type))
                     cur = None
             continue
-        if stack == ['md'] and cur is not None:
+        if not stack:
+            if line.startswith('## '):
+                sec_type = None
+            tm = re.match(r'^\|\s*Type\s*\|\s*(ticket|comment)\s*\|', line, re.I)
+            if tm:
+                sec_type = tm.group(1).lower()
+        elif stack == ['md'] and cur is not None:
             cur.append(line)
-    return bodies or [(1, strip_fences(raw))]
+    return bodies or [(1, strip_fences(raw), None)]
 
 
 def run_visits():
@@ -280,14 +290,16 @@ def page_id():
 def check_structure(raw):
     """A10: one ticket-structure eval. Lists every missing piece in every ticket and comment body."""
     fails, pid, visits = [], page_id(), run_visits()
-    for start, text in md_bodies(raw):
+    for start, text, kind in md_bodies(raw):
         def at(needle, start=start, text=text):
             i = text.find(needle)
             return start + (text.count('\n', 0, i) if i >= 0 else 0)
-        is_ticket = '## How to reproduce' in text
-        if not is_ticket and 'criteria say' not in text:
+        if kind is None:
+            kind = 'ticket' if '## How to reproduce' in text else ('comment' if 'criteria say' in text else None)
+        if kind is None:
             continue
-        label = 'ticket' if is_ticket else 'comment'
+        is_ticket = kind == 'ticket'
+        label = kind
         # (a) criterion cited with test number, quoted title and page link
         m = SOURCE_RE.search(text)
         if not m:
@@ -314,8 +326,8 @@ def check_structure(raw):
             # (c) every step has an expected and an actual result
             steps = text.split('**Steps**', 1)[1] if '**Steps**' in text else ''
             steps = re.split(r'\n## |\n\*\*Measurement aid', steps)[0]
-            if not steps:
-                fails.append(('A10', at('## How to reproduce'), 'ticket: no **Steps** list'))
+            if not steps.strip():
+                fails.append(('A10', at('## How'), 'ticket: no **Steps** list'))
             for l in re.findall(r'^\d+\.\s.*$', steps, re.M):
                 low = l.lower()
                 if 'expected and actual' not in low and not ('expected' in low and 'actual' in low):
