@@ -4,15 +4,23 @@ Per-output evals. Step 6 runs every one of them on every QA round; Step 7 record
 
 ## Active Evals
 
-| ID | Name | Type | Check | Covers | Grader | Added | Last Result |
-|----|------|------|-------|--------|--------|-------|-------------|
-| G1 | Template conformance | Generalization | Code | FM3 | `scripts/mechanical_check.py` | 2026-11-18 | Pass, 2026-11-18 |
-| G2 | Hard writing searches | Generalization | Code | FM4 (mechanical) | `scripts/mechanical_check.py` | 2026-11-18 | Pass, 2026-11-18 |
-| G3 | Every claim sourced | Generalization | Judge | FM1 | Fidelity judge | 2026-11-18 | Pass, 2026-11-18 |
-| G4 | Reader-first order | Generalization | Judge | FM2 | Fidelity judge | 2026-11-18 | Pass, 2026-11-18 |
-| G5 | Plain, uncompressed writing | Generalization | Judge | FM4 (judgment) | Writing judge | 2026-11-18 | Fail, 2026-11-18 |
-| G6 | Stop discipline | Generalization | Code | FM5 | `scripts/mechanical_check.py` | 2026-11-18 | Fail, 2026-11-18 |
-| G7 | Gate 1 fidelity | Generalization | Judge | Gate 1 | Fidelity judge | 2026-11-18 | Pass, 2026-11-18 |
+| ID | Name | Type | Check | Step | Covers | Grader | Added | Last Result |
+|----|------|------|-------|------|--------|--------|-------|-------------|
+| G1 | Template conformance | Generalization | Code | 6 | FM3 | `scripts/mechanical_check.py` | 2026-11-18 | Pass, 2026-11-18 |
+| G2 | Hard writing searches | Generalization | Code | 6 | FM4 (mechanical) | `scripts/mechanical_check.py` | 2026-11-18 | Pass, 2026-11-18 |
+| G3 | Every claim sourced | Generalization | Judge | 6 | FM1 | Fidelity judge | 2026-11-18 | Pass, 2026-11-18 |
+| G4 | Reader-first order | Generalization | Judge | 6 | FM2 | Fidelity judge | 2026-11-18 | Pass, 2026-11-18 |
+| G5 | Plain, uncompressed writing | Generalization | Judge | 6 | FM4 (judgment) | Writing judge | 2026-11-18 | Fail, 2026-11-18 |
+| G6 | Stop discipline | Generalization | Code | 6 | FM5 | `scripts/mechanical_check.py` | 2026-11-18 | Fail, 2026-11-18 |
+| G7 | Gate 1 fidelity | Generalization | Judge | 6 | Gate 1 | Fidelity judge | 2026-11-18 | Pass, 2026-11-18 |
+
+## Evals by step
+
+| Step | What is checked | Scripts first | Then graders |
+|---|---|---|---|
+| 6, QA loop before Gate 2 | the drafted brief | G1, G2, G6 | Fidelity judge: G3, G4, G7. Writing judge: G5 |
+
+Every eval reads the brief, which first exists at Step 5, so Step 6 is the earliest gate for all seven. The inputs before Gate 1 are checked by the ledger verifier at Step 3, which grades the ledger itself and has no adopted eval.
 
 ## Definitions
 

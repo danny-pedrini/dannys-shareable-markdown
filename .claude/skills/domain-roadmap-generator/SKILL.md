@@ -103,7 +103,7 @@ python3 .claude/skills/domain-roadmap-generator/delivery_forecast.py --config <c
 
 The script expects a JSON config with `capacity` (engineers, utilization, start_date, end_date) and `initiatives` (rank, name, eng_weeks, dependencies, team_size, external, fixed_delivery). It models parallel workstreams with resource-constrained greedy scheduling and outputs delivery months, capacity utilization by month/quarter, and overflow warnings. Mark initiatives owned by other teams as `"external": true` with a `"fixed_delivery"` label (use "QX YYYY" format, e.g. "Q3 2026") so they don't consume domain capacity. `team_size` is optional — the script defaults to 2 engineers for small initiatives (≤4 wks), 3 for medium (≤12 wks), and 4 for large.
 
-Build the config JSON from the initiative data gathered in Step 2 and the capacity assumptions from Step 1. The script must run successfully and produce valid JSON output — if it fails, debug and retry before proceeding.
+Build the config JSON from the initiative data gathered in Step 2 and the capacity assumptions from Step 1. The script must run successfully and produce valid JSON output. Eval G9 (`evals.md`) checks that, from the exit code and the output: if it fails, debug and retry before proceeding.
 
 Then spawn a validation subagent (Sonnet) that **independently recalculates** the forecasts using the same inputs. The subagent returns a structured report; the **orchestrator** fixes any discrepancies.
 
@@ -114,11 +114,14 @@ Then spawn a validation subagent (Sonnet) that **independently recalculates** th
 | **Math verification** | Subagent's independent calculation matches the Python output for every initiative (within ±2 weeks). Flag mismatches with both values. |
 | **Dependency ordering** | Every initiative starts after its stated dependency completes. Flag violations. |
 | **Capacity envelope** | Total eng-weeks scheduled ≤ total available capacity (engineers × utilization × calendar weeks). Flag if overscheduled. |
+| **Evals** | Grade the evals `evals.md` lists for Step 4 (G2), one Pass or Fail each, with evidence. |
 
 **Orchestrator action on issues:**
 - Math mismatch → re-run Python with corrected inputs, or use the subagent's value if the script had a bug
 - Dependency violation → reorder and recalculate
 - Overscheduled → push later initiatives to next quarter, recalculate
+
+**Re-check after fixes.** After any fix, re-run the script, check G9, and spawn a fresh validation subagent (same subagent type and model as the first) that re-runs every check above, including the ones that passed. At most 2 rounds. Anything still failing goes to the user in Step 10 as a flag, and the document marks the affected delivery months `[Assumption: forecast unverified]`.
 
 ## Step 5: Calculate Per-Shipment Metrics
 
@@ -144,7 +147,7 @@ Spawn a final QA subagent (Sonnet) that reads the generated document, the valida
 | **Internal consistency** | H2 savings goal = sum of initiative impacts deliverable in 2026. North Star per-shipment target = savings / annual volume. No contradictions between sections. |
 | **Template compliance** | All 7 sections + appendix present. Stable sections carried forward correctly. No formatting drift. |
 | **Constraint compliance** | Millions formatting correct. Assumptions tagged. "Losses" header present. No "post-HighJump MVP enhancement" in appendix. |
-| **Evals** | Run all binary checks from `evals.md`. Report pass/fail per eval. |
+| **Evals** | Grade the evals `evals.md` lists for Step 7 (G1 to G8), one Pass or Fail each, with evidence. |
 
 **Subagent returns:** JSON report with `{status: "pass"|"issues", checks: [...], issues: [...], evals: {passed: N, failed: N, details: [...]}}`.
 
@@ -153,6 +156,8 @@ Spawn a final QA subagent (Sonnet) that reads the generated document, the valida
 - Internal consistency error → recalculate and fix
 - Template/constraint violation → fix directly
 - Eval failure → fix if deterministic, collect for user if ambiguous
+
+**Re-check after fixes.** After any fix, spawn a fresh QA subagent (same subagent type and model as the first) that re-runs every check and eval above, including the ones that passed. At most 2 rounds. Anything still failing goes to the user in Step 10.
 
 **Correction boundary (applies to ALL gates):** The orchestrator must NOT change the initiative narrative, vision statement, non-goals framing, or any user-provided content (wins, losses, priority decisions). Those are user choices, not errors. If a QA check flags user content as inconsistent, collect it for the user rather than fixing it.
 
@@ -196,7 +201,7 @@ Spawn a final QA subagent (Sonnet) that reads the generated document, the valida
     "wbr": {"status": "success", "cost_per_fill": "$X.XX", "cpp": "$X.XX"}
   },
   "step_3_gate_1": {"result": "pass", "anomalies": [], "stale_sources": []},
-  "step_4_gate_2": {"result": "pass", "forecast_mismatches": [], "dependency_violations": []},
+  "step_4_gate_2": {"result": "pass", "forecast_mismatches": [], "dependency_violations": [], "evals": {"passed": 2, "failed": 0, "details": []}},
   "step_7_metrics": {"north_star_target": "$0.53/shipment", "packing_accuracy": "99.99%", "order_success_rate": "71%", "cost_to_serve_baseline": "$X.XX"},
   "step_7_gate_3": {"result": "pass", "transcription_errors": [], "evals": {"passed": 8, "failed": 0, "details": []}},
   "orchestrator_fixes": [],
@@ -222,7 +227,7 @@ Present:
 
 ## Post-Run: Suggest Evals (Optional — User-Triggered)
 
-After reviewing the output, the user may invoke `/evals-advisor` to suggest new binary pass/fail quality criteria based on this run. Adopted evals are stored in `evals.md` and run automatically on future invocations as part of Gate 3 (Step 7).
+After reviewing the output, the user may invoke `/evals-advisor` to suggest new binary pass/fail quality criteria based on this run. Adopted evals are stored in `evals.md`, each with the gate it runs at (Step 4 or Step 7), and run automatically at that gate on future invocations.
 </workflow>
 
 <document_template>
