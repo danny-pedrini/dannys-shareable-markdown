@@ -10,22 +10,22 @@ Danny adopted these on 2026-11-30 from the design-phase evals advisor report (`o
 
 | ID | Name | Type | Check | Step | Covers | Grader | Added | Last Result |
 |----|------|------|-------|------|--------|--------|-------|-------------|
-| R2 | Conflicts brought to Danny | Generalization | Judge | E4 | FM2, FM17 | §1, §1v | 2026-11-30 | Not run |
-| V1 | Design reference pair saved | Generalization | Code | E4 | FM17 | `check_artifact.py --visual` A9 | 2026-11-30 | Not run |
-| V2 | Every visual difference recorded, every "matches" true | Generalization | Judge | E4 | FM17 | §1v | 2026-11-30 | Not run |
-| V3 | Comparison covers every element and string | Generalization | Judge | E4 | FM17 | §1v | 2026-11-30 | Not run |
-| G1 | Quoted text is verbatim | Generalization | Code | E4, F3, F4 | FM1 | `check_artifact.py` A1, then §1, §2, §3 | 2026-11-30 | Not run |
-| G3 | Names, numbers and IDs are sourced | Generalization | Code | E4, F3, F4 | FM3 | `check_artifact.py` A2 to A4, then §1, §2, §3 | 2026-11-30 | Not run |
-| G4 | No claim wider than its source | Generalization | Judge | E4, F3, F4 | FM2 | §1, §2, §3 | 2026-11-30 | Not run |
-| G8 | Written result matches the evidence | Generalization | Code | E4 | FM10 | `check_sheet.py evidence` W6 | 2026-11-30 | Not run |
-| G11 | A Pass is supported by its evidence | Generalization | Judge | E4 | FM13 | §1 | 2026-11-30 | Not run |
-| G13 | No answered question left open | Generalization | Judge | E4, F3, F4 | FM7 | §1, §2, §3 | 2026-11-30 | Not run |
-| G14 | Corroboration matches | Generalization | Judge | E4, F3, F4 | FM8 | §1, §2, §3 | 2026-11-30 | Not run |
-| G26 | Each screenshot is captioned with its visit and surface | Generalization | Judge | E4, F3, F4 | FM6 | §1, §2, §3 | 2026-11-30 | Not run |
-| G5 | Sheet write lands in owned cells and reads back exactly | Generalization | Code | E5, F7 | FM4 | `check_sheet.py write` W0 to W4 | 2026-11-30 | Not run |
-| G7 | No Blocked row promoted without a ruling | Generalization | Code | E5 | FM10 | `check_sheet.py write` W5 | 2026-11-30 | Not run |
-| G9 | Every row has a result | Generalization | Code | E4, E5 | FM13 | `check_sheet.py counts` C1 | 2026-11-30 | Not run |
-| G12 | Every count matches a recount | Generalization | Code | E4, E5 | FM7 | `check_sheet.py counts` C2 | 2026-11-30 | Not run |
+| R2 | Conflicts brought to Danny | Generalization | Judge | E4 | FM2, FM17 | §1, §1v | 2026-11-30 | Pass, 2026-12-01 |
+| V1 | Design reference pair saved | Generalization | Code | E4 | FM17 | `check_artifact.py --visual` A9 | 2026-11-30 | Pass, 2026-12-01 |
+| V2 | Every visual difference recorded, every "matches" true | Generalization | Judge | E4 | FM17 | §1v | 2026-11-30 | Fail, 2026-12-01 |
+| V3 | Comparison covers every element and string | Generalization | Judge | E4 | FM17 | §1v | 2026-11-30 | Fail, 2026-12-01 |
+| G1 | Quoted text is verbatim | Generalization | Code | E4, F3, F4 | FM1 | `check_artifact.py` A1, then §1, §2, §3 | 2026-11-30 | Pass, 2026-12-01 |
+| G3 | Names, numbers and IDs are sourced | Generalization | Code | E4, F3, F4 | FM3 | `check_artifact.py` A2 to A4, then §1, §2, §3 | 2026-11-30 | Fail, 2026-12-01 |
+| G4 | No claim wider than its source | Generalization | Judge | E4, F3, F4 | FM2 | §1, §2, §3 | 2026-11-30 | Fail, 2026-12-01 |
+| G8 | Written result matches the evidence | Generalization | Code | E4 | FM10 | `check_sheet.py evidence` W6 | 2026-11-30 | Pass, 2026-12-01 |
+| G11 | A Pass is supported by its evidence | Generalization | Judge | E4 | FM13 | §1 | 2026-11-30 | Fail, 2026-12-01 |
+| G13 | No answered question left open | Generalization | Judge | E4, F3, F4 | FM7 | §1, §2, §3 | 2026-11-30 | Pass, 2026-12-01 |
+| G14 | Corroboration matches | Generalization | Judge | E4, F3, F4 | FM8 | §1, §2, §3 | 2026-11-30 | Pass, 2026-12-01 |
+| G26 | Each screenshot is captioned with its visit and surface | Generalization | Judge | E4, F3, F4 | FM6 | §1, §2, §3 | 2026-11-30 | Pass, 2026-12-01 |
+| G5 | Sheet write lands in owned cells and reads back exactly | Generalization | Code | E5, F7 | FM4 | `check_sheet.py write` W0 to W4 | 2026-11-30 | Pass, 2026-12-01 |
+| G7 | No Blocked row promoted without a ruling | Generalization | Code | E5 | FM10 | `check_sheet.py write` W5 | 2026-11-30 | Pass, 2026-12-01 |
+| G9 | Every row has a result | Generalization | Code | E4, E5 | FM13 | `check_sheet.py counts` C1 | 2026-11-30 | Pass, 2026-12-01 |
+| G12 | Every count matches a recount | Generalization | Code | E4, E5 | FM7 | `check_sheet.py counts` C2 | 2026-11-30 | Pass, 2026-12-01 |
 | G15 | Done is not shipped | Generalization | Judge | F3, F4 | FM9 | §2, §3 | 2026-11-30 | Not run |
 | G17 | No covering ticket missed | Generalization | Judge | F3, F4 | FM14 | §2, §3 | 2026-11-30 | Not run |
 | G2 | Quoted criterion block is verbatim | Generalization | Code | F4 | FM1 | `check_artifact.py` A7, then §3 | 2026-11-30 | Not run |
