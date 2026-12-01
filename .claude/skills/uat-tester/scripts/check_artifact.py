@@ -21,6 +21,12 @@ Checks:
   A8 images   every .png the artifact names is listed in <run>/screenshots/index.md
   A9 pairs    (--visual) every row in run.json design_refs has a Staging image and a reference
               image (Source Figma or Prototype) in <run>/screenshots/index.md, and both files exist
+  A10 shape   (--ticket) in each ticket and comment body: a Source line with the requirements page
+              link, the test number and a quoted title; for tickets, a requirement table whose
+              Met column holds only Met, Not met or Not tested, and a Steps list whose every step
+              has an expected and an actual result; every visit the run used (evidence Visit:
+              lines) that the body names has a visitId= link; every sheet row cited is a link
+              to range=A<row>
 
 Code blocks are skipped by A1 to A6. The text inside a ```markdown fence is checked as prose,
 because drafts.md holds tickets in those fences. JSON files (sheet payloads) are checked on their
@@ -219,7 +225,113 @@ def check_file(path, corp, ticket):
         for pat, what in TICKET_BANS:
             for m in pat.finditer(URL_RE.sub(' ', body)):
                 fails.append(('A6', line_of(raw, m.group(0)), f'{what}: {m.group(0)}'))
+        fails += check_structure(raw)
     return fails, warns
+
+
+MET_VALUES = {'Met', 'Not met', 'Not tested'}
+SOURCE_RE = re.compile(r'Source:\s*\[^\]+\]\((?P<url>[^)\s]+)\),[^\n]*?\btest (?P<n>\d+[a-z]?)\b[^\n]*?\(\s*"[^"]+"\s*\)')
+LINK_RE = re.compile(r'\[([^\]]*)\]\(([^)\s]+)\)')
+
+
+def md_bodies(raw):
+    """Each top-level ```markdown fence as (start line, text, inner code removed). No fence: the whole file."""
+    bodies, stack, cur, start = [], [], None, 0
+    for n, line in enumerate(raw.split('\n'), 1):
+        m = re.match(r'^\s*(```|~~~)\s*([\w-]*)\s*$', line)
+        if m:
+            info = m.group(2).lower()
+            if not stack:
+                stack.append('md' if info in ('markdown', 'md') else 'code')
+                if stack[-1] == 'md':
+                    cur, start = [], n + 1
+            elif stack[-1] == 'md' and info:
+                stack.append('code')
+            else:
+                if stack.pop() == 'md' and not stack:
+                    bodies.append((start, '\n'.join(cur)))
+                    cur = None
+            continue
+        if stack == ['md'] and cur is not None:
+            cur.append(line)
+    return bodies or [(1, strip_fences(raw))]
+
+
+def run_visits():
+    ids = set()
+    for p in glob.glob(os.path.join(RUN, 'evidence', '*.md')):
+        for line in open(p, encoding='utf-8'):
+            if line.startswith('Visit:'):
+                ids |= set(re.findall(r'visitId=([A-Za-z0-9]+)', line))
+                ids |= set(MIXED_RE.findall(URL_RE.sub(' ', line)))
+                break
+    return ids
+
+
+def page_id():
+    rj = os.path.join(RUN, 'run.json')
+    prof = json.load(open(rj)).get('profile') if os.path.isfile(rj) else None
+    if prof and os.path.isfile(prof):
+        m = re.search(r'page ID `(\d+)`', open(prof, encoding='utf-8').read())
+        return m.group(1) if m else None
+    return None
+
+
+def check_structure(raw):
+    """A10: one ticket-structure eval. Lists every missing piece in every ticket and comment body."""
+    fails, pid, visits = [], page_id(), run_visits()
+    for start, text in md_bodies(raw):
+        def at(needle, start=start, text=text):
+            i = text.find(needle)
+            return start + (text.count('\n', 0, i) if i >= 0 else 0)
+        is_ticket = '## How to reproduce' in text
+        if not is_ticket and 'criteria say' not in text:
+            continue
+        label = 'ticket' if is_ticket else 'comment'
+        # (a) criterion cited with test number, quoted title and page link
+        m = SOURCE_RE.search(text)
+        if not m:
+            fails.append(('A10', at('criteria say'), f'{label}: no Source line with page link, test number and quoted title'))
+        elif pid and pid not in m.group('url'):
+            fails.append(('A10', at('Source:'), f'{label}: Source link is not the requirements page {pid}'))
+        if is_ticket:
+            # (b) requirement table with a Met value on every row (the contiguous block under its header)
+            lines = text.split('\n')
+            head = next((i for i, l in enumerate(lines) if l.strip().startswith('|')
+                         and l.strip().strip('|').split('|')[-1].strip() == 'Met'), None)
+            if head is None:
+                fails.append(('A10', at('## How the behavior'), 'ticket: no requirement table with a Met column'))
+            else:
+                for l in lines[head + 1:]:
+                    s = l.strip()
+                    if not s.startswith('|'):
+                        break
+                    if re.match(r'^\|[\s:|-]+\|?$', s):
+                        continue
+                    last = s.strip('|').split('|')[-1].strip()
+                    if last not in MET_VALUES:
+                        fails.append(('A10', at(l), f'ticket: Met value {last!r} is not Met, Not met or Not tested'))
+            # (c) every step has an expected and an actual result
+            steps = text.split('**Steps**', 1)[1] if '**Steps**' in text else ''
+            steps = re.split(r'\n## |\n\*\*Measurement aid', steps)[0]
+            if not steps:
+                fails.append(('A10', at('## How to reproduce'), 'ticket: no **Steps** list'))
+            for l in re.findall(r'^\d+\.\s.*$', steps, re.M):
+                low = l.lower()
+                if 'expected and actual' not in low and not ('expected' in low and 'actual' in low):
+                    fails.append(('A10', at(l), f'ticket: step has no expected and actual result: {l[:70]}'))
+        # (d) every visit the run used that the body names has a direct link
+        for v in sorted(visits):
+            if v in text and f'visitId={v}' not in text:
+                fails.append(('A10', at(v), f'{label}: run visit {v} has no direct link'))
+        # (e) every sheet row cited has a link to that row
+        for lt, url in LINK_RE.findall(text):
+            rm = re.search(r'\brows? (\d+)', lt)
+            if rm and f'range=A{rm.group(1)}' not in url:
+                fails.append(('A10', at(lt), f'{label}: link text {lt!r} does not point at range=A{rm.group(1)}'))
+        for rm in re.finditer(r'\b(rows?) (\d+)\b', LINK_RE.sub(' ', text)):
+            fails.append(('A10', at(rm.group(0)), f'{label}: sheet {rm.group(0)} cited without a link'))
+    return fails
 
 
 def check_pairs(run):

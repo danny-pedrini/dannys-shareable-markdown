@@ -15,7 +15,7 @@ How to run one sheet row in the browser and record it so a ticket can be written
 - Log each action the moment it happens, with the control's on-screen name, in `evidence/<test-id>.md`. Include every modal, confirm and intermediate button, even when the sheet's steps leave it out.
 - Never press a control that submits a prescription, a referral or a patient message. When a row needs one, the row is Blocked unless Danny has approved that submit for that row in `context.md`.
 - When a row needs data the visits tab does not offer (a visit type, a second provider, a patient message), mark it Blocked and record what is needed. You may try a variant that tests part of the behavior. Its result goes in the note, and the row stays Blocked.
-- When a row changes visit data (a date of birth, a plan), record the before and after values in the evidence file and propose a visits-tab note in the E4 batch.
+- When a row changes visit data (a date of birth, a plan), record the before and after values in the evidence file and propose a visits-tab note in the E5 batch.
 - For a submit, read `list_network_requests` and record the request and its status in the evidence file.
 
 ## Short states
@@ -41,7 +41,7 @@ Record the changed samples. Say that the first sample's time is the earliest the
 - Staging: `take_screenshot` with `filePath` set to `<run>/screenshots/<TEST-ID>-<visit>-<surface>-<n>.png`. Add a row to `screenshots/index.md` at once.
 - Figma reference: `get_screenshot` on the node, then `curl -f -L -o <run>/screenshots/ref-<TEST-ID>-figma-<node with : as ->.png "<image_url>"`. Index it with Source `Figma <file>/<node>`.
 - Prototype reference: `new_page` on the prototype URL, or on `file://<absolute path>` for a local HTML file. Navigate to the screen and state the row needs, logging each step in the row's evidence file under "Reference". Then `take_screenshot` to `<run>/screenshots/ref-<TEST-ID>-proto-<n>.png` and index it with Source `Prototype <URL or path>`. A local prototype that needs a dev server is opened at the URL Danny gives. The skill never starts a server or installs packages.
-- Match the Staging capture to the reference: same screen, same state, same viewport width. Set the viewport before both captures and record it in the evidence file.
+- Match the Staging capture to the reference: same screen, same state, same viewport width. Set the viewport with `resize_page` before both captures and record it in the evidence file.
 - A screenshot shows one visit and one surface. Never caption it with another.
 
 ## Comparing to the design reference

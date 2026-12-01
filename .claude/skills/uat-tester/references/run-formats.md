@@ -146,12 +146,12 @@ The Source column starts with `Staging`, `Figma` or `Prototype`. `check_artifact
 
 ```markdown
 # Findings: <tab>, <date>
-Counts: <n> Pass, <n> Fail, <n> Blocked (from check_sheet.py counts on after-<n>.tsv)
+Counts: <n> Pass, <n> Fail, <n> Blocked (from check_sheet.py counts --write on sheet/write-1.json)
 
 ## Bugs
 ### <TEST-ID>: <one line>
 - Observed: <what, on which visit and surface, by which method>
-- Expected: test <n> ("<title>") on the requirements page; Figma <node>
+- Expected: the Pass If; test <n> ("<title>") on the requirements page when the Pass If was silent; design reference <node, URL or path>
 - Evidence: evidence/<TEST-ID>.md, <screenshot files>
 - Other testers: <tab and row, matching or conflicting, quoted>
 

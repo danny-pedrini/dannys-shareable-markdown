@@ -1,6 +1,6 @@
 ---
 name: uat-tester
-description: Runs one tester's UAT sheet tab for an initiative in the browser and turns what fails into verified Jira bugs. Two entry points share one run folder and STATUS file. "execute" runs every row on Staging with Chrome DevTools, compares visual rows to Figma, writes Pass, Fail or Blocked with an evidence note to the sheet, and lists what needs data or another person, with Slack drafts Danny sends himself. "file" checks the findings against the requirements page and existing Jira tickets, writes a plan and engineer-first drafts with independent QA on each, brings one decision batch to Danny, and only after his approval files, links, attaches screenshots, reads back and writes ticket keys to the sheet. Initiative details live in a profile file. Use when Danny asks to run, execute or finish a UAT tab, test UAT rows, file UAT bugs, or resume a UAT run. Not for writing the test sheet (acceptance-testing-generator) or a one-off bug report (bug-ticket).
+description: Runs one tester's UAT sheet tab for an initiative in the browser and turns what fails into verified Jira bugs. Two entry points share one run folder and STATUS file. "execute" runs every row on Staging with Chrome DevTools, compares visual rows to their design reference (Figma frame or prototype), writes Pass, Fail or Blocked with an evidence note to the sheet, and lists what needs data or another person, with Slack drafts Danny sends himself. "file" checks the findings against the requirements page and existing Jira tickets, writes a plan and engineer-first drafts with independent QA on each, brings one decision batch to Danny, and only after his approval files, links, attaches screenshots, reads back and writes ticket keys to the sheet. Initiative details live in a profile file. Use when Danny asks to run, execute or finish a UAT tab, test UAT rows, file UAT bugs, or resume a UAT run. Not for writing the test sheet (acceptance-testing-generator) or a one-off bug report (bug-ticket).
 ---
 
 # UAT Tester
@@ -51,7 +51,7 @@ ALWAYS:
 |---|---|---|
 | `references/profiles/<profile>.md` | Step 0, every resume | Every initiative value: sheet, tabs, owned columns, environment, visits, Figma nodes, requirements page and mirror, Jira project, epic, priorities, labels, assignees, Slack channel, repo |
 | `references/run-formats.md` | Step 0, every resume | Run folder layout and the format of every file the run writes |
-| `references/execute-method.md` | Execute Steps E2 to E5 | How to drive the browser, sample short states, capture screenshots, compare to Figma and write a sheet note |
+| `references/execute-method.md` | Execute Steps E1 to E5 | How to drive the browser, sample short states, capture screenshots and design references, compare them, use the requirements as context, and write a sheet note |
 | `.claude/skills/bug-ticket/references/ticket-format.md` | File Steps F4 to F6 | The ticket and comment format, shared with `bug-ticket` |
 | `Quality-of-Care/Phase-3/Launch/UAT-2026-11-28-ticket-plan-example.md` | File Step F3 | A worked plan |
 | `Quality-of-Care/Phase-3/Launch/UAT-2026-11-28-filed-tickets-example.md` | File Step F4 | Worked tickets |
@@ -65,7 +65,7 @@ Paths that start with `references/`, `scripts/`, `observability/` or `evals.md` 
 <tools>
 Tool names are the Claude Code connectors. Pass IDs, URLs and node IDs exactly as the profile or source gives them.
 
-### Tool: Chrome DevTools MCP (`list_pages`, `new_page`, `select_page`, `navigate_page`, `click`, `fill`, `press_key`, `take_snapshot`, `take_screenshot`, `evaluate_script`, `list_network_requests`)
+### Tool: Chrome DevTools MCP (`list_pages`, `new_page`, `select_page`, `navigate_page`, `resize_page`, `click`, `fill`, `press_key`, `take_snapshot`, `take_screenshot`, `evaluate_script`, `list_network_requests`)
 - Use for: running each row in the browser, reading page text, sampling short states every 16 ms, network status of a submit, Staging screenshots and prototype reference screenshots saved with `filePath` into `<run>/screenshots/`.
 - When NOT to Use: never to sign in, enter credentials, run identity proofing, or submit a prescription, referral or patient message. Never to read code.
 - On Failure: Stopped. Chrome DevTools failed on [call]: [error]. If the error says the browser is already running for the MCP profile, a stale lock holds it: tell Danny the PID from `SingletonLock` and wait for his word before clearing it. If the page is on the sign-in screen, the session expired: ask Danny to sign in and resume when he says so.
@@ -177,7 +177,7 @@ Run `<qa_loop>` on the payload, `findings.md`, the evidence files and `slack-dra
 ### E5: Sheet write batch
 
 1. Show Danny in one numbered chat batch: the counts by result (from the E4 `counts` report), every row's result and note, every ambiguous result, every conflict between the Pass If, the requirements and the design reference, anything QA left open, and the Slack drafts. Each item has a default. Until sheet writes graduate (`<human_in_the_loop>`), wait for his answer before writing.
-2. Record his answers verbatim in `context.md`, including any ruling that changes a result ("Rulings" format in `references/run-formats.md`). Re-read every note a ruling touches and rewrite stale lines in the payload. Re-run the E4 scripts on the changed payload. If a ruling changed what a note says, and E4 used only one grader round, run the second round on the changed rows.
+2. Record his answers verbatim in `context.md`, including any ruling that changes a result ("Rulings" format in `references/run-formats.md`). Re-read every note a ruling touches and rewrite stale lines in the payload. Re-run the E4 scripts on the changed payload. If a ruling changed what a note says, and E4 used only one grader round, run the second round with fresh graders on the full payload.
 3. Re-read the tab from column A to `sheet/before-<n>.tsv`, then write the payload. Read the same range back to `sheet/after-<n>.tsv` and run `scripts/check_sheet.py write` and `scripts/check_sheet.py counts`, saving reports to `qa-reports/execute-sheet-<n>.md`. Fix and rewrite on any FAIL.
 
 ### E6: Evals, log, trace, verify
@@ -194,7 +194,7 @@ Present the counts, the bug list for the file entry point, the open questions, t
 
 1. Read `findings.md`, every evidence file it cites and `screenshots/index.md`.
 2. Read the tester tab and each cross-read tab again from column A, and save them to `sources/`.
-3. For each finding, read the requirement's test row on the live page, the Figma node, and every candidate existing ticket in full.
+3. For each finding, read the requirement's test row on the live page, the row's design reference, and every candidate existing ticket in full.
 4. Duplicate check: list the epic's children, then search the whole project with JQL on the finding's key terms since the profile's search start date. Open every plausible candidate. Save each search and read to `sources/`.
 5. For each Done ticket that covers a finding, read its linked change with `pull_request_read` and search the default branch for the expected text. Record the merge state and the search result.
 
@@ -215,7 +215,7 @@ For each finding, read the same test row on every cross-read tab. Cite a tester 
 
 ### F5: Decision batch
 
-Show Danny, in one numbered chat message, each draft and every open decision with a default: priority, one ticket or two, labels, assignee (the profile's default, or its backend assignee only when the evidence shows a backend defect), comment versus new ticket, any status move, every conflict from F2, every requirements-versus-Figma question, and anything QA left open. Wait. Record his answers verbatim in `context.md` and `STATUS.md`. A change to a draft goes back through Step F4's script and grader.
+Show Danny, in one numbered chat message, each draft and every open decision with a default: priority, one ticket or two, labels, assignee (the profile's default, or its backend assignee only when the evidence shows a backend defect), comment versus new ticket, any status move, every conflict from F2, every conflict between the Pass If, the requirements and the design reference, and anything QA left open. Wait. Record his answers verbatim in `context.md` and `STATUS.md`. A change to a draft goes back through Step F4's script and grader.
 
 ### F6: File
 

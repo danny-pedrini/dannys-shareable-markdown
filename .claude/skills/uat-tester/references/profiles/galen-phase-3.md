@@ -16,7 +16,7 @@ Values come from the 11/28 UAT run (execute session `3c7b9b10-26ac-4f70-8a0f-5a5
   - `[Care PMO project manager] - CQA fails` (gid `1660479971`): [Care PMO project manager]'s copy of the failed rows
   - `Summary of Issues` (gid `2065394331`): [Care PMO project manager]'s summary
 - test_definitions_tab: `Test Cases` (gid `259517088`)
-- visits_tab: `Staging Visits` (gid `312744897`), read only unless Danny approves a visits note in the E4 batch
+- visits_tab: `Staging Visits` (gid `312744897`), read only unless Danny approves a visits note in the E5 batch
 - sheet row link: `(internal link)>&range=A<row>`
 
 ## Environment
@@ -44,12 +44,11 @@ Values come from the 11/28 UAT run (execute session `3c7b9b10-26ac-4f70-8a0f-5a5
   - `3772:76453`: Card/AI/Draft
   - `3772:114472`: composer with Restore AI Draft
   - `3772:75518`: Prescribe drawer opened from the page
-- design_references (from the nodes the 11/28 tickets cite; every other row has none until Danny adds one at intake):
+- design_references (from the nodes the 11/28 tickets cite for each test; every other row has none until Danny adds one at intake):
   - `FBK-21.1`: figma `4996:168214`, figma `4996:165453`
-  - `FBK-21.3`: figma `4996:156358`
+  - `FBK-21.3`: figma `4996:168214`
   - `CMP-11.1`: figma `3772:114472`
   - `CMP-12`: figma `3772:76453`
-  - `REV-01.1`: figma `3772:75518`
 
 ## Jira
 - site: `yourcompany.atlassian.net`; project: `QCARE`; issue type: `Bug`

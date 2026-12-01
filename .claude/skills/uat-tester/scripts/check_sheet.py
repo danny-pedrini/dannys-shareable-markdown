@@ -12,7 +12,8 @@ Input files (formats in references/run-formats.md):
   context.md         "## Rulings" lines: "- <TEST-ID>: Pass (Danny, <date>): ..."
 
 Subcommands:
-  write   W1 range on the run's tab and inside an owned range of the same mode
+  write   W0 the before read holds the header row and every row in the write range
+          W1 range on the run's tab and inside an owned range of the same mode
           W2 every written cell reads back exactly (whitespace trimmed)
           W3 append mode: the before text is a prefix of the after text
           W4 every other cell in the after read equals the before read
@@ -21,12 +22,16 @@ Subcommands:
           C2 every owner-tab count claim in the named files equals the count. A claim is a line
              with "Counts:" or a line that states all three of Pass, Fail and Blocked. Other
              counts (another tester's tab, a subset) are graded by the grader under FM7.
+  evidence W6 every result in the payload equals the "Result:" line in evidence/<TEST-ID>.md,
+             unless a ruling in context.md gives that result
 
 Usage (from the workspace root):
   python3 .claude/skills/uat-tester/scripts/check_sheet.py write --run <run> --before <tsv> \
       --write <json> --after <tsv> --out <report.md>
   python3 .claude/skills/uat-tester/scripts/check_sheet.py counts --run <run> --after <tsv> \
       [--write <payload.json>] --out <report.md> [<file> ...]
+  python3 .claude/skills/uat-tester/scripts/check_sheet.py evidence --run <run> --before <tsv> \
+      --write <payload.json> --out <report.md>
 
   With --write, the payload is laid over the read first, so counts can be checked before the
   write (E4). Without it, counts check the read-back.
@@ -112,6 +117,11 @@ def write_cmd(a, cfg):
             if o.get('mode', 'replace') == mode and oc1 <= c1 and c2 <= oc2 and or1 <= r1 and r2 <= or2:
                 inside = True
     res.append(('W1', inside, f"{w['range']} ({mode}) {'inside' if inside else 'NOT inside'} an owned range on tab {cfg.get('tab')!r}"))
+    need = {cfg.get('header_row')} | set(range(r1, r2 + 1))
+    need.discard(None)
+    missing0 = sorted(r for r in need if r not in before)
+    res.append(('W0', not missing0, f'before read lacks rows {missing0}' if missing0
+                else f'before read covers the header row and rows {r1} to {r2}'))
     bad2, bad3 = [], []
     written = set()
     for i, vals in enumerate(w['values']):
@@ -149,6 +159,40 @@ def write_cmd(a, cfg):
                 bad5.append(f'row {r} ({tid}) Blocked to Pass with no ruling in context.md')
     res.append(('W5', not bad5, '; '.join(bad5) or 'no Blocked row promoted without a ruling'))
     return res
+
+
+def evidence_cmd(a, cfg):
+    """W6: each result in the payload equals the Result: line of its evidence file, unless a ruling sets it."""
+    before = read_tsv(a.before)
+    w = json.load(open(a.write))
+    _, c1, r1, c2, _ = parse_range(w['range'])
+    rc = col_idx(cfg['columns']['result'])
+    tc = col_idx(cfg['columns']['test_id'])
+    if not c1 <= rc <= c2:
+        return [('W6', True, 'payload has no result column; nothing to compare')]
+    rul = rulings(a.run)
+    bad, n = [], 0
+    for i, vals in enumerate(w['values']):
+        r = r1 + i
+        if rc - c1 >= len(vals):
+            continue
+        written = str(vals[rc - c1]).strip()
+        tid = cell(before, r, tc)
+        if not tid or written not in RESULTS:
+            continue
+        n += 1
+        if rul.get(tid) == written:
+            continue
+        path = os.path.join(a.run, 'evidence', f'{tid}.md')
+        if not os.path.isfile(path):
+            bad.append(f'row {r} ({tid}): no evidence file')
+            continue
+        m = re.search(r'Result:\s*(Pass|Fail|Blocked)', open(path, encoding='utf-8').read())
+        if not m:
+            bad.append(f'row {r} ({tid}): evidence file has no Result: line')
+        elif m.group(1) != written:
+            bad.append(f'row {r} ({tid}): payload says {written}, evidence says {m.group(1)}, no ruling')
+    return [('W6', not bad, '; '.join(bad) or f'{n} results match their evidence files or a ruling')]
 
 
 def counts_cmd(a, cfg):
@@ -200,10 +244,13 @@ def main():
         c.add_argument(k, required=True)
     c.add_argument('--write', help='payload to overlay on --after, for counts before the write')
     c.add_argument('files', nargs='*')
+    e = sub.add_parser('evidence')
+    for k in ('--run', '--before', '--write', '--out'):
+        e.add_argument(k, required=True)
     a = ap.parse_args()
     try:
         cfg = json.load(open(os.path.join(a.run, 'run.json')))
-        res = write_cmd(a, cfg) if a.cmd == 'write' else counts_cmd(a, cfg)
+        res = {'write': write_cmd, 'counts': counts_cmd, 'evidence': evidence_cmd}[a.cmd](a, cfg)
     except (OSError, ValueError, KeyError) as e:
         print(f'input error: {e}')
         return 2

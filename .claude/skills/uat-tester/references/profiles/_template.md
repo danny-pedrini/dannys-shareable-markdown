@@ -14,7 +14,7 @@ Copy this file to `<initiative-slug>.md` and fill every field. The skill reads o
 - cross_read_tabs (read only, header row read at run start to map columns):
   - `<tab name>` (gid `<gid>`): `<whose results>`
 - test_definitions_tab: `<tab name>` (gid `<gid>`)
-- visits_tab: `<tab name>` (gid `<gid>`), read only unless Danny approves a visits note in the E4 batch
+- visits_tab: `<tab name>` (gid `<gid>`), read only unless Danny approves a visits note in the E5 batch
 - sheet row link: `(internal link)>/edit#gid=<gid>&range=A<row>`
 
 ## Environment
