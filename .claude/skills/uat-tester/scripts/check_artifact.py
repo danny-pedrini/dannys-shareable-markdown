@@ -19,7 +19,8 @@ Checks:
   A6 ticket   (--ticket) no data-testid, no source file paths, no cause or fix phrasing, outside code
   A7 quotes   every > blockquote line, emphasis removed, appears in the corpus
   A8 images   every .png the artifact names is listed in <run>/screenshots/index.md
-  A9 pairs    (--visual) every row in run.json design_refs has a Staging image and a reference
+  A9 pairs    (--visual) every row in run.json design_refs has an app image (Source starts with
+              Staging or with run.json "environment", for example Production) and a reference
               image (Source Figma or Prototype) in <run>/screenshots/index.md, and both files exist
   A10 shape   (--ticket) in each ticket and comment body: a Source line with the requirements page
               link, the test number and a quoted title; for tickets, a requirement table whose
@@ -347,7 +348,11 @@ def check_structure(raw):
 
 
 def check_pairs(run):
-    refs = json.load(open(os.path.join(run, 'run.json'))).get('design_refs') or {}
+    meta = json.load(open(os.path.join(run, 'run.json')))
+    refs = meta.get('design_refs') or {}
+    # The app capture's Source starts with the run's environment (run.json "environment",
+    # "Staging" when absent), so a Production run is not forced to label captures "Staging".
+    env = (meta.get('environment') or 'Staging').strip() or 'Staging'
     idx_path = os.path.join(run, 'screenshots', 'index.md')
     rows = []
     if os.path.isfile(idx_path):
@@ -358,10 +363,10 @@ def check_pairs(run):
     fails = []
     for test in refs:
         mine = [r for r in rows if test in [t.strip() for t in r[1].split(',')]]
-        staging = [r for r in mine if r[5].startswith('Staging')]
+        staging = [r for r in mine if r[5].startswith(('Staging', env))]
         ref = [r for r in mine if r[5].startswith(('Figma', 'Prototype'))]
         if not staging:
-            fails.append(f'{test}: no Staging image in the index')
+            fails.append(f'{test}: no {env} image in the index')
         if not ref:
             fails.append(f'{test}: no Figma or Prototype reference image in the index')
         for r in staging + ref:

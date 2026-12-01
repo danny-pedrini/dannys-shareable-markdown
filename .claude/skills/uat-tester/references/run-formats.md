@@ -147,7 +147,7 @@ Visit: <visit ID> (<visit URL>) | Surface(s): <surfaces> | Result: <Pass | Fail 
 | figma-<node>.png | <TEST-IDs> | n/a | <frame name> | <one line> | Figma <file>/<node> |
 ```
 
-The Source column starts with `Staging`, `Figma` or `Prototype`. `check_artifact.py --visual` reads it.
+The Source column starts with the run's environment (`Staging`, or whatever `run.json` `environment` says, for example `Production`), `Figma` or `Prototype`. `check_artifact.py --visual` reads it. On a Production run, write `Production` in the Source column and read "Staging" in `qa-rubric.md`, `evals.md` and `execute-method.md` as the run's environment.
 
 ## findings.md
 
