@@ -170,9 +170,9 @@ Max 2 total passes (original + 1 confirmation). If still below 90, present to th
 
 ## Step 4.5: Run evals (before the user sees the prototype)
 
-1. **Read** `.claude/skills/idea-to-prototype/evals.md` for active evals and their check definitions.
+1. **Read** `.claude/skills/idea-to-prototype/evals.md` for active evals and their check definitions. G1, G2, G4 and G5 already ran at earlier gates ("Evals by step"); this run checks them again on the composed prototype.
 2. **Execute** each check via Bash/grep against prototype artifacts. Note that the allowlist for G1/G2/G5/G6 is the **union** of the app-wide `design-system.md` and the prototype's `design-brief.md` — see the eval definitions.
-3. **Record pre-fix results.** These are what the trace captures.
+3. **Record pre-fix results.** These are what the trace captures as round 1.
 4. **Attempt targeted fixes** on failures:
    - G1 (invented color/font) → replace with the nearest allowlist value
    - G2 (wrong framework) → escalate; structural, too risky to auto-fix
@@ -185,7 +185,7 @@ Max 2 total passes (original + 1 confirmation). If still below 90, present to th
 6. **Pass pre-fix results forward** to Steps 4.6–4.7:
    - Invocation log: compact — `[{"id":"G1","r":"P"},{"id":"G2","r":"F"}]`
    - Trace: full — `[{"eval_id":"G1","name":"...","result":"Pass","detail":null}]`
-   - Evals do not re-run after fixes. The trace records what originally happened; fixes are reported at Gate 3.
+   - Run all seven evals again once after the fixes, and record those as the final results. Anything still failing is an escalation at Gate 3. Gate 3 shows both the pre-fix and final results; the trace records both, and `Last Result` takes the pre-fix result.
 7. **Root-cause any failure** as a **specification** issue (tighten a subagent prompt), a **generalization** issue (recurring across runs — check `invocation-log.jsonl`), or an **architectural** issue (pipeline gap). Surface at Gate 3.
 
 Skip silently if `evals.md` has no active evals.
