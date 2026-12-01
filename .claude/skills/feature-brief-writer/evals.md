@@ -1,6 +1,6 @@
 # Evals: feature-brief-writer
 
-Per-output evals. Step 6 runs every one of them on every QA round; Step 7 records the final round's verdicts here and in the trace. Graders read only the definitions they are assigned (`references/grader-briefs.md`).
+Per-step evals, all at one gate. Step 6 runs every one of them on every QA round, because Step 6 is the earliest point each one's artifact exists ("Evals by step" below); Step 7 records the final round's verdicts here and in the trace. Graders read only the definitions they are assigned (`references/grader-briefs.md`).
 
 ## Active Evals
 
@@ -20,7 +20,7 @@ Per-output evals. Step 6 runs every one of them on every QA round; Step 7 record
 |---|---|---|---|
 | 6, QA loop before Gate 2 | the drafted brief | G1, G2, G6 | Fidelity judge: G3, G4, G7. Writing judge: G5 |
 
-Every eval reads the brief, which first exists at Step 5, so Step 6 is the earliest gate for all seven. The inputs before Gate 1 are checked by the ledger verifier at Step 3, which grades the ledger itself and has no adopted eval.
+Every eval reads the brief except G6, which reads the run files. Its `link-check.md` rows first exist at the Step 6 link check, so Step 6 is the earliest gate for all seven. The inputs before Gate 1 are checked by the ledger verifier at Step 3, which grades the ledger itself and has no adopted eval.
 
 ## Definitions
 

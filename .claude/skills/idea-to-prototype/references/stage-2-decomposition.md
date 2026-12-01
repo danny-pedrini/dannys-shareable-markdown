@@ -320,4 +320,4 @@ Present the consolidated questions plus any Required Additions needing approval.
 
 Re-run any spec that needs updating, then re-audit it with a **fresh** invocation (never the same agent that wrote the revision). Name revised audits `<NN>-spec-audit-v2.md`.
 
-**Implementation cannot start until every spec has a PASS verdict AND the cross-spec audit has a PASS verdict.** Eval G4 checks the latest audit file per spec, so an earlier FAIL followed by a v2 PASS is the expected fix-loop shape.
+**Implementation cannot start until every spec has a PASS verdict AND the cross-spec audit has a PASS verdict.** After the answers and re-audits, run eval G4; Stage 3 starts only when it passes. A spec still failing after 2 re-audit rounds goes to the user. Eval G4 checks the latest audit file per spec, so an earlier FAIL followed by a v2 PASS is the expected fix-loop shape.

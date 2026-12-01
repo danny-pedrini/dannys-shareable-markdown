@@ -103,7 +103,7 @@ python3 .claude/skills/domain-roadmap-generator/delivery_forecast.py --config <c
 
 The script expects a JSON config with `capacity` (engineers, utilization, start_date, end_date) and `initiatives` (rank, name, eng_weeks, dependencies, team_size, external, fixed_delivery). It models parallel workstreams with resource-constrained greedy scheduling and outputs delivery months, capacity utilization by month/quarter, and overflow warnings. Mark initiatives owned by other teams as `"external": true` with a `"fixed_delivery"` label (use "QX YYYY" format, e.g. "Q3 2026") so they don't consume domain capacity. `team_size` is optional — the script defaults to 2 engineers for small initiatives (≤4 wks), 3 for medium (≤12 wks), and 4 for large.
 
-Build the config JSON from the initiative data gathered in Step 2 and the capacity assumptions from Step 1. The script must run successfully and produce valid JSON output. Eval G9 (`evals.md`) checks that, from the exit code and the output: if it fails, debug and retry before proceeding.
+Build the config JSON from the initiative data gathered in Step 2 and the capacity assumptions from Step 1. The script must run successfully and produce valid JSON output. Eval G9 (`evals.md`) checks the exit code and output. If it fails, debug and re-run, within the 2 rounds below.
 
 Then spawn a validation subagent (Sonnet) that **independently recalculates** the forecasts using the same inputs. The subagent returns a structured report; the **orchestrator** fixes any discrepancies.
 

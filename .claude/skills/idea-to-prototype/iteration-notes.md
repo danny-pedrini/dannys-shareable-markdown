@@ -8,9 +8,13 @@
 5. Was the subagent's proof-of-read block present and accurate? A missing one means context discipline broke
 6. Check `.pipeline/reviews/_fidelity-review.md` for specific failures
 
-**Current version:** 5.1 | **Architecture:** SKILL.md (405 lines) + `references/` (7 files, prompt templates loaded per stage)
+**Current version:** 5.2 | **Architecture:** SKILL.md (405 lines) + `references/` (7 files, prompt templates loaded per stage)
 
 ## Version History
+
+### 5.2 (2026-12-01): Evals at each gate
+
+Evals run at the earliest gate where their artifact exists. G4 runs at the Gate 2 exit, after the answers and re-audits. G2 runs after the scaffold. G1, G5 and G6 run at the all-components gate. Each failure goes through that stage's fix loop before the next stage starts. Step 4.5 still runs all seven on the composed prototype, then re-runs them once after its fixes. The trace records both (`eval_results` and `eval_results_final`). Reason: agent-architect now runs evals at each gate by default for skills with 2 or more gates (Danny, 2026-12-01).
 
 ### 5.1 (2026-08-03) — Model tiering + Stage 2 cross-spec restructure
 

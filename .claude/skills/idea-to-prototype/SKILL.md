@@ -82,7 +82,8 @@ ALWAYS:
 - Run `npm install && npm run dev` smoke test before declaring Stage 4 done
 - Surface ALL open questions in a single batch at each gate, not piecemeal
 - When evidence is mixed or below threshold, ask the user — don't guess
-- Run each eval at the gate its Step cell in `evals.md` names (G4 before Gate 2, G2 after the scaffold, G1 and G5 at Step 3.4), and run every eval (4.5), log observability (4.6), and author the trace (4.7) before Gate 3
+- Run each eval at the gate its Step cell in `evals.md` names, then run every eval at 4.5
+- Log observability (4.6) and author the trace (4.7) before Gate 3
 - On mid-run failure, write a JSONL failure stub before exiting, then still attempt trace authorship
 - Match the existing app's framework, router, data layer, form library, and base components exactly — never substitute something similar
 - Align mock data shapes with the app's real TypeScript interfaces
@@ -234,7 +235,7 @@ Load `references/stage-2-decomposition.md`. Execute: requirements parser (which 
 
 ### 🛑 Gate 2: User answers questions, approves the spec set
 
-Implementation cannot start until every spec has a `Verdict: PASS` **and** the cross-spec audit has a `Verdict: PASS`. Re-audit revisions with a fresh invocation, named `-v2`. Run eval G4 before presenting the gate, and present it only when G4 passes. Eval G4 reads the latest audit per spec, so an initial FAIL followed by a v2 PASS is the expected fix-loop shape. If a second cross-spec pass still fails, escalate — repeated seam failures mean the decomposition is wrong, not the specs.
+Implementation cannot start until every spec has a `Verdict: PASS` **and** the cross-spec audit has a `Verdict: PASS`. Re-audit revisions with a fresh invocation, named `-v2`. After the answers and re-audits, run eval G4, and do not start Stage 3 until it passes. A spec still failing after 2 re-audit rounds is an escalation. Eval G4 reads the latest audit per spec, so an initial FAIL followed by a v2 PASS is the expected fix-loop shape. If a second cross-spec pass still fails, escalate — repeated seam failures mean the decomposition is wrong, not the specs.
 
 ---
 
@@ -251,7 +252,7 @@ Load `references/stage-3-implementation.md`.
 
 **Step 3.3 — Retry loop.** Fresh implementer per FAIL with the validation report pasted. Max 2 retries, then escalate. If a retry fails because a needed value genuinely isn't in the allowlist, that's a Gate 1 gap — surface it rather than retrying again.
 
-**Step 3.4 — All-components-pass gate.** Every component has `Verdict: PASS` on disk before Stage 4. Then run evals G1 and G5 on the component source. A FAIL goes back through the Step 3.3 retry loop for that component, with the eval result pasted as the validation report, at most 2 more rounds with every check re-run, then escalate.
+**Step 3.4 — All-components-pass gate.** Every component has `Verdict: PASS` on disk before Stage 4. Then run evals G1, G5 and G6 on the component source. A FAIL goes back through the Step 3.3 retry loop for that component, with the eval result pasted as the validation report, at most 2 more rounds with every check re-run, then escalate.
 
 ---
 
@@ -367,7 +368,7 @@ And the one that overrides everything: **never invent visual elements.** If you 
 <iteration_notes>
 **Version:** 5.2 | **Last Updated:** 2026-12-01 | **Architecture:** SKILL.md + `references/` (prompt templates loaded per stage)
 
-**5.2 changes:** Evals run at the gate where their artifact first exists, not only at Step 4.5: G4 before Gate 2, G2 after the scaffold (3.1), and G1 and G5 at the all-components gate (3.4), each with a fix loop before the next stage. Step 4.5 still runs all seven on the composed prototype, and now re-runs them once after its fixes, recording both the pre-fix and final results. `evals.md` gains Step and Grader columns and an "Evals by step" table. Reason: agent-architect now runs evals at each gate by default for skills with 2 or more gates (Danny, 2026-12-01).
+**5.2 changes:** Evals run at the gate where their artifact first exists, not only at Step 4.5. G4 runs at the Gate 2 exit, G2 after the scaffold (3.1), and G1, G5 and G6 at the all-components gate (3.4), each with a fix loop before the next stage. Step 4.5 still runs all seven on the composed prototype and re-runs them once after its fixes, recording the pre-fix and final results. Reason: agent-architect now runs evals at each gate by default for skills with 2 or more gates (Danny, 2026-12-01).
 
 **5.1 changes:** Model tiering (3 agents, tier by verifiability — see `<model_tiering>`) and a Stage 2 restructure around its real failure mode: a **contract authority** designated by the parser to prevent contract drift across parallel spec writers, plus a dedicated **cross-spec auditor** to detect seam conflicts. Both designed against run telemetry showing 8/8 specs failing round-one audit on cross-spec conflicts in one run and 3 fix-loop rounds on contract drift in another. Gate 2 and eval G4 now require a cross-spec PASS.
 

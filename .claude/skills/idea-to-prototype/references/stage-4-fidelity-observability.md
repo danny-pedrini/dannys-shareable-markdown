@@ -170,7 +170,7 @@ Max 2 total passes (original + 1 confirmation). If still below 90, present to th
 
 ## Step 4.5: Run evals (before the user sees the prototype)
 
-1. **Read** `.claude/skills/idea-to-prototype/evals.md` for active evals and their check definitions. G1, G2, G4 and G5 already ran at earlier gates ("Evals by step"); this run checks them again on the composed prototype.
+1. **Read** `.claude/skills/idea-to-prototype/evals.md` for active evals and their check definitions. G1, G2, G4, G5 and G6 already ran at earlier gates ("Evals by step"); this run checks them again on the composed prototype.
 2. **Execute** each check via Bash/grep against prototype artifacts. Note that the allowlist for G1/G2/G5/G6 is the **union** of the app-wide `design-system.md` and the prototype's `design-brief.md` — see the eval definitions.
 3. **Record pre-fix results.** These are what the trace captures as round 1.
 4. **Attempt targeted fixes** on failures:
@@ -199,7 +199,7 @@ Skip silently if `evals.md` has no active evals.
 Append one line to `.claude/skills/idea-to-prototype/observability/invocation-log.jsonl`:
 
 ```json
-{"ts":"<ISO 8601>","skill":"idea-to-prototype","version":"5.1","input_summary":"<feature-slug> for <app> from <input-type>","duration_s":<approx>,"stages_completed":<0-5>,"fidelity_score":<N|null>,"fidelity_iterations":<N>,"subagent_count":<N>,"cold_start":<true|false>,"promotions":<N>,"outcome":"<success|partial|failure>","notes":"","eval_results":[]}
+{"ts":"<ISO 8601>","skill":"idea-to-prototype","version":"5.2","input_summary":"<feature-slug> for <app> from <input-type>","duration_s":<approx>,"stages_completed":<0-5>,"fidelity_score":<N|null>,"fidelity_iterations":<N>,"subagent_count":<N>,"cold_start":<true|false>,"promotions":<N>,"outcome":"<success|partial|failure>","notes":"","eval_results":[]}
 ```
 
 **Then verify the write landed:** `tail -1` the file and confirm your entry is present. A silently failed append leaves no record of the run and no signal that anything went wrong. If the tail does not show your entry, report it at Gate 3 as a skill defect rather than moving on.
@@ -335,7 +335,8 @@ The trace MUST include ALL of these fields (schema: observability/README.md):
 - `gate_evidence` — object with keys gate_0_scope, gate_1_design_system, gate_2_specs,
   gate_3_fidelity. Each has `evidence_found` (boolean), `detail` (string), and the
   gate-specific structured fields per observability/README.md
-- `eval_results` — array (empty if no evals configured)
+- `eval_results`: array (empty if no evals configured), the pre-fix 4.5 results
+- `eval_results_final`: array in the same form, the 4.5 re-run after fixes
 - `discrepancies` — array of strings: every place the JSONL disagrees with disk, plus any
   missing expected artifact. Empty array if clean
 - `observations` — your independent assessment: surprises, gaps, concerns, what the
@@ -373,7 +374,7 @@ If the pipeline fails before Step 4.5:
 
 1. Write a minimal JSONL failure stub:
    ```json
-   {"ts":"...","skill":"idea-to-prototype","version":"5.1","input_summary":"<feature-slug> for <app>","stages_completed":<last completed>,"fidelity_score":null,"outcome":"failure","notes":"Failed at Stage N: <reason>"}
+   {"ts":"...","skill":"idea-to-prototype","version":"5.2","input_summary":"<feature-slug> for <app>","stages_completed":<last completed>,"fidelity_score":null,"outcome":"failure","notes":"Failed at Stage N: <reason>"}
    ```
    Then `tail -1` to confirm it landed.
 2. Still run Step 4.7. Partial gate evidence beats no record. If the prototype directory does not exist at all, the auditor records that and sets all gates to `evidence_found: false`.

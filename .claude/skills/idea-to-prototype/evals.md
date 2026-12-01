@@ -33,7 +33,7 @@ This keeps all 7 pre-v5.0 prototype copies and the 2 legacy `design-brief.md` pr
 
 Evals use a **two-layer verification** approach:
 
-1. **Eval Runner, at each gate in the Step column:** Checks prototype artifacts directly (source files, design-system.md, package.json, specs, reviews) and produces Pass/Fail per eval. Each eval runs first at the earliest gate where its artifact exists, so a failure is fixed before the next stage builds on it: G4 before Gate 2, G2 after the scaffold, G1 and G5 once every component passes. Step 4.5 runs all seven on the composed prototype, because integration and fidelity fixes can reintroduce a failure. These are the authoritative results.
+1. **Eval Runner, at each gate in the Step column:** Checks prototype artifacts directly (source files, design-system.md, package.json, specs, reviews) and produces Pass/Fail per eval. Each eval runs first at the earliest gate where its artifact exists, so a failure is fixed before the next stage builds on it: G4 at the Gate 2 exit, G2 after the scaffold, G1, G5 and G6 once every component passes. Step 4.5 runs all seven on the composed prototype, because integration and fidelity fixes can reintroduce a failure. These are the authoritative results.
 2. **Independent Trace Author (Step 4.7):** A separate subagent independently audits the same artifacts and records findings in the trace file's `gate_evidence` section. This provides independent corroboration: if the eval runner and the trace disagree, that's a signal to investigate.
 
 Every check is a Bash/grep check the orchestrator runs, so no gate spawns a grader for evals. Gate-related evals (G4) are independently corroborated by the trace subagent (Step 4.7). The trace's `gate_evidence` section is queryable for trend analysis across runs.
@@ -45,9 +45,9 @@ Every check is a Bash/grep check the orchestrator runs, so no gate spawns a grad
 | G1 | No invented colors or fonts | Generalization | Code | 3.4, 4.5 | orchestrator grep | 2026-06-01 | Pass (2026-11-14, sh-cross-category-opportunities: 2 colors in SHXO-added lines, `#7a5cff` and `#c5381a`, plus `var(--ai-violet)` and `var(--border-secondary)` from the approved verbatim `ntspin` spinner; all in the union allowlist; only font-family is `inherit`. No src/: scanned lines added to index.html vs the pin) |
 | G2 | Correct framework match | Generalization | Code | 3.1, 4.5 | orchestrator grep | 2026-06-01 | Pass (2026-11-14, sh-cross-category-opportunities: scoped to matches [product designer]'s file. Tech Stack is vanilla HTML/CSS/JS with no package.json; prototype has no package.json and no script src, link, import, React or jQuery in added lines) |
 | G3 | All states implemented | Generalization | Code | 4.5 | orchestrator grep | 2026-06-01 | Pass (2026-11-14, sh-cross-category-opportunities: `SHXO.parseState(location.search)` reads loading, error, empty; empty omits the tile, loading and error drive composer states; integrator verified each renders) |
-| G4 | Spec audit verdicts all pass | Generalization | Code | Stage-2, 4.5 | orchestrator grep | 2026-06-01 | Pass (2026-11-14, sh-cross-category-opportunities: latest audit per spec is `NN-spec-audit-v6.md`, all 4 PASS; `_cross-spec-audit-v4.md` PASS) |
+| G4 | Spec audit verdicts all pass | Generalization | Code | Gate-2, 4.5 | orchestrator grep | 2026-06-01 | Pass (2026-11-14, sh-cross-category-opportunities: latest audit per spec is `NN-spec-audit-v6.md`, all 4 PASS; `_cross-spec-audit-v4.md` PASS) |
 | G5 | No reinvented base components | Generalization | Code | 3.4, 4.5 | orchestrator grep | 2026-06-01 | Pass (2026-11-14, sh-cross-category-opportunities: scoped to matches [product designer]'s file. Added code calls [product designer]'s `tile`, `tbs`, `esc`, `q`, `I` through the hook; redefines none. A local `fact` object constructor inside the SHXO IIFE shares a name with [product designer]'s `fact()` in a different scope and is not a component) |
-| G6 | Data layer matches production | Generalization | Code | 4.5 | orchestrator grep | 2026-06-01 | Pass (2026-11-14, sh-cross-category-opportunities: scoped to matches [product designer]'s file. Mock data is hard-coded JS literals and patient switching uses `dp-patient`, as in the pin; zero fetch, XMLHttpRequest, Math.random, Date.now or new Date in added lines) |
+| G6 | Data layer matches production | Generalization | Code | 3.4, 4.5 | orchestrator grep | 2026-06-01 | Pass (2026-11-14, sh-cross-category-opportunities: scoped to matches [product designer]'s file. Mock data is hard-coded JS literals and patient switching uses `dp-patient`, as in the pin; zero fetch, XMLHttpRequest, Math.random, Date.now or new Date in added lines) |
 | G7 | All active evals scored | Generalization | Code | 4.5 | orchestrator grep | 2026-06-02 | Pass (2026-11-14, sh-cross-category-opportunities: 7/7) |
 
 _G5 (Evidence threshold enforced) was removed in v4.3 — this failure mode is caught by the Stage 1A Auditor at Gate 1, before the user approves the design system. Running it again at Stage 4 has near-zero true-positive surface since design-system.md doesn't change after Gate 1._
@@ -56,12 +56,12 @@ _G5 (Evidence threshold enforced) was removed in v4.3 — this failure mode is c
 
 | Step | What is checked | Scripts first | Then graders |
 |---|---|---|---|
-| Stage-2, before Gate 2 | the latest spec and cross-spec audits | G4 | none |
+| Gate-2, after the answers and re-audits | the latest spec and cross-spec audits | G4 | none |
 | 3.1, after the scaffold | `package.json` against the app's Tech Stack | G2 | none |
-| 3.4, all components pass | component source against the allowlist | G1, G5 | none |
+| 3.4, all components pass | component source against the allowlist and the data layer | G1, G5, G6 | none |
 | 4.5, composed prototype | the whole prototype | G1, G2, G3, G4, G5, G6, G7 | none |
 
-G3 and G6 run only at 4.5: pages, routing and mock data are wired by the integrator at 4.1, so before then they have nothing to check. G7 counts the results of the 4.5 run.
+G3 runs only at 4.5, because the integrator at 4.1 wires components into pages and G3 checks each page. G6 runs at 3.4 because implementers already use the app's data library with mock fetchers. G7 counts the results of the 4.5 run.
 
 ## Definitions
 

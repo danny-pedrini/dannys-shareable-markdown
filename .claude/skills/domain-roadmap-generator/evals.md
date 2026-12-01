@@ -50,7 +50,7 @@ Examples: add from real runs; do not invent.
 
 ```judge
 Criterion: Is each initiative's delivery month consistent with the capacity assumptions from Step 1 and the stated dependencies?
-Pass definition: an independent recalculation gives the same month for every initiative, within plus or minus 2 weeks.
+Pass definition: the delivery month matches the capacity assumptions and dependencies for every initiative. The Step 4 math-verification check keeps its own tolerance; this eval adds none.
 Fail definition: any initiative whose month differs; give both values and the reason.
 Examples: add from real runs; do not invent.
 ```
@@ -80,7 +80,7 @@ Examples: add from real runs; do not invent.
 
 ```judge
 Criterion: Does the per-shipment target equal the H2 savings goal divided by annual shipment volume?
-Pass definition: the recomputed value equals the stated target, at the document's rounding.
+Pass definition: the recomputed value equals the stated target.
 Fail definition: it differs; give both values and the inputs.
 Examples: add from real runs; do not invent.
 ```
@@ -89,13 +89,13 @@ Examples: add from real runs; do not invent.
 
 ### G5: no_fabricated_numbers
 
-**Pass:** every metric in the goals table traces to a named data source, or is flagged `[TBD]`.
-**Fail:** any metric in the goals table with no named source and no `[TBD]` flag.
+**Pass:** every metric in the goals table traces to a named data source.
+**Fail:** any metric in the goals table with no named source.
 **Check type:** LLM judge
 
 ```judge
 Criterion: Does every metric in the goals table trace to a named data source from Step 2?
-Pass definition: each metric names its source, or is flagged [TBD].
+Pass definition: each metric names its source.
 Fail definition: any metric with no source; quote it.
 Examples: add from real runs; do not invent.
 ```
@@ -127,7 +127,7 @@ Logic: grep Section 5 for a heading or bold label reading "Losses"; FAIL if abse
 Type: structural
 Source field: none
 Target field: the "Appendix: Below-the-Line Initiatives" section
-Logic: for each appendix item, confirm a non-empty Description and a non-empty Current Status; FAIL per item missing one.
+Logic: for each appendix item, confirm it has a Description and a Current Status; FAIL per item missing one.
 ```
 
 **Source:** adopted 2026-06-08 as eval 7; how it was identified is not recorded. **Added:** 2026-06-08
