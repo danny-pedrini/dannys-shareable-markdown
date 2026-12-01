@@ -81,7 +81,7 @@ One row per number, quote, name, date, and link the brief may use. A claim with 
 
 - `Type` is one of `number`, `quote`, `name`, `date`, `link`, `fact`.
 - `Saved copy + locator` names the file in `sources/` and a line number or a quoted anchor of up to 8 words. For Danny's own words it names `intake.md, Q<n>` or `gaps.md, Q<n>`.
-- `Openable link` is a URL a reader can open, with two exceptions below. For a person named as a source ("per [AI Eng lead]"), it is the Slack or doc link where they said it. For facts Danny gave, in `intake.md` or `gaps.md`, it is `none (Danny)`. Those facts go in the brief stated plainly with no link (AGENTS.md: never cite Danny). For a local prototype, it is `local: <workspace-relative path>` to the file the string came from. For a fact from Code Explorer, it is `code: <repo>/<path>` as the tool returned it. Both kinds go in the brief with no link, or with a screenshot in the Appendix.
+- `Openable link` is a URL a reader can open, with two exceptions below. For a person named as a source ("per [AI Eng lead]"), it is the Slack or doc link where they said it. For facts Danny gave, in `intake.md` or `gaps.md`, it is `none (Danny)`. Those facts go in the brief stated plainly with no link (AGENTS.md: never cite Danny himself; his own external docs may be cited and linked). For a local prototype, it is `local: <workspace-relative path>` to the file the string came from. For a fact from Code Explorer, it is `code: <repo>/<path>` as the tool returned it. Both kinds go in the brief with no link, or with a screenshot in the Appendix.
 - `Section` is the brief section the claim supports: `Summary`, `What`, `Why`, `Risks`, `Options`, `Questions`, `Appendix`.
 
 ## gate-1.md

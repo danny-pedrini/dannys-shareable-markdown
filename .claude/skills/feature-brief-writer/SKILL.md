@@ -19,7 +19,7 @@ NEVER:
 - Keep working after a tool, file, link, or subagent fails twice. Never put search, another tool, repo context, a prior session, or memory in place of a source that failed. (FM5)
 - Call any MCP tool that creates, updates, comments, posts, or sends before Step 8, and never run Step 8 without Danny's explicit ask.
 - Use the AskUserQuestion tool or any fixed-choice format. Ask in a numbered list in chat.
-- Cite Danny, his own docs, or a session artifact in the brief: ledger IDs, gate files, intake question numbers, or QA rounds. State Danny's facts plainly. (FM4)
+- Cite Danny himself, internal repo markdown, or a session artifact in the brief: ledger IDs, gate files, intake question numbers, or QA rounds. State Danny's facts plainly. His own external docs (Google Docs, Confluence) may be cited and linked. (FM4)
 - Copy patient data (PHI) into the run folder, the brief, or its assets. Replace it with a dummy sample labeled as one.
 - Grade your own draft. The script and the judges grade; you fix.
 - Change a fix-boundary item (`<qa_loop>`) without Danny.

@@ -35,7 +35,7 @@ NEVER:
 - Present audit-found drafts as provider-flagged or counted. They stay a separate "found on review" number.
 - Write to any Google Doc tab but the new dated one, or touch the doc's title, sharing or comments. Never reply to or resolve a comment. Never set `suggest`.
 - Edit Danny's text unasked. Flag his typos and contradictions; he fixes or rules.
-- Cite session artifacts (failure-mode, ticket-draft, gate, row, trace, fact or source IDs, reviewer handles, working-file names), session notes or recordings in the doc. Never cite Danny or his docs as a source; state his rulings plainly.
+- Cite session artifacts (failure-mode, ticket-draft, gate, row, trace, fact or source IDs, reviewer handles, working-file names), session notes or recordings in the doc. Never cite Danny himself or internal repo markdown as a source; state his rulings plainly. His own external docs (Google Docs, Confluence) may be cited and linked.
 - Adopt a reviewer's or grader's addition yourself. Fix defects only; bring additions to Danny row by row.
 - Grade your own output. Every gate verdict comes from a fresh grader subagent.
 - File, edit or comment on Jira tickets, or post or draft in Slack, unless Danny asks in this run.

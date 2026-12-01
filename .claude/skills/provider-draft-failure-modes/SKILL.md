@@ -26,7 +26,7 @@ NEVER:
 - Make a dedup call without a full read of the ticket's description, every comment and its Development field.
 - Call a Regression on a fix merged in the generation window, or without a Jira production deploy before the bound.
 - Put a real person's name in a ticket, comment or the report. Never write the list of replaced names to the repo.
-- Cite session artifacts (FM, T, C, D, ledger row or CR IDs, file names) or Danny or his own docs in anything read outside this session.
+- Cite session artifacts (FM, T, C, D, ledger row or CR IDs, file names), internal repo markdown, or Danny himself in anything read outside this session. His own external docs (Google Docs, Confluence) may be cited and linked.
 - File a conflict-flag ticket, or ask a draft to flag a provider decision, while `round.json` `scope.conflict_flags_in_scope` is false.
 - Infer, reconstruct or summarize a source an MCP read failed to return. Never reconstruct a draft from a reviewer quote.
 - Load an `export/` batch file whole into this thread. Never give one subagent more than one batch.

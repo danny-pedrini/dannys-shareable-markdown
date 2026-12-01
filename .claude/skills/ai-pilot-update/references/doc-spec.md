@@ -13,7 +13,7 @@ A section tied to one round (*Example (Round 1): Appendix B, the edits pass*) co
 - No session artifacts: no failure-mode, ticket-draft, gate, row, trace, fact or source IDs, reviewer handles or working-file names. Readers can't open them.
 - Quotes carry provider name and date. No links to session notes or recordings (`feature.json` `banned_link_patterns`).
 - Slack facts link the specific message's permalink. Other facts link the doc, page, sheet or ticket they came from, read this run.
-- Name owners with mailto links. Never cite Danny or his docs as a source; state his rulings plainly.
+- Name owners with mailto links. Never cite Danny himself or internal repo markdown as a source; state his rulings plainly. His own external docs (Google Docs, Confluence) may be cited and linked.
 - Never edit Danny's text unasked. Flag his typos and contradictions at Gate 2; he fixes or rules.
 - No bullet or paragraph over 6 sentences. No sentence with 3 or more comma-separated clauses. Run the full workspace writing checklist (AGENTS.md, `forbidden-writing-patterns.md`).
 - Write the prose in the voice of `danny-voice-exemplar.md`, starting with the Feature X doc exemplar.
