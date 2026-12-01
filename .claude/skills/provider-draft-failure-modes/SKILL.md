@@ -70,7 +70,7 @@ ALWAYS:
 | `<skill>/references/cluster-report-spec.md` | Taxonomy, judges, report and CSV, report QA briefs | Step 5 |
 | `<skill>/references/google-export.md` | Doc and Sheet push | Step 5 |
 | `<skill>/references/trace-schema.md` | Log and trace formats | Step 6 |
-| `<skill>/evals.md` | Adopted evals | Step 6 |
+| `<skill>/evals.md` | Adopted evals, each with the step it runs at ("Evals by step") | Every QA point (`run_evals.py --step`), and Step 6 |
 | `CLAUDE.md`, `forbidden-writing-patterns.md` | Writing checklist for tickets, comments and report prose | Steps 3 to 5 |
 | Memories `galen-exemplar-beat-rulings-v4`, `galen-patient-facing-language-rules`, `galen-no-repeated-lines-in-exemplars` | Danny's rulings, which override older docs | Step 1 (digested into `clinical-rules.md`) |
 | `<round>/STATUS.md`, `<round>/round.json` | Round state | Every step |
@@ -102,13 +102,17 @@ Every recipient launches as `pdfm-worker` (`.claude/agents/pdfm-worker.md`) with
 </input_routing>
 
 <qa_loop_protocol>
-Every QA point in the workflow runs this loop.
+Every QA point in the workflow runs this loop. Each one has a step code (`1.9`, `2.5`, `3.2`, `3.4`, `4.5`, `4.6`, `5.2`, `5.4`), the step and item numbers below. The evals that run at each code are in `evals.md` "Evals by step".
 
-1. Spawn the QA subagent(s) per their brief. Each writes its report to the output file its brief names (for example `qa-step3-format.md`), with rows typed DEFECT, ADDITION or QUESTION. A fix round writes a new file with `-round-<n>` added before `.md` (`qa-step3-format-round-2.md`), so earlier findings stay on disk for the persistence check in item 5.
-2. No DEFECT: proceed. Bring QUESTIONs to the next gate.
-3. DEFECTs: fix them (edit the defs, ledger or draft, then rerun the scripts), then respawn the QA as a new subagent. QA subagents never edit.
-4. ADDITIONs: implement the sound ones with a change log at the end of the QA report. Any addition that changes clinical content, scope, or what gets filed goes to Danny at the next gate instead.
-5. At most 3 rounds (the first plus 2 fix rounds). A DEFECT still open after round 3 goes to the gate as `Unresolved: <finding>`, never silently carried.
+1. **Evals first.** Run `python3 -I <skill>/scripts/run_evals.py --step <code> --scratch <scratchpad>` from the round folder and save its output unchanged to `evals-step-<code>.md` (`evals-step-<code>-round-<n>.md` on a fix round). Each FAIL is a DEFECT, except E3, E4 and E6: those are graduation signals, recorded for the gate and never fixed. Fix the DEFECTs and rerun the script before you spawn the QA subagent, so it grades fixed work. An eval that reads the QA subagent's own output reports NOT MEASURABLE here; item 3 runs it.
+2. Spawn the QA subagent(s) per their brief. Each writes its report to the output file its brief names (for example `qa-step3-format.md`), with rows typed DEFECT, ADDITION or QUESTION. A fix round writes a new file with `-round-<n>` added before `.md` (`qa-step3-format-round-2.md`), so earlier findings stay on disk for the persistence check in item 7.
+3. **Evals again.** When the QA report lands, and after any step write it triggers (the `Filed:` keys at 4.5), run item 1's command again and save it as `evals-step-<code>-post.md` (`-post-round-<n>.md` on a fix round). This is the first real run of the evals that read the QA subagent's output, such as E28 at 2.5, E29 and E33 at 3.4, and E8, E9 and E23 at 4.5. Its FAILs are DEFECTs too, with the same signal exception.
+4. No DEFECT from item 2 or item 3: proceed. Bring QUESTIONs to the next gate.
+5. DEFECTs: fix them (edit the defs, ledger or draft, then rerun the scripts), then respawn the QA as a new subagent, and run items 1 and 3 again in that round. QA subagents never edit.
+6. ADDITIONs: implement the sound ones with a change log at the end of the QA report. Any addition that changes clinical content, scope, or what gets filed goes to Danny at the next gate instead.
+7. At most 3 rounds (the first plus 2 fix rounds). A DEFECT still open after round 3, from a script or the QA subagent, goes to the gate as `Unresolved: <finding>`, never silently carried.
+
+**Script-only points** (`3.5`, `4.2`) have no QA subagent. Run item 1, fix and rerun the script, at most 3 rounds, then carry anything open to the next gate as `Unresolved:`.
 </qa_loop_protocol>
 
 <workflow>
@@ -141,7 +145,7 @@ Modes: **run** (new round: Steps 0 to 6), **resume** (re-run the Step 1 access c
 6. **Rules.** One subagent copies the prior round's `clinical-rules.md` and updates it: the Docebo delta through chrome-devtools (memory `wl-clinical-guidelines-live-in-docebo`), the approved-snippets ticket into `snippets.md` with each snippet's scope, and Danny's ruling memories. When two rows conflict on clinical content, it sets each losing row's Status to `superseded by CR-14.<n> (Docebo)` and records the winner in "Conflicts between sources" (`rules-core.md` section 7).
 7. **Ledger.** Run `python3 -I <skill>/scripts/ledger_tool.py check <ledger>`, then `ledger_tool.py prior <ledger> watch-list-prior.md` (`references/evidence-ledger.md` section 4). The ledger is `../Failure-Mode-Evidence-Ledger.md` from the round folder. No subagent writes the prior list.
 8. **Plan.** Write `plan.md`: batches, sources, held topics, provenance status, what the export does not show, round-specific extractor notes and risks. Point to the references for every rule; never retype them.
-9. **QA.** Run `<qa_loop_protocol>` on `plan.md`, `clinical-rules.md`, `generation-provenance.md` and `watch-list-prior.md`.
+9. **QA.** Run `<qa_loop_protocol>` at step `1.9` on `plan.md`, `clinical-rules.md`, `generation-provenance.md` and `watch-list-prior.md`.
 10. **Gate 1.** Present counts per source, export gaps, provenance and the generating-commit status, inventory size, and rules changes. List the rows newly superseded this round. Present the ledger's `held` rows with the rounds each has waited, QA questions, and any ask drafted for AI Eng. Offer the fresh session (see Modes). Wait.
 
 ## STEP 2: Identify every failure mode
@@ -150,7 +154,7 @@ Modes: **run** (new round: Steps 0 to 6), **resume** (re-run the Step 1 access c
 2. **2b. QA, per batch in parallel:** blind re-extractor, then adjudicator; `make_second_opinion_input.py <code>`, then the second-opinion agent, then `compare_second_opinion.py <code>`; rule recheck where a row overrules a reviewer. Then run `mechanical_check.py` and `phrase_scan.py`. Every check must pass; respawn the extractor or adjudicator with the failing rows named (max 2). Write `ledger/qa/2b-summary.md`.
 3. **2c. Cluster.** With extended thinking, write `cluster_defs.py` per `clustering-and-dedup.md`, reading the ledgers one at a time and the phrase scan. Append a digest to `cluster-working-notes.md` after each ledger. Set `SEVERITY`, `SPREAD_TRACES` and `WATCH` (sections 2a and 15). Run `build_cluster.py` until it exits 0.
 4. **Dedup.** Split the FMs into batch groups and spawn one dedup agent per group in parallel. FMs that share a candidate ticket go in the same group, so no ticket sits in two groups. Each agent reads all its tickets itself. Fill the timing table in `generation-provenance.md` for every candidate ticket resolved near the bound. Write `dedup-verdicts.md` with the "Final verdicts" table, update `STATUS` and `PENDING` in `cluster_defs.py`, and rebuild.
-5. **2d. QA.** Run `<qa_loop_protocol>` with the structure QA and the dedup QA in parallel. Give each dedup QA agent a disjoint set of the tickets `dedup-verdicts.md` cites, so every cited key sits in exactly one set.
+5. **2d. QA.** Run `<qa_loop_protocol>` at step `2.5` with the structure QA and the dedup QA in parallel. Give each dedup QA agent a disjoint set of the tickets `dedup-verdicts.md` cites, so every cited key sits in exactly one set.
 6. **Gate 2.** Present, in plain language (memory `gate-tables-plain-language`):
    - the failure-mode table, the held-items table, the product owner rows and the input-issue table (`clustering-and-dedup.md` section 14);
    - decision items, second-opinion disagreements with each recommendation, "not a failure mode" rows and any Regression;
@@ -167,10 +171,10 @@ Modes: **run** (new round: Steps 0 to 6), **resume** (re-run the Step 1 access c
    Write one line per ticket (every New and Regression FM whose call is `file`, or that Danny moved to file at Gate 2). Write one line per comment (covered, recurrence, re-eval, and evidence comments on held one-offs where one helps). Each line gets the recommended priority from `priority-rubric.md`, a pre-filled `safety` or `efficiency` label (section 0) and a two-sentence rationale. Order rows by level, then by the rubric's section 2, step 6.
 
    Held FMs go in the plan's "Not planned" section, pointing to the evidence ledger (updated after Step 4). Each decision item left open at Gate 2 gets one row too: a `[Product Discovery]` Task at the level `priority-rubric.md` gives it (memory `product-discovery-ticket-conventions`), or a comment when an existing ticket already tracks the question. Danny approves these rows at Gate 3 like any other.
-2. **Plan QA.** `<qa_loop_protocol>` with the ticket plan QA brief.
+2. **Plan QA.** `<qa_loop_protocol>` at step `3.2` with the ticket plan QA brief.
 3. **Drafts.** Fill the briefs from `ticket-qa-briefs.md` sections 8 to 10 into `briefs/` (labels, epic, project and source links come from `round.json`; round-specific rulings go in a notes file the brief names). One drafter per ticket, in parallel, writes `ticket-drafts-<code>.md`, named for the batch of the ticket's title trace; one more writes `ticket-comments.md`. A batch with no ticket needs no file (`make_blind.py` skips it). Run `make_thread_blocks.py`, spawn one anonymizer per `thread-blocks/` file (one `round.json` batch code each, plus `EARLIER` when a ticket cites an earlier round's trace), then run `add_threads.py` (skip both when `scope.draft_and_thread` is false). Merge into `ticket-drafts.md`. A draft that cites a trace from a `prior_rounds` round uses the `Earlier round:` Evidence form (`ticket-spec.md`).
-4. **Ticket QA.** Run `make_blind.py`. Run `check_tickets.py --tickets ticket-drafts.md`, `--traces ticket-drafts.md ticket-comments.md`, `--threads ticket-drafts.md` and `--conflict`, and fix every hit. Spawn in parallel: the blind clinical scorer, the blind provider scorer and the format checker. Fix and loop per `<qa_loop_protocol>`, rerunning every script above on each fix round (blind scores are inputs to the approval table, not defects).
-5. **Review sheet.** Write the approval table at the top of `ticket-drafts.md` (disagreements first), then run `build_review_sheet.py` to write `ticket-review.md`.
+4. **Ticket QA.** Run `make_blind.py`. Run `check_tickets.py --tickets ticket-drafts.md`, `--traces ticket-drafts.md ticket-comments.md`, `--threads ticket-drafts.md` and `--conflict`, and fix every hit. Spawn in parallel: the blind clinical scorer, the blind provider scorer and the format checker. Fix and loop per `<qa_loop_protocol>` at step `3.4`, rerunning every script above on each fix round (blind scores are inputs to the approval table, not defects).
+5. **Review sheet.** Write the approval table at the top of `ticket-drafts.md` (disagreements first), then run `build_review_sheet.py` to write `ticket-review.md`. Run the script-only point `3.5` (`<qa_loop_protocol>`).
 6. **Gate 3.** Tell Danny the counts (tickets by band and recommended priority, comments, held items) and point him to `ticket-review.md`. Offer the fresh session (see Modes). Show each ticket's pre-filled `safety` or `efficiency` label in the approval table's Label column so he can flip it. He reviews row by row and may stop partway; answer stats questions (totals and priority mix so far) from the cards. For each card, record `Your call:` and his words. Dropped rows go back through `cluster_defs.py` as not a failure mode or an input issue, then rebuild. A merge he asks for goes in "Gate 3 record" as `Merge requested:`, then re-run the `check_tickets.py` modes and the format checker on the merged drafts only. Wait until every card has a call and he says go.
 
 ## STEP 4: File
@@ -178,23 +182,23 @@ Modes: **run** (new round: Steps 0 to 6), **resume** (re-run the Step 1 access c
 When Gate 3 approves no new ticket, skip items 1 to 3 and the filing in item 4. Still post the approved comments and write `comment-ledger.md`. Write `filing-ledger.md` with its header row and no rows, so later rounds and ai-pilot-update read the round as filed. Then run items 5 and 6.
 
 1. **Re-check.** Read the epic and the project's issue-type metadata again; if either key moved since Step 1, stop and ask Danny before filing. One subagent checks each approved draft against PRs merged and epic tickets created since Step 3. A new fix turns that ticket into a re-eval comment, and goes back to Danny before filing.
-2. **Bodies.** Write `bodies/<draft id>.md` and `bodies/index.json` (title, priority name, labels, parent, issue type) from the approved drafts and Danny's priorities. Run `check_tickets.py --tickets` on the bodies.
+2. **Bodies.** Write `bodies/<draft id>.md` and `bodies/index.json` (title, priority name, labels, parent, issue type) from the approved drafts and Danny's priorities. Run `check_tickets.py --tickets` on the bodies, then the script-only point `4.2` (`<qa_loop_protocol>`). Nothing is filed until it passes.
 3. **First ticket.** File one ticket with a filing agent and send Danny the link. **Gate 4:** he checks the render. Record `Render: OK` or the issue under "Gate 4 record". Fix the spec and bodies on an issue, then re-file only after an edit of the first ticket is confirmed.
 4. **The rest.** Two filing agents on disjoint lists, each writing `filing-ledger-<x>.md`. Then post the approved comments and write `comment-ledger.md`.
-5. **Filing QA.** `<qa_loop_protocol>` with the filing QA brief. It writes `qa-step4.md` and merges `filing-ledger.md`. Write each key into `STATUS` in `cluster_defs.py` (`| Filed: <key> (<date>)`), rebuild, and update `STATUS.md`.
-6. **Ledger update.** Launch the ledger writer (`references/evidence-ledger.md` section 5). It adds or updates one ledger row per failure mode and the evidence behind it. Run `ledger_tool.py write`, then `ledger_tool.py check`, then give the rows to the filing QA brief's ledger check (`<qa_loop_protocol>`). Record the update in `STATUS.md`.
+5. **Filing QA.** `<qa_loop_protocol>` at step `4.5` with the filing QA brief. It writes `qa-step4.md` and merges `filing-ledger.md`. Write each key into `STATUS` in `cluster_defs.py` (`| Filed: <key> (<date>)`), rebuild, and update `STATUS.md`. Then run the loop's item 3, so the evals that read the merged ledger and the `Filed:` keys run on them.
+6. **Ledger update.** Launch the ledger writer (`references/evidence-ledger.md` section 5). It adds or updates one ledger row per failure mode and the evidence behind it. Run `ledger_tool.py write`, then `ledger_tool.py check`, then run `<qa_loop_protocol>` at step `4.6` with the filing QA brief's ledger check as its QA subagent. Record the update in `STATUS.md`.
 
 ## STEP 5: Cluster-analysis report
 
 1. **Categorize.** Write `report_defs.py` per `cluster-report-spec.md`: one unit per filed ticket and per existing ticket that got this round's evidence, each with a primary and optional secondary category and the proposed judge.
-2. **Plan QA.** `<qa_loop_protocol>` with the report plan QA brief.
+2. **Plan QA.** `<qa_loop_protocol>` at step `5.2` with the report plan QA brief.
 3. **Build.** Run `build_cluster_analysis.py` once for the numbers, spawn the prose agent to write `cluster_analysis_prose.md` from them, then rebuild.
-4. **Doc QA.** `<qa_loop_protocol>` with the doc QA brief, plus `check_tickets.py --writing cluster_analysis_prose.md`.
+4. **Doc QA.** `<qa_loop_protocol>` at step `5.4` with the doc QA brief, plus `check_tickets.py --writing cluster_analysis_prose.md`.
 5. **Push.** Tell Danny in one line that the push is starting and what it creates. Follow `google-export.md`: import the report as a Google Doc and the CSV as a Google Sheet, format, read back, and record both links in `round.json` and `STATUS.md`.
 
 ## STEP 6: Evals, trace and delivery
 
-1. **Evals.** Run `run_evals.py --scratch <scratchpad> --trace <trace path>` and spawn the E13 judge subagent on the bodies and the report appendix. Update Last Result in `evals.md`.
+1. **Evals.** Run `run_evals.py --scratch <scratchpad> --trace <trace path>` with no `--step`. Every eval already ran at its own step; this run is the final record for the trace and Last Result, and the first run of E16, E26 and E27. Take E13 from the `E13` row of the final doc QA report (step 5.4) and the final format-checker report (step 3.4); spawn no E13 subagent. Update Last Result in `evals.md`.
 2. **Trace.** Compile the trace with `python3 -I <skill>/scripts/compile_trace.py --out <skill>/observability/traces/YYYY-MM-DD_HHMM_<slug>.json --meta <meta.json> --evals <evals.json>`, then append one line to `<skill>/observability/invocation-log.jsonl`, per `trace-schema.md`. Write the meta file's summaries and observations from the files in the round folder, never from memory. E16 reads the trace, so compile once without `--evals`, run the evals with `--trace`, then compile again with `--evals`.
 3. **Verify.** Spawn the verification subagent; it sets `verified: true` or lists what is wrong. Fix and re-verify once.
 4. **Deliver.** Present:
@@ -252,7 +256,7 @@ A run that stops before Step 6 still appends a log line with `outcome` set to `p
 </observability>
 
 <iteration>
-**Version:** 3.7 | **Built:** 2026-10-21, from Round 3 (Project-Galen/Phase-3/Discovery/Round-3-Failure-Modes/) and the Round 1.5 machinery it reused.
+**Version:** 3.8 | **Built:** 2026-10-21, from Round 3 (Project-Galen/Phase-3/Discovery/Round-3-Failure-Modes/) and the Round 1.5 machinery it reused.
 
 | Version | Date | Change | Reason |
 | --- | --- | --- | --- |
@@ -275,6 +279,7 @@ A run that stops before Step 6 still appends a log line with `outcome` set to `p
 | 3.5 | 2026-11-30 | `build_cluster_analysis.py` fixes to the Evals report. An appendix entry for an earlier-round draft prints the ratings that round's export holds on it, labeled with the round; the trace table, evidence table, CSV and card counts still hold this round's evidence only. New `--places <file>` option masks each listed place term, whole word and case-insensitive, as `[location]` in the trace appendix, the evidence table and the CSV; with no file the output is unchanged. The list lives in the session scratchpad. `cluster-report-spec.md` says both and where the list comes from. | Provider Pilot Week 3 Step 5 doc QA round 3: the 5 Week 2 entries read "Not rated" despite a BAD rating each, and three drafts named a city or street, a location identifier under HIPAA Safe Harbor (Danny, chat, 2026-11-30) |
 | 3.6 | 2026-11-30 | Writing limits follow AGENTS.md. `ticket-qa-briefs.md` allows 6 sentences per paragraph and 50 words per sentence and bans vague durations instead of all vague quantities. `check_tickets.py` fails vague durations ("several weeks") and no longer fails a loose count ("a few different scenarios"). | Danny loosened the workspace checks to match his own writing (`danny-voice-exemplar.md`) and asked the skills to follow AGENTS.md |
 | 3.7 | 2026-11-30 | Counts, band, filing floor and level come from the round's own sample. A matched held ledger row adds nothing to them. `build_cluster.py` shows its earlier-round drafts apart, and its hold flag still goes to Gate 2. `priority-rubric.md` sections 0 and 2, `clustering-and-dedup.md` section 15 and `evidence-ledger.md` say so. `log_check.py` fails when `STATUS.md` holds Gate 2 or Gate 3 decisions and `run-log.md` has no `gate_answered` for that gate. A gate handled without a table still gets both events. New `scripts/compile_trace.py` compiles the Step 6 trace. A `retry_ok` whose resource differs now matches on step, server and tool, and the trace says so. `run_evals.py`: Jira keys are only real project prefixes. E11 uses them, E28 and E29 read the table under the heading, E9 counts `PD-` rows, and E22 splits judges on commas outside parentheses. The dedup brief and `dedup-verdicts.md` (`clustering-and-dedup.md` sections 9 and 10) name a key only after a full read, so a title-swept key gives no verdict. | Provider Pilot Week 3 Step 6 ended with 7 failing evals. Danny, chat, 2026-11-30: "We want to file tickets for those things that are common in a given sample, not all samples combined." This replaces the 2026-11-22 ruling, which kept the floor cumulative |
+| 3.8 | 2026-12-01 | Evals run at the step where their artifact first exists, not all at Step 6. `evals.md` gains a Step and a Grader column and an "Evals by step" table. `run_evals.py --step <code>` runs one step's evals, reading that table, and E3, E4 and E6 are graduation signals that never block. `<qa_loop_protocol>` runs a step's evals before its QA subagent and again after its report lands, two script-only points run at 3.5 (review sheet) and 4.2 (bodies, before any ticket is filed), and 4.6 (ledger update) becomes a QA point. E13 is graded by the format checker (3.4) and doc QA (5.4), so Step 6 spawns no E13 subagent. Step 6 still runs every eval as the final record. Touched `SKILL.md`, `evals.md`, `run_evals.py`, `ticket-qa-briefs.md` section 10, `cluster-report-spec.md` doc QA brief, `round-folder-layout.md`. | Danny, chat, 2026-12-01: agent-architect now runs evals at each gate by default for skills with 2 or more gates, and this skill ran all 39 at the end |
 </iteration>
 
 <final_reminder>

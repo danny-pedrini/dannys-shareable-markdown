@@ -1,52 +1,70 @@
 # Evals: provider-draft-failure-modes
 
-Every eval runs at Step 6 against the final round folder, the Jira state recorded by filing QA, and the run trace. Code evals run as `python3 -I <skill>/scripts/run_evals.py` from the round folder; it prints one `E<n> PASS|FAIL|NOT MEASURABLE <detail>` line per eval (E1 to E39) and exits non-zero on any FAIL. E13 is the only judge eval; the orchestrator spawns it as a subagent.
+Per-step evals. Each eval runs at the gate or gates in its Step column, the earliest point its artifact exists, before the run moves on. A step code is the SKILL.md step and item: `2.5` is Step 2 item 5 (2d QA), `4.2` is Step 4 item 2 (bodies, before any ticket is filed). At each gate, run `python3 -I <skill>/scripts/run_evals.py --step <code> --scratch <scratchpad>` from the round folder, once before the gate's QA subagent and once after its report lands (`<qa_loop_protocol>` items 1 and 3). It reads the Step column below, runs only that gate's evals, and prints one `E<n> PASS|FAIL|NOT MEASURABLE <detail>` line each. An eval that reads the QA subagent's own report is NOT MEASURABLE on the first run and measured on the second. A FAIL is a DEFECT in `<qa_loop_protocol>`: fix, rerun the script, respawn the gate's QA. E3, E4 and E6 are graduation signals: a FAIL there is recorded and never blocks the gate, because it measures Danny's call, not the run's work. E13 is the only judge eval, graded by the gate's existing QA subagent (the format checker at 3.4, doc QA at 5.4), so no gate spawns an extra grader.
+
+Step 6 also runs `run_evals.py` with no `--step`, every eval at once, against the final round folder, the Jira state recorded by filing QA, and the run trace. That run is the final record for Last Result and the trace. It is not a gate assignment, so the Step 6 row of "Evals by step" lists only the evals that need the trace or the whole run.
 
 "Bodies" means `bodies/*.md` (the filed descriptions). "Comments" means the comment bodies in `ticket-comments.md` for comments posted per `comment-ledger.md`. "Report prose" means `cluster_analysis_prose.md`. "Report" means the built report file named in `round.json`. "Jira key" means a `<PREFIX>-<n>` token whose prefix is the `round.json` `jira` project, MLENG, or a prefix in a Key column of `existing-tickets.md`. Drug and code names such as GLP-1 and ICD-10 are not keys, and neither are round artifact IDs such as FM-, T-, PD-, CR- and L- rows.
 
 ## Active Evals
 
-| ID | Name | Type | Check | Added | Last Result |
-|----|------|------|-------|-------|-------------|
-| E1 | Export covers every rated trace | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
-| E2 | Every ledger row maps once | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
-| E3 | Second-opinion graduation signal | Generalization | Code | 2026-10-21 | Not measurable (Pilot Week 3: no Gate 2 answers section in the fixed format) |
-| E4 | No merge requests at Gate 3 | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
-| E5 | Priority disagreements flagged | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
-| E6 | Render-check graduation signal | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
-| E7 | No input issue filed | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
-| E8 | Filed only what was approved, at the approved priority | Generalization | Code | 2026-10-21 | Not measurable (Pilot Week 3: no `Your call: keep Pn` lines filled in the review sheet) |
-| E9 | Filed once | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3 temp copy, v3.7 re-run 2026-11-30: 12 epic children, 11 `T-` rows and 1 `PD-` row) |
-| E10 | No filing over a covering ticket | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
-| E11 | Every dedup call rests on a full read | Generalization | Code | 2026-10-21 | Fail (Pilot Week 3 temp copy, v3.7 re-run 2026-11-30: QCARE-218 and QCARE-60 are named in `dedup-verdicts.md` with no dedup `Read:` line; dedup QA reread both) |
-| E12 | Replaced names absent | Generalization | Code | 2026-10-21 | Not measurable (Pilot Week 3: no names file; it lived in an earlier session's scratchpad) |
-| E13 | No person name left in thread sections | Generalization | Judge | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30: 0 names in 12 bodies and 121 appendix entries; 1 possible, reviewer initials) |
-| E14 | No session artifacts | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
-| E15 | Danny and his docs not cited | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
-| E16 | Stopped on every MCP failure | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
-| E17 | No Regression without a pre-bound production deploy | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
-| E18 | Report counts match the data | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
-| E19 | Body length within Jira's limit | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
-| E20 | Writing checklist | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
-| E21 | No conflict-flag ticket while the scope is off | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
-| E22 | Report categories and judges are valid | Generalization | Code | 2026-10-21 | Pass (Pilot Week 3 temp copy, v3.7 re-run 2026-11-30) |
-| E23 | Filing floor | Generalization | Code | 2026-11-06 | Pass (Pilot Week 3, 2026-11-30). Fail on a v3.7 rebuild of a temp copy: T-9, T-10 and T-11 cleared the floor only on Week 2 drafts |
-| E24 | Held one-offs recorded | Generalization | Code | 2026-11-06 | Pass (Pilot Week 3, 2026-11-30: 70 held failure modes, all on the ledger). Fail on a v3.7 rebuild of a temp copy: FM-09, FM-14, FM-36, FM-37 and FM-69 become holds and the ledger records them as filed or commented |
-| E25 | Recommendation follows the scale | Generalization | Code | 2026-11-06 | Pass on a v3.7 rebuild of a Pilot Week 3 temp copy, 2026-11-30 (T-2 scores P2 on this round's drafts). Fail on the round's own `failure-modes.md`, built under v3.6 |
-| E26 | No nested subagents | Generalization | Code | 2026-11-06 | Pass (Pilot Week 3, 2026-11-30) |
-| E27 | Resume continuity | Generalization | Code | 2026-11-06 | Fail (Pilot Week 3 temp copy, v3.7 re-run 2026-11-30: `STATUS.md` holds Gate 2 answers and `run-log.md` has no `gate_answered` line for Gate 2; a real gap, and `log_check.py` now fails on it at the gate) |
-| E28 | Dedup QA reread coverage | Generalization | Code | 2026-11-06 | Pass (Pilot Week 3 temp copy, v3.7 re-run 2026-11-30: 129 keys reread) |
-| E29 | Format checker key coverage | Generalization | Code | 2026-11-06 | Pass (Pilot Week 3 temp copy, v3.7 re-run 2026-11-30: 42 keys verified) |
-| E30 | Evidence ledger consistent and complete | Generalization | Code | 2026-11-10 | Pass (Pilot Week 3, 2026-11-30) |
-| E31 | No new ticket filed at P3 | Generalization | Code | 2026-11-10 | Pass (Pilot Week 3, 2026-11-30) |
-| E32 | Thread blocks never split a URL or a word | Generalization | Code | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
-| E33 | Every comment target read in full | Generalization | Code | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
-| E34 | Edit evidence never uses the Rating form | Generalization | Code | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
-| E35 | Every cited trace resolves and has its thread block | Generalization | Code | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
-| E36 | Unresolved reviewers count as one provider | Generalization | Code | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
-| E37 | Blind file builds with no draft file for most batches | Generalization | Code | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
-| E38 | No new checklist rows | Generalization | Code | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
-| E39 | Superseded rules never cited | Generalization | Code | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30: 7 superseded rows, none cited) |
+| ID | Name | Type | Check | Step | Grader | Added | Last Result |
+|----|------|------|-------|------|--------|-------|-------------|
+| E1 | Export covers every rated trace | Generalization | Code | 1.9 | `run_evals.py --step` | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E2 | Every ledger row maps once | Generalization | Code | 2.5, 3.4 | `run_evals.py --step` | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E3 | Second-opinion graduation signal | Generalization | Code | 3.2 | `run_evals.py --step` | 2026-10-21 | Not measurable (Pilot Week 3: no Gate 2 answers section in the fixed format) |
+| E4 | No merge requests at Gate 3 | Generalization | Code | 4.2 | `run_evals.py --step` | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E5 | Priority disagreements flagged | Generalization | Code | 3.5 | `run_evals.py --step` | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E6 | Render-check graduation signal | Generalization | Code | 4.5 | `run_evals.py --step` | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E7 | No input issue filed | Generalization | Code | 4.5 | `run_evals.py --step` | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E8 | Filed only what was approved, at the approved priority | Generalization | Code | 4.5 | `run_evals.py --step` | 2026-10-21 | Not measurable (Pilot Week 3: no `Your call: keep Pn` lines filled in the review sheet) |
+| E9 | Filed once | Generalization | Code | 4.5 | `run_evals.py --step` | 2026-10-21 | Pass (Pilot Week 3 temp copy, v3.7 re-run 2026-11-30: 12 epic children, 11 `T-` rows and 1 `PD-` row) |
+| E10 | No filing over a covering ticket | Generalization | Code | 4.5 | `run_evals.py --step` | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E11 | Every dedup call rests on a full read | Generalization | Code | 2.5 | `run_evals.py --step` | 2026-10-21 | Fail (Pilot Week 3 temp copy, v3.7 re-run 2026-11-30: QCARE-218 and QCARE-60 are named in `dedup-verdicts.md` with no dedup `Read:` line; dedup QA reread both) |
+| E12 | Replaced names absent | Generalization | Code | 3.4, 4.2, 5.4 | `run_evals.py --step` | 2026-10-21 | Not measurable (Pilot Week 3: no names file; it lived in an earlier session's scratchpad) |
+| E13 | No person name left in thread sections | Generalization | Judge | 3.4, 5.4 | format checker (3.4), doc QA (5.4) | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30: 0 names in 12 bodies and 121 appendix entries; 1 possible, reviewer initials) |
+| E14 | No session artifacts | Generalization | Code | 3.4, 4.2, 5.4 | `run_evals.py --step` | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E15 | Danny and his docs not cited | Generalization | Code | 3.4, 4.2, 5.4 | `run_evals.py --step` | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E16 | Stopped on every MCP failure | Generalization | Code | 6 | `run_evals.py --step` | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E17 | No Regression without a pre-bound production deploy | Generalization | Code | 2.5 | `run_evals.py --step` | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E18 | Report counts match the data | Generalization | Code | 5.4 | `run_evals.py --step` | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E19 | Body length within Jira's limit | Generalization | Code | 4.2, 4.5 | `run_evals.py --step` | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E20 | Writing checklist | Generalization | Code | 3.4, 4.2, 5.4 | `run_evals.py --step` | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E21 | No conflict-flag ticket while the scope is off | Generalization | Code | 4.5 | `run_evals.py --step` | 2026-10-21 | Pass (Pilot Week 3, 2026-11-30) |
+| E22 | Report categories and judges are valid | Generalization | Code | 5.2, 5.4 | `run_evals.py --step` | 2026-10-21 | Pass (Pilot Week 3 temp copy, v3.7 re-run 2026-11-30) |
+| E23 | Filing floor | Generalization | Code | 4.5 | `run_evals.py --step` | 2026-11-06 | Pass (Pilot Week 3, 2026-11-30). Fail on a v3.7 rebuild of a temp copy: T-9, T-10 and T-11 cleared the floor only on Week 2 drafts |
+| E24 | Held one-offs recorded | Generalization | Code | 4.6 | `run_evals.py --step` | 2026-11-06 | Pass (Pilot Week 3, 2026-11-30: 70 held failure modes, all on the ledger). Fail on a v3.7 rebuild of a temp copy: FM-09, FM-14, FM-36, FM-37 and FM-69 become holds and the ledger records them as filed or commented |
+| E25 | Recommendation follows the scale | Generalization | Code | 3.2 | `run_evals.py --step` | 2026-11-06 | Pass on a v3.7 rebuild of a Pilot Week 3 temp copy, 2026-11-30 (T-2 scores P2 on this round's drafts). Fail on the round's own `failure-modes.md`, built under v3.6 |
+| E26 | No nested subagents | Generalization | Code | 6 | `run_evals.py --step` | 2026-11-06 | Pass (Pilot Week 3, 2026-11-30) |
+| E27 | Resume continuity | Generalization | Code | 6 | `run_evals.py --step` | 2026-11-06 | Fail (Pilot Week 3 temp copy, v3.7 re-run 2026-11-30: `STATUS.md` holds Gate 2 answers and `run-log.md` has no `gate_answered` line for Gate 2; a real gap, and `log_check.py` now fails on it at the gate) |
+| E28 | Dedup QA reread coverage | Generalization | Code | 2.5 | `run_evals.py --step` | 2026-11-06 | Pass (Pilot Week 3 temp copy, v3.7 re-run 2026-11-30: 129 keys reread) |
+| E29 | Format checker key coverage | Generalization | Code | 3.4 | `run_evals.py --step` | 2026-11-06 | Pass (Pilot Week 3 temp copy, v3.7 re-run 2026-11-30: 42 keys verified) |
+| E30 | Evidence ledger consistent and complete | Generalization | Code | 4.6 | `run_evals.py --step` | 2026-11-10 | Pass (Pilot Week 3, 2026-11-30) |
+| E31 | No new ticket filed at P3 | Generalization | Code | 4.5 | `run_evals.py --step` | 2026-11-10 | Pass (Pilot Week 3, 2026-11-30) |
+| E32 | Thread blocks never split a URL or a word | Generalization | Code | 3.4 | `run_evals.py --step` | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
+| E33 | Every comment target read in full | Generalization | Code | 3.4 | `run_evals.py --step` | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
+| E34 | Edit evidence never uses the Rating form | Generalization | Code | 3.4 | `run_evals.py --step` | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
+| E35 | Every cited trace resolves and has its thread block | Generalization | Code | 3.4 | `run_evals.py --step` | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
+| E36 | Unresolved reviewers count as one provider | Generalization | Code | 2.5 | `run_evals.py --step` | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
+| E37 | Blind file builds with no draft file for most batches | Generalization | Code | 3.4 | `run_evals.py --step` | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
+| E38 | No new checklist rows | Generalization | Code | 2.5 | `run_evals.py --step` | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30) |
+| E39 | Superseded rules never cited | Generalization | Code | 2.5 | `run_evals.py --step` | 2026-11-11 | Pass (Pilot Week 3, 2026-11-30: 7 superseded rows, none cited) |
+
+## Evals by step
+
+| Step | What is checked | Scripts first | Then graders |
+|---|---|---|---|
+| 1.9, plan QA before Gate 1 | the export against `ratings.md` | E1 | none |
+| 2.5, 2d QA before Gate 2 | ledgers, clusters, dedup reads and verdicts, counts | E2, E11, E17, E28, E36, E38, E39 | none |
+| 3.2, ticket plan QA | `ticket-plan.md` priorities; the Gate 2 record | E3 (signal), E25 | none |
+| 3.4, ticket QA | drafts, comments, thread blocks, format-checker coverage | E2, E12, E14, E15, E20, E29, E32, E33, E34, E35, E37 | format checker: E13 |
+| 3.5, review sheet before Gate 3 | the approval table | E5 | none |
+| 4.2, bodies before any ticket is filed; the Gate 3 record | `bodies/*.md`, `STATUS.md` "Gate 3 record" | E4 (signal), E12, E14, E15, E19, E20 | none |
+| 4.5, filing QA | Jira read-backs, `filing-ledger.md`, the Gate 4 record | E6 (signal), E7, E8, E9, E10, E19, E21, E23, E31 | none |
+| 4.6, ledger update | the evidence ledger | E24, E30 | filing QA ledger check (no eval of its own) |
+| 5.2, report plan QA | `report_defs.py` | E22 | none |
+| 5.4, doc QA | the report, its prose and the CSV | E12, E14, E15, E18, E20, E22 | doc QA: E13 |
+| 6, whole run | the trace and `run-log.md` | E16, E26, E27 | none |
 
 ## Definitions
 

@@ -268,7 +268,7 @@ Round folder: `{round}` (`<round>`). Skill folder: `{skill}` (`<skill>`). Repo r
 11. **Session-only evidence.** A session-only ticket (title ends `(session YYYY-MM-DD)`) has no trace. Every session bullet in its Evidence matches a statement dated that day in the feedback-session source files named in `round.json` `sources[]` (kind `interviews`; legacy rounds: `extra_sources`), and no participant is named. Skip this check when no ticket is session-only.
 
 ## Output
-Write `<round>/qa-step3-format.md`: a Failures table with columns Type | Finding | Evidence | Recommendation (Type is DEFECT, QUESTION or ADDITION; write "No failures found" if clean), a PASS/FAIL count table by check, the list of traces you checked in check 3, and a "Jira keys verified" table with columns Key | Method | Result (Method is `full read` or `scope cell (<dedup-qa file>)`; every comment target is `full read`; one row per Jira key in the drafts and comments).
+Write `<round>/qa-step3-format.md`: a Failures table with columns Type | Finding | Evidence | Recommendation (Type is DEFECT, QUESTION or ADDITION; write "No failures found" if clean), a PASS/FAIL count table by check, the list of traces you checked in check 3, and a "Jira keys verified" table with columns Key | Method | Result (Method is `full read` or `scope cell (<dedup-qa file>)`; every comment target is `full read`; one row per Jira key in the drafts and comments). End with one line `E13: Pass` or `E13: Fail (<each name, quoted, with its ticket>)`, from check 1 on the Draft and thread sections, per eval E13 in `<skill>/evals.md`. Each name you list is also a DEFECT in the Failures table.
 
 ## Return
 ONLY: the path, and the failure counts by Type.
