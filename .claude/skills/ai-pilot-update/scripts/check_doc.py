@@ -446,7 +446,23 @@ def main():
 
     tk = counts.get("tickets")
     if tk:
-        if prio_rows is not None:
+        if prio_rows is not None and feature.get("doc", {}).get("priority_table_basis") == "round":
+            # Danny, Gate 2, 2026-12-01: the table shows the tickets the round filed, not every open ticket.
+            slugs = {r.get("slug") for r in counts.get("rounds", [])}
+            want = {}
+            for v in tickets.values():
+                if v.get("counted", True) and slugs & set(v.get("rounds") or []):
+                    p = (v.get("priority") or "").split(" ")[0]
+                    want[p] = want.get(p, 0) + 1
+            total = 0
+            for r in prio_rows:
+                n = first_int(r[2])
+                total += n or 0
+                if n != want.get(plain(r[0]), 0):
+                    problems.append(f"tickets: priority table {plain(r[0])} count {r[2]!r}, the round filed {want.get(plain(r[0]), 0)}")
+            if total != sum(want.values()):
+                problems.append(f"tickets: priority table sums to {total}, the round filed {sum(want.values())}")
+        elif prio_rows is not None:
             total = 0
             for r in prio_rows:
                 n = first_int(r[2])
@@ -467,13 +483,17 @@ def main():
 
     appx = re.search(r"^## Appendix A\b.*?(?=^## |\Z)", doc, re.M | re.S)
     if appx:
+        # Danny, Gate 2, 2026-12-01: Appendix A lists the open P0 and P1 tickets filed through this round,
+        # named in feature.json doc.appendix_a_keys, whether or not a round filed them.
+        appx_keys = set(feature.get("doc", {}).get("appendix_a_keys") or [])
+
         def unlisted_because(v):
             why = []
             if v.get("status_category") == "Done":
                 why.append("closed")
             if not v.get("counted", True):
                 why.append("not counted")
-            if not (v.get("rounds") or v.get("outside_round")):
+            if not appx_keys and not (v.get("rounds") or v.get("outside_round")):
                 why.append("in no round and not filed outside one")
             if (v.get("priority") or "").split(" ")[0] not in ("P0", "P1"):
                 why.append(f"priority {v.get('priority')!r}")
@@ -495,8 +515,10 @@ def main():
                 problems.append(f"appendix A: {k} is not in tickets.json")
             elif unlisted_because(v):
                 problems.append(f"appendix A: {k} is {', '.join(unlisted_because(v))}; Appendix A lists open, counted P0 and P1 tickets only")
-        for k in sorted(k for k, v in tickets.items() if k not in listed and not unlisted_because(v)):
+        for k in sorted(k for k, v in tickets.items() if k not in listed and not unlisted_because(v) and (not appx_keys or k in appx_keys)):
             problems.append(f"appendix A: {k} is an open, counted {tickets[k]['priority']} ticket but isn't listed")
+        for k in sorted(listed - appx_keys if appx_keys else set()):
+            problems.append(f"appendix A: {k} is listed but is not in feature.json doc.appendix_a_keys (filed after this round?)")
 
     for o in feature.get("owners", []):
         if o.get("email") and o["name"] in body and f"(mailto:{o['email']})" not in doc:
