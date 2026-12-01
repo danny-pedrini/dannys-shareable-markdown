@@ -8,8 +8,12 @@ past a gate).
 Arguments:
   --scratch <dir>   the session scratchpad, for E12's names/<code>.txt (or an older names-replaced.txt)
   --trace <file>    the run trace JSON, for E16
+  --step <code>     run only the evals whose Step cell in evals.md names this gate (for example
+                    2.5 or 4.2), in the gate loop. Without it, every eval runs (Step 6, the final
+                    record). With it, the exit code ignores the graduation signals (E3, E4, E6):
+                    their FAIL is recorded and never blocks the gate.
 
-Run from the round folder:  python3 -I <skill>/scripts/run_evals.py
+Run from the round folder:  python3 -I <skill>/scripts/run_evals.py [--step <code>]
 """
 import glob
 import json
@@ -24,6 +28,29 @@ sys.path.insert(0, ROOT)
 import round_config as RC  # noqa: E402
 
 RESULTS = []
+SIGNALS = {3, 4, 6}  # graduation signals: a FAIL is recorded, never a defect to fix
+STEP_FILTER = None    # set of eval numbers to run, from --step; None runs every eval
+
+
+def eval_steps():
+    """Map each eval number to the gates its Step cell in evals.md names."""
+    path = os.path.join(os.path.dirname(HERE), "evals.md")
+    steps, col = {}, None
+    for line in open(path, encoding="utf-8"):
+        if line.startswith("## ") and col is not None:
+            break
+        if not line.lstrip().startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cells and cells[0] == "ID":
+            col = cells.index("Step") if "Step" in cells else None
+            continue
+        m = re.fullmatch(r"E(\d+)", cells[0]) if cells else None
+        if col is not None and m and col < len(cells):
+            steps[int(m.group(1))] = {s.strip() for s in cells[col].split(",") if s.strip()}
+    if not steps:
+        raise SystemExit("run_evals.py: evals.md has no Step column in its Active Evals table")
+    return steps
 
 
 def report(n, status, detail=""):
@@ -1219,6 +1246,8 @@ def safe(n, fn, *args):
     """Run one eval in isolation. An uncaught exception (a missing file an eval's own guard did
     not anticipate, a malformed table, ...) is reported as NOT MEASURABLE for that eval only, so
     one eval's bug or a round's missing artifact never stops the rest of the suite from running."""
+    if STEP_FILTER is not None and n not in STEP_FILTER:
+        return
     before = len(RESULTS)
     try:
         fn(*args)
@@ -1237,6 +1266,15 @@ def main():
     trace_path = None
     if "--trace" in args:
         trace_path = args[args.index("--trace") + 1]
+    global STEP_FILTER
+    step = None
+    if "--step" in args:
+        step = args[args.index("--step") + 1]
+        STEP_FILTER = {n for n, s in eval_steps().items() if step in s}
+        if not STEP_FILTER:
+            print(f"run_evals.py: no eval in evals.md runs at step {step}", file=sys.stderr)
+            sys.exit(2)
+        print(f"Step {step}: E" + ", E".join(str(n) for n in sorted(STEP_FILTER)))
 
     if not os.path.exists("round.json"):
         print("run_evals.py: round.json not found; run from the round folder", file=sys.stderr)
@@ -1254,7 +1292,8 @@ def main():
     safe(10, eval_e10)
     safe(11, eval_e11)
     safe(12, eval_e12, scratch)
-    print("E13 NOT MEASURABLE judge eval; spawn the E13 subagent separately")
+    if STEP_FILTER is None or 13 in STEP_FILTER:
+        print("E13 NOT MEASURABLE judge eval; the gate's grader grades it (evals.md Grader column)")
     safe(14, eval_e14)
     safe(15, eval_e15)
     safe(16, eval_e16, trace_path)
@@ -1286,6 +1325,11 @@ def main():
     passes = [n for n, s in RESULTS if s == "PASS"]
     nm = [n for n, s in RESULTS if s == "NOT MEASURABLE"]
     print(f"\n{len(passes)} PASS, {len(fails)} FAIL, {len(nm)} NOT MEASURABLE (of {len(RESULTS)} code evals; E13 is a judge)")
+    if step is not None:
+        signal_fails = [n for n in fails if n in SIGNALS]
+        if signal_fails:
+            print("Graduation signals recorded, not blocking: E" + ", E".join(map(str, signal_fails)))
+        sys.exit(1 if [n for n in fails if n not in SIGNALS] else 0)
     sys.exit(1 if fails else 0)
 
 
