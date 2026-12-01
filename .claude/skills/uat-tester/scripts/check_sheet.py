@@ -26,7 +26,10 @@ Usage (from the workspace root):
   python3 .claude/skills/uat-tester/scripts/check_sheet.py write --run <run> --before <tsv> \
       --write <json> --after <tsv> --out <report.md>
   python3 .claude/skills/uat-tester/scripts/check_sheet.py counts --run <run> --after <tsv> \
-      --out <report.md> [<file> ...]
+      [--write <payload.json>] --out <report.md> [<file> ...]
+
+  With --write, the payload is laid over the read first, so counts can be checked before the
+  write (E4). Without it, counts check the read-back.
 
 Exit codes: 0 no FAIL, 1 any FAIL, 2 usage or input error.
 """
@@ -150,6 +153,15 @@ def write_cmd(a, cfg):
 
 def counts_cmd(a, cfg):
     after = read_tsv(a.after)
+    if a.write:
+        w = json.load(open(a.write))
+        _, c1, r1, _, _ = parse_range(w['range'])
+        for i, vals in enumerate(w['values']):
+            row = after.setdefault(r1 + i, [])
+            for j, v in enumerate(vals):
+                while len(row) <= c1 + j:
+                    row.append('')
+                row[c1 + j] = str(v)
     rc = col_idx(cfg['columns']['result'])
     t1, t2 = cfg['test_rows']
     tally = {k: 0 for k in RESULTS}
@@ -186,6 +198,7 @@ def main():
     c = sub.add_parser('counts')
     for k in ('--run', '--after', '--out'):
         c.add_argument(k, required=True)
+    c.add_argument('--write', help='payload to overlay on --after, for counts before the write')
     c.add_argument('files', nargs='*')
     a = ap.parse_args()
     try:

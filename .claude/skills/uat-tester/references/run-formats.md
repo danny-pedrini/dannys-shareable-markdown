@@ -33,7 +33,7 @@ Screenshots stay on disk in the repo folder, so Danny can open or forward them, 
 ```json
 {
   "skill": "uat-tester",
-  "version": "1.0",
+  "version": "1.1",
   "ts": "<Step 0 start, ISO 8601>",
   "profile": ".claude/skills/uat-tester/references/profiles/<profile>.md",
   "sheet_id": "<id>",
@@ -44,9 +44,12 @@ Screenshots stay on disk in the repo folder, so Danny can open or forward them, 
   "columns": {"test_id": "A", "visit": "H", "result": "I", "notes": "J"},
   "owned": [{"range": "H6:J40", "mode": "replace"}, {"range": "J6:J40", "mode": "append"}, {"range": "A42:B47", "mode": "replace"}],
   "environment": "Staging",
+  "design_refs": {"<TEST-ID>": [{"type": "figma", "ref": "<node>"}, {"type": "prototype", "ref": "<URL or file:// path>"}]},
   "entry_points": [{"name": "execute", "ts": "...", "outcome": "..."}]
 }
 ```
+
+`design_refs` lists only rows that have a reference. A row with none is not compared to a design.
 
 `owned` is filled at E1 from the header read. Replace mode is for results and notes the run writes. Append mode is for ticket keys added to an existing note.
 
@@ -103,7 +106,7 @@ One file per read: `<tool>-<resource>.md`, for example `sheet-danny-A1-K47.md`, 
 
 - `before.tsv`: the tester tab read from column A at E1, as the tool returned it.
 - `before-<n>.tsv`: the same range read again just before write `<n>`. The write check compares against this file.
-- `write-<n>.json`: `{"range": "<Tab>!H6:J40", "mode": "replace" | "append", "values": ["...", "..."]}`. For append mode, `values` holds the full new cell text (old text plus the appended key), so the check can confirm the old text is still its prefix.
+- `write-<n>.json`: `{"range": "<Tab>!H6:J40", "mode": "replace" | "append", "values": ["...", "..."]}`. `write-1.json` is the execute payload, built at E2 and graded at E4 before anything is written. For append mode, `values` holds the full new cell text (old text plus the appended key), so the check can confirm the old text is still its prefix.
 - `after-<n>.tsv`: the read-back of the same range as `before-<n>.tsv`, from column A.
 
 ## evidence/<test-id>.md
@@ -132,8 +135,12 @@ Visit: <visit ID> (<visit URL>) | Surface(s): <surfaces> | Result: <Pass | Fail 
 | File | Test | Visit | Surface | Shows | Source |
 | --- | --- | --- | --- | --- | --- |
 | <TEST-ID>-<visit>-<surface>-<n>.png | <TEST-ID> | <visit> | <surface> | <one line> | Staging |
+| ref-<TEST-ID>-figma-<node>.png | <TEST-ID> | n/a | <frame name> | <one line> | Figma <file>/<node> |
+| ref-<TEST-ID>-proto-<n>.png | <TEST-ID> | n/a | <screen name> | <one line> | Prototype <URL or path> |
 | figma-<node>.png | <TEST-IDs> | n/a | <frame name> | <one line> | Figma <file>/<node> |
 ```
+
+The Source column starts with `Staging`, `Figma` or `Prototype`. `check_artifact.py --visual` reads it.
 
 ## findings.md
 
@@ -175,7 +182,7 @@ A header listing link targets (requirements page, sheet row URL pattern, visit U
 ## Invocation log line
 
 ```json
-{"ts":"<run.json ts>","skill":"uat-tester","input_summary":"<entry point>, <profile>, <tab>, <rows>","duration_s":0,"tool_calls":0,"outcome":"success | partial | failure","notes":"","version":"1.0","sheet_batch_unchanged":true,"eval_results":[{"id":"G1","r":"P"}]}
+{"ts":"<run.json ts>","skill":"uat-tester","input_summary":"<entry point>, <profile>, <tab>, <rows>","duration_s":0,"tool_calls":0,"outcome":"success | partial | failure","notes":"","version":"1.1","sheet_batch_unchanged":true,"eval_results":[{"id":"G1","r":"P"}]}
 ```
 
 Omit `sheet_batch_unchanged` on file runs and `eval_results` when `evals.md` has no active evals.

@@ -2,7 +2,7 @@
 
 Every subagent prompt, verbatim. Fill the `<...>` slots with paths. Never add an exemption, an excuse or a note about what is fine. Exemptions live in `references/qa-rubric.md`. Every spawn: Agent tool, the stated `subagent_type`, `run_in_background: false`, model Claude Sonnet 5.5.
 
-Budget: execute uses §1 (2 rounds at most), §5 and §6, so 4 spawns. File uses §2 (2), §3 (2), §4 (1), §5 and §6, so 7. §7 adds one when Danny asks for it.
+Budget: execute uses §1 (2 rounds at most), §1v (2), §5 and §6, so 6 spawns. File uses §2 (2), §3 (2), §4 (1), §5 and §6, so 7. §7 adds one when Danny asks for it.
 
 ## §1 Execute grader
 
@@ -20,12 +20,35 @@ Read, in full:
 - <run>/findings.md and <run>/slack-drafts.md
 - the script reports <run>/qa-reports/execute-r<n>-artifact.md and <run>/qa-reports/execute-r<n>-sheet.md
 
-Grade FM1, FM2, FM3, FM4, FM6, FM7, FM8, FM10, FM11 and FM13 against the sheet notes in the latest sheet/write-*.json and sheet/after-*.tsv, findings.md and slack-drafts.md. Use only the local files above. For every Fail, quote the artifact line and the source line side by side, give the location, the fix you recommend, and whether it is in the fix scope in .claude/skills/uat-tester/SKILL.md <qa_loop>.
+Grade FM1, FM2, FM3, FM6, FM7, FM8, FM10, FM11 and FM13 against the payload <run>/sheet/write-1.json (the visit, result and note for each row, not yet written to the sheet), findings.md and slack-drafts.md. The sheet's current values are in <run>/sheet/before.tsv. For FM13, read each row's Pass If on that tab and the row's evidence file. Use only the local files above. For every Fail, quote the artifact line and the source line side by side, give the location, the fix you recommend, and whether it is in the fix scope in .claude/skills/uat-tester/SKILL.md <qa_loop>.
 
 Write your report to <run>/qa-reports/execute-r<n>.md in this shape, one row per failure mode, then return it:
 
 **QA Results: <N> checked, <X> passed, <Y> failed (<A> in fix scope, <B> for Danny)**
 | FM | Result | Location | Artifact says | Source says | Recommended fix | In fix scope? |
+```
+
+## §1v Visual grader
+
+`subagent_type: local-grader`. Description: "Visual grade of uat-tester execute run, round <n>".
+
+```
+You are an independent visual grader for one uat-tester execute run. You compare screenshots of a live app with design reference images. Read and report only. Edit no file except your report. Do not spawn subagents.
+
+Read, in full:
+- .claude/skills/uat-tester/references/qa-rubric.md, FM17 and the Exemptions section
+- .claude/skills/uat-tester/evals.md (only the active evals whose Grader column says §1v)
+- <run>/run.json (design_refs lists the rows to grade)
+- <run>/screenshots/index.md
+- for each row in design_refs: its Staging screenshots and reference images named in the index (open each PNG and look at it), its evidence file <run>/evidence/<TEST-ID>.md, its Pass If on <run>/sheet/before.tsv, and its note in <run>/sheet/write-1.json
+- the script report <run>/qa-reports/execute-r<n>-artifact.md
+
+For each row, look at the Staging image and the reference image yourself, before you read the note. List every difference you see on the elements and strings the Pass If or the reference show: text, labels, capitalization, punctuation, order, presence, state, layout. Then read the note and the evidence file. Grade FM17: every difference you listed is in the note or the evidence, and every "matches" claim in them is true. Also report a difference the note records that you cannot see.
+
+Write your report to <run>/qa-reports/execute-visual-r<n>.md, then return it:
+
+**Visual QA: <N> rows, <X> passed, <Y> failed**
+| Row | Result | Difference you saw | What the note or evidence says | Recommended fix | In fix scope? |
 ```
 
 ## §2 Plan grader
@@ -122,7 +145,7 @@ You are an independent auditor for one uat-tester entry-point run. You did not r
 Read: <run>/run.json, STATUS.md, context.md, preflight.md, every file in qa-reports/, findings.md or plan.md, drafts.md and filing-log.md if present, sheet/, screenshots/index.md, and the last line of .claude/skills/uat-tester/observability/invocation-log.jsonl. Read the trace schema in .claude/skills/agent-architect/references/observability-templates.md sections 2 and 5.
 
 Write <run>/trace.json with ts, skill, version, outcome, input_summary, context_sources (verify each local path exists), output_summary, tool_calls (notable ones, each with purpose and ok), decisions (from context.md and STATUS.md), eval_results (from the final qa-reports), observations, sheet_write_class (from run.json or STATUS.md), and gate_evidence with evidence_found and detail for each gate this entry point has:
-- execute: preflight, sheet_batch (a decision batch answer in context.md precedes every sheet write in STATUS.md), qa (a grader report exists for the final round)
+- execute: preflight, qa_before_write (grader reports for the final E4 round exist and are older than the first sheet write in STATUS.md), sheet_batch (a decision batch answer in context.md precedes every sheet write in STATUS.md)
 - file: preflight, plan_qa, draft_qa, decision_batch (answers in context.md precede every Jira write in filing-log.md), filing_readback (filing-log.md has a read-back for every key)
 Set independently_authored to true. If evidence is missing or ambiguous, set evidence_found to false and say why.
 

@@ -115,6 +115,13 @@ Exemptions are listed once, at the end. Graders apply only those. No brief, chat
 **Check:** the trace author (§5), recorded as `briefs_match_template`.
 **Calibration:** a past visual QA told its grader what to excuse, and a real defect passed.
 
+## FM17: Design comparison complete and true
+
+**Pass:** Every row in `run.json` `design_refs` has a Staging capture and a reference image, both in `screenshots/index.md`. Every visible difference between the two images, on the elements and strings the Pass If or the reference show, is in the row's note or evidence file. Every "matches" claim is true when the two images are compared.
+**Fail:** A row with a reference and no pair of images; a difference the images show that the note and evidence leave out; or a "matches" claim the images contradict.
+**Check:** `check_artifact.py --visual` A9 for the image pair, then the visual grader (§1v) on the images.
+**Calibration:** a design labeled a control with different words and different capitalization than Staging. A comparison that checks only layout and color passes it.
+
 ## Exemptions
 
 Graders excuse only these:

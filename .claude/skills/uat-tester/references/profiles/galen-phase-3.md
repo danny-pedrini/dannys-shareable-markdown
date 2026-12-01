@@ -44,6 +44,12 @@ Values come from the 11/28 UAT run (execute session `3c7b9b10-26ac-4f70-8a0f-5a5
   - `3772:76453`: Card/AI/Draft
   - `3772:114472`: composer with Restore AI Draft
   - `3772:75518`: Prescribe drawer opened from the page
+- design_references (from the nodes the 11/28 tickets cite; every other row has none until Danny adds one at intake):
+  - `FBK-21.1`: figma `4996:168214`, figma `4996:165453`
+  - `FBK-21.3`: figma `4996:156358`
+  - `CMP-11.1`: figma `3772:114472`
+  - `CMP-12`: figma `3772:76453`
+  - `REV-01.1`: figma `3772:75518`
 
 ## Jira
 - site: `yourcompany.atlassian.net`; project: `QCARE`; issue type: `Bug`

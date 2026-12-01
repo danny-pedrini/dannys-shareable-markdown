@@ -33,6 +33,8 @@ Copy this file to `<initiative-slug>.md` and fill every field. The skill reads o
 ## Design
 - figma_file: `<file key>` (URL slug `<slug>`)
 - nodes: `<node ID>`: `<frame name>`, one per line
+- design_references (rows compared to a design; Danny can add or change them at intake):
+  - `<TEST-ID>`: figma `<node ID>` | prototype `<URL>` | prototype `file://<absolute path>`
 
 ## Jira
 - site: `<site>`; project: `<key>`; issue type: `Bug`

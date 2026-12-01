@@ -19,6 +19,8 @@ Checks:
   A6 ticket   (--ticket) no data-testid, no source file paths, no cause or fix phrasing, outside code
   A7 quotes   every > blockquote line, emphasis removed, appears in the corpus
   A8 images   every .png the artifact names is listed in <run>/screenshots/index.md
+  A9 pairs    (--visual) every row in run.json design_refs has a Staging image and a reference
+              image (Source Figma or Prototype) in <run>/screenshots/index.md, and both files exist
 
 Code blocks are skipped by A1 to A6. The text inside a ```markdown fence is checked as prose,
 because drafts.md holds tickets in those fences. JSON files (sheet payloads) are checked on their
@@ -220,11 +222,36 @@ def check_file(path, corp, ticket):
     return fails, warns
 
 
+def check_pairs(run):
+    refs = json.load(open(os.path.join(run, 'run.json'))).get('design_refs') or {}
+    idx_path = os.path.join(run, 'screenshots', 'index.md')
+    rows = []
+    if os.path.isfile(idx_path):
+        for line in open(idx_path, encoding='utf-8'):
+            cells = [c.strip() for c in line.strip().strip('|').split('|')]
+            if len(cells) >= 6 and cells[0].endswith('.png'):
+                rows.append(cells)
+    fails = []
+    for test in refs:
+        mine = [r for r in rows if test in [t.strip() for t in r[1].split(',')]]
+        staging = [r for r in mine if r[5].startswith('Staging')]
+        ref = [r for r in mine if r[5].startswith(('Figma', 'Prototype'))]
+        if not staging:
+            fails.append(f'{test}: no Staging image in the index')
+        if not ref:
+            fails.append(f'{test}: no Figma or Prototype reference image in the index')
+        for r in staging + ref:
+            if not os.path.isfile(os.path.join(run, 'screenshots', r[0])):
+                fails.append(f'{test}: indexed file missing on disk: {r[0]}')
+    return fails
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--run', required=True)
     ap.add_argument('--out', required=True)
     ap.add_argument('--ticket', action='store_true')
+    ap.add_argument('--visual', action='store_true')
     ap.add_argument('files', nargs='+')
     a = ap.parse_args()
     if not os.path.isdir(a.run):
@@ -248,6 +275,12 @@ def main():
         lines.append(f'## {f}: {"PASS" if not fails else f"FAIL ({len(fails)})"}')
         for cid, ln, msg in fails:
             lines.append(f'- {cid} line {ln}: {msg}')
+        lines.append('')
+    if a.visual:
+        vf = check_pairs(a.run)
+        total += len(vf)
+        lines.append(f'## A9 design reference pairs: {"PASS" if not vf else f"FAIL ({len(vf)})"}')
+        lines += [f'- A9: {m}' for m in vf]
         lines.append('')
     lines.append('RESULT: ' + ('PASS' if total == 0 else f'FAIL ({total})'))
     os.makedirs(os.path.dirname(a.out) or '.', exist_ok=True)

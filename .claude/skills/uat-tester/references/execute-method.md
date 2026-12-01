@@ -39,12 +39,18 @@ Record the changed samples. Say that the first sample's time is the earliest the
 ## Screenshots
 
 - Staging: `take_screenshot` with `filePath` set to `<run>/screenshots/<TEST-ID>-<visit>-<surface>-<n>.png`. Add a row to `screenshots/index.md` at once.
-- Figma: `get_screenshot` on the node, then `curl -f -L -o <run>/screenshots/figma-<node with : as ->.png "<image_url>"`. Index it.
+- Figma reference: `get_screenshot` on the node, then `curl -f -L -o <run>/screenshots/ref-<TEST-ID>-figma-<node with : as ->.png "<image_url>"`. Index it with Source `Figma <file>/<node>`.
+- Prototype reference: `new_page` on the prototype URL, or on `file://<absolute path>` for a local HTML file. Navigate to the screen and state the row needs, logging each step in the row's evidence file under "Reference". Then `take_screenshot` to `<run>/screenshots/ref-<TEST-ID>-proto-<n>.png` and index it with Source `Prototype <URL or path>`. A local prototype that needs a dev server is opened at the URL Danny gives. The skill never starts a server or installs packages.
+- Match the Staging capture to the reference: same screen, same state, same viewport width. Set the viewport before both captures and record it in the evidence file.
 - A screenshot shows one visit and one surface. Never caption it with another.
 
-## Comparing to Figma and the requirements
+## Comparing to the design reference
 
-List each element and string the Pass If, the requirement text and the Figma node name. For each, record what Staging shows, verbatim. A string that differs only in case or punctuation is still a difference; record it. When the requirement text and Figma differ from each other, record both and bring it to Danny. Do not choose.
+List every element and string the Pass If names and every element and string the reference shows on that surface. For each, record what Staging shows, verbatim, and whether it matches. A string that differs only in case or punctuation is still a difference; record it. When the Pass If and the reference disagree with each other, record both and bring it to Danny. Do not choose. The visual grader looks at both images itself, so record what you see, not a summary.
+
+## Requirements as context
+
+The Pass If is the test. When it is silent or ambiguous on a point, read the matching test on the saved requirements page, use it to decide, and add one line to the note: `Pass If silent on <point>; used requirements test <n>.` A conflict between the Pass If and the requirements goes to Danny.
 
 ## The sheet note
 
