@@ -146,7 +146,7 @@ If the user accepts one or more generalization evals:
 
 1. **Read** the skill's `evals.md` (create it from the scaffold template if it doesn't exist — see `agent-architect/references/evals-storage-template.md` for the schema)
 2. **For each accepted eval**, write a full definition to `evals.md`:
-   - Add a row to the Active Evals index table
+   - Add a row to the Active Evals index table, with its Step and Grader cells. In a per-step skill, also add its ID to each gate row of "Evals by step" that it runs at.
    - Add a complete Definition section with:
      - Pass/Fail definitions (from your suggestion)
      - Check type (Code-based or LLM judge)
@@ -161,17 +161,24 @@ The independent QA read of every changed file still runs. Give the QA subagent t
 
 **For specification issues:** Do NOT write to `evals.md`. Remind the user to apply the suggested prompt fix to the SKILL.md. Spec issues become prompt edits, not evals.
 
-**Scaffold template** (used when `evals.md` doesn't exist yet):
+**Scaffold template** (used when `evals.md` doesn't exist yet; the full schema is in `agent-architect/references/evals-storage-template.md`):
 
 ```markdown
 # Evals: [skill-name]
 
 ## Active Evals
 
-| ID | Name | Type | Check | Added | Last Result |
-|----|------|------|-------|-------|-------------|
+| ID | Name | Type | Check | Step | Grader | Added | Last Result |
+|----|------|------|-------|------|--------|-------|-------------|
 
 _No evals yet. Run the evals advisor after a skill run to get suggestions._
+
+## Evals by step
+
+(Per-step skills only. Delete this section for a per-output skill.)
+
+| Step | What is checked | Scripts first | Then graders |
+|---|---|---|---|
 
 ## Definitions
 
@@ -368,7 +375,7 @@ Agent-architect invokes this mode during Phase 2 of the skill build — after th
 - The D4 failure modes (the primary grounding source — replaces run output)
 - The workflow steps
 - The Human-in-the-Loop classification table (which decision points are autonomous vs. flagged)
-- Whether evals should be per-step or per-output (per-step is required for Autonomous Loops)
+- The eval timing the user chose: per-step (evals run at each gate, the default for skills with 2 or more gates and required for Autonomous Loops) or per-output. For per-step, the gate list from the Phase 2 QA Strategy.
 
 **What to do:**
 
@@ -380,7 +387,7 @@ Read the provided design summary or draft SKILL.md. Understand the skill's job, 
 #### Step 2: Propose Eval Criteria from D4 Failure Modes
 For each D4 failure mode, propose a binary Pass/Fail eval criterion — exactly as you would in post-run mode, but grounded in the *designed* failure mode rather than an *observed* failure.
 
-For per-step evals: also propose criteria for each workflow step where the Human-in-the-Loop classification is "Agent Autonomous" or "Graduate." These steps have no human reviewing their output, so the eval is the quality gate.
+For per-step evals: also propose criteria for each workflow step where the Human-in-the-Loop classification is "Agent Autonomous" or "Graduate." These steps have no human reviewing their output, so the eval is the quality gate. Name the gate or gates each eval runs at, and the script check or grader brief that gives its verdict. Prefer the earliest gate where the failure can first appear, and re-run it at a later gate only when that gate's artifact can reintroduce it.
 
 **What to look for:**
 - Each D4 failure mode → at least one eval criterion
@@ -406,6 +413,7 @@ Use this structure (adapted from the standard report):
 
 **[E1]: [Step name] — [Eval criterion name]**
 - **Failure mode addressed:** [Which D4 failure mode, or "handoff integrity" / "autonomous step quality"]
+- **Gate(s):** [Where it runs] | **Verdict from:** [Script check ID or grader brief]
 - **Pass:** [What a passing step output looks like — specific and binary]
 - **Fail:** [What a failing step output looks like — specific and binary]
 - **Check type:** Code-based / LLM judge

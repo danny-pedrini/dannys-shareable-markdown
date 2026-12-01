@@ -52,6 +52,10 @@ Every QA step in a generated skill defines both, for the orchestrator:
 
 The QA subagent evaluates every failure mode and reports each failure with its location and a recommended fix. The orchestrator applies the fixes within scope, escalates the rest, then spawns a fresh QA subagent to grade again (max 2 fix rounds). A fresh subagent matters: one that has seen its own earlier findings tends to confirm them.
 
+### 4. One Grader per Gate (Per-Step Evals)
+
+When the skill runs evals at each gate, the gate's QA subagent is also its eval grader. Its brief names the gate's failure modes and tells it to grade every active eval in `evals.md` whose Grader cell names that brief. Its report has one row per failure mode and one per eval ID, with the ID in the first column. Never spawn a second grader for the same gate and input set. A gate gets at most 2 rounds in total, with one fix between them. The full loop is in agent-architect `<evals_advisor>`, "The gate loop".
+
 ---
 
 ## Prompt Template

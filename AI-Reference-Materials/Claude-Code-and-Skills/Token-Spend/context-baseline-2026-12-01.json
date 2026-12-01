@@ -1,0 +1,59 @@
+{
+  "since": "2026-11-01",
+  "context": {
+    "parent": {
+      "transcripts": 80,
+      "requests": 6214,
+      "context_tokens_processed_millions": 2064,
+      "share_by_context_bucket": {
+        "<100k": 0.015,
+        "100-200k": 0.107,
+        "200-300k": 0.165,
+        "300-500k": 0.365,
+        ">500k": 0.348
+      },
+      "share_above_cap": {
+        "200k": 0.453,
+        "250k": 0.355,
+        "300k": 0.274
+      },
+      "peak_median": 270922,
+      "peak_p90": 738641,
+      "transcripts_peaking_over_200k": 50,
+      "first_call_median": 67393
+    },
+    "subagent": {
+      "transcripts": 835,
+      "requests": 13772,
+      "context_tokens_processed_millions": 1799,
+      "share_by_context_bucket": {
+        "<100k": 0.212,
+        "100-200k": 0.45,
+        "200-300k": 0.233,
+        "300-500k": 0.101,
+        ">500k": 0.004
+      },
+      "share_above_cap": {
+        "200k": 0.083,
+        "250k": 0.039,
+        "300k": 0.018
+      },
+      "peak_median": 127804,
+      "peak_p90": 259380,
+      "transcripts_peaking_over_200k": 222,
+      "first_call_median": 28656
+    }
+  },
+  "pulls": {
+    "read_result_mb": 214,
+    "read_calls": 10709,
+    "identical_reread_share_of_bytes": 0.384,
+    "identical_reread_share_of_calls": 0.373,
+    "identical_reread_share_in_subagents": 0.788,
+    "jira_get_calls": 3188,
+    "jira_unfiltered_share": 0.662,
+    "jira_unfiltered_avg_kb": 16.2,
+    "jira_filtered_avg_kb": 7.1,
+    "jira_refetch_share": 0.746
+  }
+}

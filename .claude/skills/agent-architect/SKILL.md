@@ -204,6 +204,7 @@ Before proceeding to Design, summarize back to the user:
 > - **Must Never:** [Top 2-3 failure modes]
 > - **Tools Needed:** [Yes/No — if yes, which categories]
 > - **Example:** [Brief description of the example they provided]
+> - **Eval timing:** [Per-step: evals run at each gate before the run moves on | Per-output: evals run once at the end], with the default from `<evals_advisor>` Step 2 and the reason
 >
 > Does this capture it? Anything I'm missing or got wrong?"
 
@@ -723,6 +724,7 @@ The orchestrator fixes what they report, then spawns a fresh grader. It may run 
 - **Evals advisor:** it may record in `evals.md` only the evals the user approves, one by one.
 - **Subagent type:** a grader or producer whose brief names only local files spawns as `local-grader` (`.claude/agents/local-grader.md`: Read, Grep, Glob, Bash, Write, on the same Sonnet model general-purpose uses). A brief that names any MCP source spawns as general-purpose. Care reviewer personas keep their own types (Step 2.5a). The evals advisor spawns as `evals-advisor` (`references/evals-advisor-step.md` Step 2).
 - **Judge evals:** one grader per group of judge evals that share one input set, not one per eval. Its report must cover exactly its assigned eval IDs; the orchestrator checks that before recording results. Every judge eval still runs on every round (`references/evals-advisor-step.md` Step 1).
+- **Per-step evals:** a gate's QA grader also grades every judge eval assigned to that gate, in one report. Never spawn a second grader for the same gate and input set (`<evals_advisor>`, "The gate loop").
 - **Saved source reads in fix rounds:** the first grader saves its full read of each external source to a file with the read time. Later fresh graders read that file and reopen the source only for a missing field, a disputed verdict, or a saved read older than the artifact's last source fetch. Each fresh grader still re-grades the full artifact. This does not apply to dedup QA, blind re-extraction, second opinions, or any check whose brief requires an independent reread (`references/qa-subagent-pattern.md` principle 1).
 
 **Determine whether this agent needs an independent QA subagent and communicate the decision to the user.**
@@ -834,6 +836,12 @@ For each "Graduate" decision point, define:
 **Failure Modes for QA:** [List from D4, if Yes]
 **Fix Scope:** [What the orchestrator may fix from QA findings, if Yes]
 **Fix Boundary:** [What goes to the user instead, if Yes]
+**Eval timing:** Per-step / Per-output, and why (`<evals_advisor>` Step 2)
+**Gates (per-step only):**
+| Gate | Step | What it checks | Script evals | Grader | Max rounds |
+|---|---|---|---|---|---|
+| [name] | [step] | [artifact] | [IDs] | [brief, or none] | 2 |
+**Subagents per entry point:** [sum of grader rounds across gates, plus trace and verifier], against the session's subagent cap
 
 ### Human-in-the-Loop Design
 | Decision Point | Classification | Rationale |
@@ -1163,6 +1171,13 @@ IF QA reports failures → Apply in-scope fixes, resolve or ask user on escalati
 - FAIL if a subagent spawn states no subagent type, or a local-only brief spawns as general-purpose (Step 2.6)
 - FAIL if a grouped judge-eval grader's report is not checked against its assigned eval IDs, or a fix round skips any judge eval (Step 2.6)
 
+**Eval Timing:**
+- FAIL if the skill has 2 or more gates and runs its evals only at the end, with no recorded user choice of per-output
+- FAIL if a per-step skill lets the run move past a gate before that gate's evals pass or the user accepts what is open
+- FAIL if a gate's fix loop has no round cap, or a fix round re-runs only the checks that failed
+- FAIL if a per-step `evals.md` has no Step column or no "Evals by step" table, or the table disagrees with the workflow
+- FAIL if one gate spawns a QA grader and a separate eval grader for the same input set
+
 ### Structural Lint (Before the Grader)
 
 When the deliverable is a skill folder, run the lint script before spawning the QA subagent:
@@ -1290,6 +1305,7 @@ export VAR_NAME="your_key_here"
 ## Evals (if enabled)
 <!-- INCLUDE ONLY IF USER WANTS EVALS -->
 **Eval file:** `evals.md`
+**Timing:** Per-step (each gate runs its evals; see "Evals by step" in `evals.md`) | Per-output (once, before logging)
 **Runner:** Automatic — runs adopted evals on every invocation
 **Advisor:** Optional — suggest new evals after any run
 
@@ -1321,7 +1337,7 @@ When enabled, follow `references/observability-templates.md` for:
 </observability>
 
 <evals_advisor>
-## EVALS (Required for Autonomous Loops / Optional for Other Patterns)
+## EVALS (Required for Autonomous Loops / Optional for Other Patterns, Per-Step by Default When There Are 2 or More Gates)
 
 ### Decision Logic
 
@@ -1329,16 +1345,34 @@ When enabled, follow `references/observability-templates.md` for:
 - **Autonomous Loop pattern → Evals are REQUIRED.** Do not ask — scaffold them automatically. The eval criteria are what make the loop autonomous; without them, it's just a prompt on a timer.
 - **Any other pattern → Evals are optional.** Ask the user: "Do you want eval suggestions after runs? (Yes / No)"
 
-**Step 2: Per-step or per-output evals?**
+**Step 2: When do evals run?**
 
-| Pattern | Default Recommendation | User Can Override? |
+A *gate* is a workflow step whose output a later step builds on, that writes to an external system, or that hands work to the user for a decision. Count the gates in the steps the user described in Phase 1, then use this table. Confirm the count once the Phase 2 workflow is set, and re-ask only if it crosses between 1 gate and 2 or more.
+
+| Skill shape | Default | User can override? |
 |---|---|---|
-| **Autonomous Loop** | **Per-step evals (required).** No human watches intermediate steps — if Step 2 produces garbage, Step 3 compounds it. Per-step evals catch drift early. Per-output evals are also included as a final gate. | No — per-step is required for loops. User may adjust which steps have evals, but not the per-step approach. |
-| **Sequential Pipeline** | **Per-output** — human reviews final output; intermediate steps are visible in traces. | Yes — recommend per-step if pipeline is >5 steps or includes a critical intermediate step. |
-| **All other patterns** | **Per-output** — sufficient when human reviews the artifact. | Yes — recommend per-step if the user identifies intermediate decisions that compound errors. |
+| **Autonomous Loop** | **Per-step (required)**, with a final per-output gate. No human watches the middle steps, so an error at one step compounds in the next. | No. The user may change which gate carries which eval. |
+| **2 or more gates** (Sequential Pipeline, Gated Workflow, Iterative Refinement, Multi-Agent, or any skill with QA at more than one step) | **Per-step.** Each gate runs its evals before the run moves on. A bad plan, draft or write flows into every later step, and it is cheapest to fix at the gate that made it. | Yes, to per-output. Record the user's choice and reason in the skill's design notes. |
+| **1 gate** (Single Prompt, Fast Path, a fan-out that ends in one artifact) | **Per-output.** Evals run once, before observability logging. | Yes, to per-step, if a middle step's errors compound. |
 
-When evals are enabled (or required), present the choice:
-> "Eval granularity: I recommend **[per-step / per-output]** for this skill because [reason]. Per-step evals check each workflow step independently (catches compounding errors early). Per-output evals check the final artifact only (simpler, sufficient when a human reviews the result). Which do you prefer?"
+Ask it as the "Eval timing" item in the Phase 1 Step 4 confirmation, with the default and the reason. Never skip it, and never decide it for the user in a subagent brief.
+
+#### The gate loop (per-step evals)
+
+The generated skill writes this loop once, in its `<qa_loop>`, and every gate calls it.
+
+1. **Scripts first.** Run the gate's script evals. Record their output unchanged (Step 2.6).
+2. **One grader per gate.** Spawn one grader that grades the gate's QA failure modes and every judge eval assigned to the gate. It also confirms any script eval whose definition says a grader confirms it. Its report has one row per failure mode and one per eval ID.
+3. **Check the report.** A missing row counts as no answer. Re-spawn once, then stop and report.
+4. **Fix and re-run.** On any Fail, fix what is inside the fix scope and take the rest to the user. Then re-run every script and spawn a fresh grader for every eval at the gate, including the ones that passed.
+5. **Cap the rounds.** Stop after 2 rounds (an Autonomous Loop uses its retry budget). Surface each failure as `Open after QA: <eval ID>, <location>`.
+6. **Script-only gates** (a sheet write, a file push) run the same loop with no grader, capped at 2 rounds.
+7. **Move on only when it is clean.** The run passes a gate when every eval at it passes or the user accepts what is open.
+
+Count the subagents per entry point at design time: the grader rounds at every gate, plus the trace author and verifier. If the count exceeds the session's subagent cap, split the skill into entry points or cut a round, and say which in Phase 2.
+
+Wording for the Phase 1 "Eval timing" item, when evals are enabled (or required):
+> "Eval timing: I recommend **[per-step / per-output]** for this skill because [reason]. Per-step evals run at each gate, so an error is caught and fixed before the next step builds on it. Per-output evals check only the final artifact, which is enough when there is one gate. Which do you prefer?"
 
 **Step 3: Propose eval criteria via evals-advisor.**
 
@@ -1346,7 +1380,7 @@ During the design phase, invoke the `/evals-advisor` skill to propose eval crite
 
 **How to invoke during design:**
 1. Complete Phase 2 (architecture, failure modes, workflow steps, Human-in-the-Loop table)
-2. Invoke `/evals-advisor` with: the skill's SKILL.md draft (or the Phase 1-2 design summary if the skill isn't written yet), the D4 failure modes, and whether evals are per-step or per-output
+2. Invoke `/evals-advisor` with: the skill's SKILL.md draft (or the Phase 1 and Phase 2 design summary if the skill isn't written yet), the D4 failure modes, the eval timing the user chose, and for per-step skills the gate list from the Phase 2 QA Strategy. Each proposed eval names the gate or gates it runs at.
 3. The evals-advisor proposes criteria → user confirms, adjusts, or rejects each one
 4. Adopted criteria are recorded to the skill's `evals.md`
 
@@ -1355,8 +1389,8 @@ This means eval criteria are designed *during* the skill build, not discovered *
 ### Scaffolding
 
 When evals are enabled (or required):
-1. Scaffold `evals.md` using `references/evals-storage-template.md`
-2. Add eval runner + evals advisor steps using `references/evals-advisor-step.md`
+1. Scaffold `evals.md` using `references/evals-storage-template.md`. A per-step skill's `evals.md` has a Step column and an "Evals by step" table.
+2. Add the eval runner and evals advisor steps using `references/evals-advisor-step.md`: Step 1a, the gate loop, for per-step skills, or Step 1b, the end-of-run runner, for per-output skills.
 
 The evals advisor is an independent skill at `.claude/skills/evals-advisor/SKILL.md`. Adopted evals are stored in the skill's `evals.md` and run automatically on future invocations.
 
@@ -1381,6 +1415,18 @@ Step N+5: Suggest New Evals (optional — user-triggered, after reviewing everyt
 ```
 
 QA goes first because the fixes it triggers may change the output, so evals and observability capture the final state. Eval runner goes next so results feed into the observability trace. Presentation comes after all automated steps so that observability is guaranteed even if the user goes dark after seeing the output. Evals advisor is the only post-presentation step because it requires the user to opt in.
+
+**Per-step skills.** QA and evals merge into the gate loop, and it runs at every gate instead of once:
+
+```
+[Step 1] → gate 1 loop → [Step 2] → gate 2 loop → ... → [last step] → last gate loop
+  ↓
+Log Observability (each eval's verdict comes from the last gate it ran at)
+  ↓
+Verify Observability → Present output → Suggest New Evals (optional)
+```
+
+A gate that hands work to the user for a decision (an approval batch, a sheet-write batch) runs its loop before it presents, so the user sees checked work and the open items in one message.
 </evals_advisor>
 
 <knowledge_base>

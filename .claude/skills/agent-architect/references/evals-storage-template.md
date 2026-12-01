@@ -15,9 +15,17 @@ Each skill with evals enabled gets an `evals.md` file at the skill root. This fi
 
 ## Active Evals
 
-| ID | Name | Type | Check | Added | Last Result |
-|----|------|------|-------|-------|-------------|
-| G1 | [name] | Generalization | Code / Judge | YYYY-MM-DD | Pass / Fail / — |
+| ID | Name | Type | Check | Step | Grader | Added | Last Result |
+|----|------|------|-------|------|--------|-------|-------------|
+| G1 | [name] | Generalization | Code / Judge | [gate step, e.g. F4; or Output] | [script check, or grader brief] | YYYY-MM-DD | Not run |
+
+## Evals by step
+
+(Per-step skills only. One row per gate, in workflow order.)
+
+| Step | What is checked | Scripts first | Then graders |
+|---|---|---|---|
+| [gate] | [artifact] | [script eval IDs] | [brief]: [judge eval IDs], or none |
 
 ## Definitions
 
@@ -58,8 +66,10 @@ Examples: [note — add from your own runs, do not fabricate]
 | `Name` | Yes | Short descriptive name for the failure mode |
 | `Type` | Yes | Always `Generalization` — specification issues are prompt fixes, not evals |
 | `Check` | Yes | `Code` (grep, structural, comparison) or `Judge` (LLM assessment) |
+| `Step` | Yes | The gate or gates where the eval runs (per-step skills), or `Output` (per-output skills). It must match the "Evals by step" table. |
+| `Grader` | Yes | Who gives the verdict: a script check ID, a grader brief, or a script check confirmed by a brief ("A1, then §2") |
 | `Added` | Yes | Date the eval was adopted |
-| `Last Result` | No | Updated by the eval runner after each run. `Pass` / `Fail` / `—` (not yet run) |
+| `Last Result` | No | Updated after each run from the last gate the eval ran at. `Pass, YYYY-MM-DD`, `Fail, YYYY-MM-DD` or `Not run` |
 | `Pass` | Yes | Binary definition — what a passing output looks like |
 | `Fail` | Yes | Binary definition — what a failing output looks like |
 | `Implementation` | Yes | Executable definition using `check` or `judge` code block (see below) |
@@ -93,7 +103,7 @@ The eval runner spawns a grader subagent with the criterion, pass/fail definitio
 
 ## Eval Runner Step Template
 
-The eval runner step template lives in `references/evals-advisor-step.md` Step 1. Use that copy. It runs BEFORE the observability logging step so eval results can be included in the trace, and it skips silently when no evals exist.
+The eval runner step template lives in `references/evals-advisor-step.md` Step 1: 1a, the gate loop, for per-step skills, and 1b, the end-of-run runner, for per-output skills. Use that copy. Both finish before the observability logging step so eval results can be included in the trace, and both skip silently when no evals exist.
 
 ---
 
@@ -112,10 +122,17 @@ With this initial content:
 
 ## Active Evals
 
-| ID | Name | Type | Check | Added | Last Result |
-|----|------|------|-------|-------|-------------|
+| ID | Name | Type | Check | Step | Grader | Added | Last Result |
+|----|------|------|-------|------|--------|-------|-------------|
 
 _No evals yet. Run the evals advisor after a skill run to get suggestions._
+
+## Evals by step
+
+(Per-step skills only. Delete this section for a per-output skill.)
+
+| Step | What is checked | Scripts first | Then graders |
+|---|---|---|---|
 
 ## Definitions
 
