@@ -100,7 +100,7 @@ Modes: **run** (Steps 0 to 7) and **resume**. Resume runs `log_check.py`, reads 
 1. Read `feature-file-schema.md`, `feature.json`, the prior update's `STATUS.md` if it has one, and `STATUS.md` of every round folder in `rounds[]`. If there is no `feature.json`, stop and offer to build one with Danny: every field from a source he names, no invented defaults.
 2. Ask one numbered batch, each with a default prefilled from what you read:
    1. Snapshot date: the date the update reports as of (default: today). It sets the week, the folder, the dated tab's title (`doc.tab_title_format`) and the byline. The run date is the day the folder is created; it can be later.
-   2. Rounds in scope: those with no `first_update`, plus any new round folder Danny names. Each must have a filed round (`filing-ledger.md` present, header only when the round filed no ticket, and its `STATUS.md` past filing) and a cluster analysis (`report_defs.py` and the report at `round.json` `report.file`). Its `round.json` `generation.bound_utc` must fall on or before the snapshot date. A round that fails any of these stops the run unless Danny drops it; name provider-draft-failure-modes. List any round in `rounds[]` that hasn't filed yet.
+   2. Rounds in scope: those with no `first_update`, plus any new round folder Danny names. Each must have a filed round (`filing-ledger.md` present, header only when the round filed no ticket, and its `STATUS.md` past filing) and a cluster analysis (`report_defs.py` and the report at `round.json` `report.file`). Its `round.json` `generation.bound_utc` must fall on or before the snapshot date, comparing the bound's UTC date. A round that fails any of these stops the run unless Danny drops it; name provider-draft-failure-modes. List any round in `rounds[]` that hasn't filed yet.
    3. Each prior-tab section tied to a round not in scope (a `doc.sections` entry that its `published_as` starts with): carry it forward, link it or drop it (default: drop). To carry it, Danny names its sources. A linked section points to the prior tab's section (data-methods section 1).
    4. Interview syntheses beyond each round's interview sources: its `round.json` `sources[]` entries of kind `interviews`, or `extra_sources` in an older round (default none).
    5. The window for model and content changes (default: from the prior update's snapshot date to this one), and any source beyond `change_sources`.
@@ -138,7 +138,7 @@ Follow `data-methods.md`. Write `sources.md` rows as you read.
 
 ## STEP 3: Eval coverage
 
-Follow `eval-coverage-method.md`: read the run set, every judge whole, the adapter, the catalog, the unit tests and the overlays with the spec that wires them, at the recorded ref. Grade each category, and each ticket row whose report judge differs from its category's default. Confirm or correct the report's judge mapping from the judge files. Write `eval-coverage.md` and add its facts to `facts.md`. Rerun `check_facts.py`.
+Follow `eval-coverage-method.md`: read the run set, every judge whole, the adapter, the catalog, the unit tests and the overlays with the spec that wires them, at the recorded ref. Grade each category, and each ticket row whose report judge names a judge outside its category's default list in report section 1b. Confirm or correct the report's judge mapping from the judge files. Write `eval-coverage.md` and add its facts to `facts.md`. Rerun `check_facts.py`.
 
 ## GATE 1: Facts and rulings
 

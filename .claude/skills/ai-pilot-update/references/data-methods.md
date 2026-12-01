@@ -6,7 +6,7 @@ How each fact in the update is produced. Rules are general; lines marked *Exampl
 
 An update reports as of its snapshot date, set at Step 0 (feature `rulings[]`, 2026-11-30: "All end dates should be 11/19 (this is intended to be a snopshot in time)"). The run date is the day the folder is created, and can be later.
 
-- **Ends on the snapshot date:** the round's drafts (its `round.json` `generation.bound_utc`), the change window (section 6), and the epic's created-since query for tickets filed outside a round (section 5). Each window starts at the prior update's snapshot date.
+- **Ends on the snapshot date:** the round's drafts (its `round.json` `generation.bound_utc`, whose UTC date must be on or before the snapshot date), the change window (section 6), and the epic's created-since query for tickets filed outside a round (section 5). Each window starts at the prior update's snapshot date and runs through the whole snapshot day, in UTC.
 - **Read as it stands at the run:** the round's own tickets and comments, whenever they were filed ("The tickets are filed after 11/19 for failure modes observed between 11/11 and 11/19 (it's not that complicated)", Danny, 2026-11-30). Also every ticket's status and priority, the ramp-gate query, metrics status, sizing and doc comments. Each of these carries the run date.
 - **In the doc:** the folder, the tab title, the week and the byline use the snapshot date. When the run date differs, one line under the byline names both, for example "Drafts through Nov 19; tickets, metrics and ramp status as of Nov 30".
 

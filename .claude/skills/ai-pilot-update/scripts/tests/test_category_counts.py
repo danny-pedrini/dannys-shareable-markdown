@@ -248,6 +248,14 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         r = synthetic(os.path.join(tmp, "r"))
+        rep = open(os.path.join(r, "report.md")).read().replace("| Clinical safety: core | 1 | x | 1 | x |\n", "")
+        open(os.path.join(r, "report.md"), "w").write(rep)
+        code, _, err = run(tmp, rounds=(r,))
+        if code != 2 or "has ticket rows but no row in section 2" not in err:
+            fails.append(f"category missing from section 2: want exit 2, got {code}: {err}")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        r = synthetic(os.path.join(tmp, "r"))
         rm = open(os.path.join(r, "row-map.md")).read().replace(" | Counted |", " |").replace(" | --- |\n", " |\n", 1)
         open(os.path.join(r, "row-map.md"), "w").write(rm)
         code, _, err = run(tmp, rounds=(r,))

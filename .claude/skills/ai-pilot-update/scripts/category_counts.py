@@ -326,16 +326,20 @@ def check_report(r, units):
     all_col = next((h for h in header if h.startswith("With existing")), None)
     if not filed_col or not all_col:
         die(f"{r['dir']}/{r['report_file']} section 2 has no 'Filed tickets' or 'With existing-ticket rows' column")
+    shown = set()
     for row in rows:
         c = plain(row[header[0]])
         if c not in r["defs"]["CATEGORIES"]:
             continue
+        shown.add(c)
         n_all = sum(1 for u in units.values() if u["primary"] == c)
         n_filed = sum(1 for u in units.values() if u["primary"] == c and u["filed"])
         for col, want in ((all_col, n_all), (filed_col, n_filed)):
             m = re.search(r"\d+", plain(row[col]))
             if not m or int(m.group(0)) != want:
                 problems.append(f"{c}: section 2 {col} {plain(row[col])!r}, ticket rows give {want}")
+    for c in sorted({u["primary"] for u in units.values()} - shown):
+        problems.append(f"{c}: has ticket rows but no row in section 2")
     if problems:
         die(f"{r['dir']}/{r['report_file']} disagrees with the round files:\n  " + "\n  ".join(problems))
     return report_drafts

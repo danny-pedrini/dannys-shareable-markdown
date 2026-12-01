@@ -129,7 +129,7 @@ Examples come from Round 1 and the published Week 1 tab. They illustrate a failu
 **Example:** Week 3's 23 ticket rows match the report's 23 rows, 11 filed and 12 existing.
 
 ### G1-15: Snapshot window respected
-**Pass:** every round in scope has `generation_bound_utc` in `category-counts.json` on or before the snapshot date in `STATUS.md`. Every change fact (Slack, Confluence, merged PRs) and every key from the epic's created-since query is dated from the prior update's snapshot date through this one. Ticket status, metrics status, sizing and comments carry the run date. **Fail:** a round or window fact past the snapshot date, or a run-time fact stamped as of the snapshot.
+**Pass:** every round in scope has a `generation_bound_utc` in `category-counts.json` whose UTC date is on or before the snapshot date in `STATUS.md`. Every change fact (Slack, Confluence, merged PRs) and every key from the epic's created-since query is dated from the prior update's snapshot date through the end of this one, in UTC. Ticket status, metrics status, sizing and comments carry the run date. **Fail:** a round or window fact past the snapshot date, or a run-time fact stamped as of the snapshot.
 **Example:** the Week 3 snapshot is Nov 19; its round's drafts end at 20:25 UTC that day, and its tickets, filed Nov 28, are read as they stand at the run.
 
 ### G2-1: Every number traces to its fact; no superseded figure
