@@ -24,7 +24,7 @@ Every value is sourced. Change a value only through Danny's ruling (at Step 0 or
 | `doc.sections` | H2 headings in order, as the prior tab published them | `check_doc.py` structure |
 | `doc.category_table` | Column names of the category table, keyed `category`, `rows`, `drafts`, `providers`, `tickets`, `judge`, `evals` | `check_doc.py` categories |
 | `doc.number_exempt_tokens` | Strings whose digits are names, not facts (model versions, doc titles) | `check_doc.py` numbers |
-| `updates[]` | One row per published update: snapshot date, run date, week, tab ID and title, H1, folder | prior-tab lookup, `compare_tab.py` |
+| `updates[]` | One row per published update: `date` (the snapshot date), `run_date` (the day the folder was created; from v1.6), week, tab ID and title, H1, folder | prior-tab lookup, `compare_tab.py` |
 | `rounds[]` | Round folders (repo paths), slug, `evidence` (the list of the round's source kinds), the first update that used each, and `published_as` when a round got its own section or appendix. Each kind is one of `thumbs-downs`, `labeling`, `edits`, `evals`, `interviews` or `slack`, spelled as in `round.json` `sources[]`. | Steps 0, 2 |
 | `jira` | Site, cloud ID, epic, labels, launch-blockers dashboard | Step 2 tickets |
 | `priority_scale[]` | Danny's priority definitions | Bug tickets section |
@@ -51,16 +51,18 @@ A round in scope is a provider-draft-failure-modes round past Step 5 (its cluste
 | `round.json` | `slug`, `round` (the name), `sources[]`, `generation.bound_utc` (on or before the snapshot date), `report.file`, `report.google_doc_url` |
 | `row-map.md` | Every evidence row with its Destination, Source, Evidence basis and Counted flag. A round with no Counted column can't be in scope |
 | `failure-modes.md` | The `Filed: <key>` of each failure mode, and Band and Filing call for held one-offs |
+| `filing-ledger.md` | Every filed key. `category_counts.py` stops when a `Filed:` key is missing from it; a ledger key no failure mode files (such as a Product Discovery task) is listed as filed but not a ticket row |
 | `report_defs.py` | `CATEGORIES` (order), `CAT` (each ticket row's primary category, secondary category and report judge) and `EXISTING` (existing tickets the round commented on, with optional `rows`) |
 | The cluster analysis (`report.file`) | Section 2 (rows per category) and 3a (each ticket row's cells), checked against the counts; section 1b's judge mapping, a hypothesis Step 3 confirms or corrects |
 | `ratings.md`, `export/*.md` | Provider credit for counted rows, through the rubric's table |
-| `filing-ledger.md`, `comment-ledger.md`, `input-issues.md` | Filed keys, evidence comments, input problems |
+| `filing-ledger.md` | Every filed key. `category_counts.py` stops when a `Filed:` key is missing from it; a ledger key no failure mode files (such as a Product Discovery task) is listed as filed but not a ticket row |
+| `comment-ledger.md`, `input-issues.md` | Evidence comments, input problems |
 
 A round in scope with no `report_defs.py` or report stops the run at Step 0, naming provider-draft-failure-modes. Categories are per round: the skill never maps one round's categories onto another's.
 
 ## 3. The update folder
 
-`updates/<YYYY-MM-DD>/`, named for the snapshot date (the dated tab's date). `STATUS.md` records the snapshot date and the run date.
+`updates/<YYYY-MM-DD>/`, named for the snapshot date (the dated tab's date). `STATUS.md` records both dates near the top, on lines `check_doc.py` reads exactly: `**Snapshot date:** YYYY-MM-DD` and `**Run date:** YYYY-MM-DD`. A resumed run from before v1.6 adds them before Step 4.
 
 | File | Written by | What it is |
 | --- | --- | --- |

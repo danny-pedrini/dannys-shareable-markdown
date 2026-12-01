@@ -105,7 +105,7 @@ Modes: **run** (Steps 0 to 7) and **resume**. Resume runs `log_check.py`, reads 
    4. Interview syntheses beyond each round's interview sources: its `round.json` `sources[]` entries of kind `interviews`, or `extra_sources` in an older round (default none).
    5. The window for model and content changes (default: from the prior update's snapshot date to this one), and any source beyond `change_sources`.
    6. Anything Danny wants covered or left out this week.
-3. Create `<update>`, named for the snapshot date, then write `PROMPT.md` (the invocation and answers, verbatim) and `STATUS.md`, which records the snapshot date and the run date. Start the log with `log_event.py "Step 0" step_start`.
+3. Create `<update>`, named for the snapshot date, then write `PROMPT.md` (the invocation and answers, verbatim) and `STATUS.md`, with `**Snapshot date:** YYYY-MM-DD` and `**Run date:** YYYY-MM-DD` lines near the top (`feature-file-schema.md` section 3). Start the log with `log_event.py "Step 0" step_start`.
 
 ## STEP 1: Preflight
 
@@ -188,7 +188,7 @@ Run `log_check.py`. Present the page images that matter, the doc link to the new
 ## STEP 7: Wrap-up
 
 1. Apply any fixes Danny asks for at Gate 3 to the tab and `update.md`, following the `google-docs-build.md` rule for Danny's edits in the tab. After any text change, rerun `check_doc.py` and `check_facts.py` until both pass. Then re-render, run a fresh Gate 3 grader, and update `eval-results.md` with its results.
-2. Add this update to `feature.json` `updates[]` with its snapshot date and run date, and set `first_update` on the rounds it used.
+2. Add this update to `feature.json` `updates[]`, with `date` as the snapshot date and `run_date`, and set `first_update` on the rounds it used.
 3. Run `shasum -a 256 -c round-hashes.txt`, and record its output and exit code unchanged in `eval-results.md` as the O-3 verdict. Spawn the trace author again on the same trace file, so it records Gate 3 and grades its own evals. Copy its verdicts unchanged into `eval-results.md`, then update the invocation-log line's outcome and `eval_results`.
 4. Tell Danny what was published, with the tab link, plus anything left open.
 </workflow>

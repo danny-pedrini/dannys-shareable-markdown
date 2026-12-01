@@ -4,7 +4,7 @@ Each gate's grader grades that gate's evals (`references/qa-briefs.md`) and writ
 
 Step 6 collects every result into `eval-results.md`, and Step 7 adds the trace author's. The trace records them all. Code evals name the script that measures them; the grader runs it and reads its output. Judge evals are the grader's own reading of the files.
 
-Examples come from Round 1 and the published Week 1 tab. They illustrate a failure; they are not rules.
+Examples come from Round 1 through Week 3 and the published tabs. They illustrate a failure; they are not rules.
 
 ## Active evals
 

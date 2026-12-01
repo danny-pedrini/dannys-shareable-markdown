@@ -71,7 +71,8 @@ CATS = ["Clinical safety: core", "Clinical safety: edge case", "Writing quality"
         "Conversation handling", "Factual fidelity", "Operational routing"]
 
 
-def synthetic(path, rows=None, fms=None, cat=None, existing=None, report_3a=None, section2=None, drop=()):
+def synthetic(path, rows=None, fms=None, cat=None, existing=None, report_3a=None, section2=None, drop=(),
+              ledger_keys=("QCARE-1", "QCARE-2")):
     """A v3.x round: two filed tickets (QCARE-1 core, QCARE-2 edge case with Writing quality secondary)
     and one existing ticket QCARE-9 on FM-03. QCARE-2's report row carries one earlier-round draft."""
     os.mkdir(path)
@@ -102,6 +103,9 @@ def synthetic(path, rows=None, fms=None, cat=None, existing=None, report_3a=None
                                   "generation": {"bound_utc": "2026-11-19T20:00:00Z"}}),
         "row-map.md": "# Row map\n\n" + ROWMAP_HEADER + "".join(f"| {r} |\n" for r in rows),
         "failure-modes.md": "# FMs\n\n" + FM_HEADER + "".join(f"| {f} |\n" for f in fms),
+        "filing-ledger.md": ("# Filing ledger\n\n| Draft | Key | Title |\n| --- | --- | --- |\n"
+                             + "".join(f"| T-{i} | {k} | t |\n" for i, k in enumerate(ledger_keys, 1))
+                             + "\n## Amendments\n\n| Date | Key |\n| --- | --- |\n| 2026-11-29 | QCARE-77 |\n"),
         "report_defs.py": f"CATEGORIES = {CATS!r}\nCAT = {cat!r}\nEXISTING = {existing!r}\n",
         "report.md": ("# Report\n\n## 2. Distribution by category\n\n| Category | Filed tickets (2) | Share | With existing-ticket rows (3) | Share |\n"
                       "| --- | --- | --- | --- | --- |\n"
@@ -142,6 +146,8 @@ def main():
                        if u["report_drafts"] != u["evidence_drafts"]}
             if carried != EXPECT_WEEK3_CARRIED:
                 fails.append(f"Week 3 carried earlier-round drafts: got {carried}, want {EXPECT_WEEK3_CARRIED}")
+            if ro["ledger_only"] != ["QCARE-361"]:  # the Product Discovery task, filed from a decision item
+                fails.append(f"Week 3 ledger-only keys: got {ro['ledger_only']}, want ['QCARE-361']")
 
     with tempfile.TemporaryDirectory() as tmp:
         code, got, err = run(tmp, filed=(ROUND1,), tickets=week1_tickets())
@@ -236,6 +242,8 @@ def main():
          "section 2"),
         ("no report_defs.py", dict(drop=("report_defs.py",)), "provider-draft-failure-modes"),
         ("no report", dict(drop=("report.md",)), "provider-draft-failure-modes"),
+        ("Filed key not in the ledger", dict(ledger_keys=("QCARE-1",)), "filing-ledger.md doesn't list them"),
+        ("no filing ledger", dict(drop=("filing-ledger.md",)), "missing filing-ledger.md"),
         ("unknown category", dict(cat={"QCARE-1": ("Pricing", "", "x"), "QCARE-2": ("Clinical safety: edge case", "Writing quality", "completeness"),
                                        "QCARE-9": ("Factual fidelity", "", "groundedness")}), "not in CATEGORIES"),
     ]
@@ -245,6 +253,12 @@ def main():
             code, _, err = run(tmp, rounds=(r,))
             if code != 2 or want not in err:
                 fails.append(f"{label}: want exit 2 with {want!r}, got {code}: {err}")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        r = synthetic(os.path.join(tmp, "r"), ledger_keys=("QCARE-1", "QCARE-2", "QCARE-5"))
+        code, got, err = run(tmp, rounds=(r,))
+        if code != 0 or got["rounds"][0]["ledger_only"] != ["QCARE-5"] or got["rounds"][0]["ticket_rows"] != 3:
+            fails.append(f"ledger-only key: want listed and not a ticket row, got exit {code}: {err or got['rounds'][0]['ledger_only']}")
 
     with tempfile.TemporaryDirectory() as tmp:
         r = synthetic(os.path.join(tmp, "r"))

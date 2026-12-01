@@ -22,6 +22,9 @@ references/feature-file-schema.md). Checks:
   metrics     while feature.json metrics.values_publishable is false, no "Metric value" fact's Value
               appears in update.md
   ramp        every dated ramp step in feature.json appears in update.md as "Mon D"
+  dates       STATUS.md has "**Snapshot date:** YYYY-MM-DD" and "**Run date:** YYYY-MM-DD"; the byline
+              starts with the snapshot date ("Nov 19, 2026 |"); when the two dates differ, the next
+              non-empty line after the byline names both as "Mon D" (data-methods section 0)
   superseded  no figure in feature.json sizing.superseded appears outside quotes
   categories  each category table (columns in feature.json doc.category_table) belongs to one round
               in category-counts.json (the only round, or the round named in the heading or the line
@@ -318,6 +321,27 @@ def main():
             label = f"{d.strftime('%b')} {d.day}"
             if label not in body:
                 problems.append(f"ramp: {st['step']} date {label} (feature.json ramp) is not in update.md")
+
+    status = open("STATUS.md").read() if os.path.exists("STATUS.md") else ""
+    sd = re.search(r"\*\*Snapshot date:\*\*\s*(\d{4}-\d{2}-\d{2})", status)
+    rd = re.search(r"\*\*Run date:\*\*\s*(\d{4}-\d{2}-\d{2})", status)
+    if not (sd and rd):
+        problems.append("dates: STATUS.md needs '**Snapshot date:** YYYY-MM-DD' and '**Run date:** YYYY-MM-DD' lines")
+    else:
+        snap, run_d = datetime.date.fromisoformat(sd.group(1)), datetime.date.fromisoformat(rd.group(1))
+        md = lambda d: f"{d.strftime('%b')} {d.day}"  # noqa: E731
+        lines = [l.strip() for l in doc.split("\n")]
+        bi = next((i for i, l in enumerate(lines) if re.match(r"^[A-Z][a-z]{2} \d{1,2}, \d{4} \|", plain(l))), None)
+        if bi is None:
+            problems.append("dates: no byline ('Mon D, YYYY | author') in update.md")
+        else:
+            if not plain(lines[bi]).startswith(f"{md(snap)}, {snap.year} |"):
+                problems.append(f"dates: byline {plain(lines[bi])!r} does not start with the snapshot date {md(snap)}, {snap.year}")
+            if snap != run_d:
+                nxt = next((plain(l) for l in lines[bi + 1:] if l), "")
+                if not (re.search(rf"\b{md(snap)}\b", nxt) and re.search(rf"\b{md(run_d)}\b", nxt)):
+                    problems.append(f"dates: the snapshot ({md(snap)}) and run date ({md(run_d)}) differ, but the line "
+                                    f"after the byline doesn't name both: {nxt[:80]!r}")
 
     # eval-coverage.md: Row | Verdict | Judges | Report's judge | Mapping | Rule quoted | Files | Fix row
     cov = {}

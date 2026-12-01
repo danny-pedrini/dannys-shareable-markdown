@@ -56,7 +56,7 @@ From `category-counts.json`, for each new round:
 
 ## 5. Tickets
 
-- Read keys from the merged `filing-ledger.md` (with its Amendments section) of every filed round in `feature.json` `rounds[]`, in scope or not, and evidence comments from `comment-ledger.md`, never from draft files.
+- Read keys from the merged `filing-ledger.md` (with its Amendments section) of every filed round in `feature.json` `rounds[]`, in scope or not, and evidence comments from `comment-ledger.md`, never from draft files. `category_counts.py` checks every `Filed:` key in a round's `failure-modes.md` is in its ledger.
 - Query the epic in `feature.json` `jira` for every key created from the prior update's snapshot date through this one (section 0), and for every open ticket a ramp gate names (for example, open P0s). A key from the created-since query that is in no round's ledger is "filed outside a round" and gets its own line in the doc. Keys from the gate query feed only the gate's status.
 - Carry forward every key the prior update listed as filed outside a round, so it stays counted while open. Take those keys from the prior update's `tickets.json`, or from `prior-tab.md` when the prior update has no folder.
 - Read every key live in Jira into `tickets.json`, with its status category. Include every existing ticket a round in scope commented on (`report_defs.EXISTING`), so its category's open count can be read. Apply `feature.json` `ticket_rulings` (`counted`, `category`). Jira wins over the ledgers for status, priority and labels; a ruling wins over Jira, and the doc reflects the ruling.

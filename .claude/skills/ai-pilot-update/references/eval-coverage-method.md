@@ -18,7 +18,7 @@ Read every judge file whole yourself; never grade from extracts or cited ranges.
 
 ## 2. How to grade a category or ticket row
 
-**What gets a row.** One row per category with ticket rows in `category-counts.json`. A ticket row gets its own row too when its report judge (`report_defs.CAT`, the third field) names a judge outside its category's default list in report section 1b, "Judge mapping (hypothesis)". *Example (Week 3): Factual fidelity defaults to `groundedness` or `doctor_relationship`, so QCARE-365 (`doctor_relationship, done_in_one`) gets its own row for `done_in_one`.*
+**What gets a row.** One row per category with ticket rows in `category-counts.json`. A ticket row gets its own row too when its report judge (`report_defs.CAT`, the third field) names a judge outside its category's default list in report section 1b, "Judge mapping (hypothesis)". Every judge 1b names for a category is on its default list, including one marked "partly" or one 1b says "also applies". Ignore the annotations in parentheses, such as `(decision_signal)` or `(partly)`, when comparing names. *Example (Week 3): Factual fidelity defaults to `groundedness` or `doctor_relationship`, so QCARE-365 (`doctor_relationship, done_in_one`) gets its own row for `done_in_one`.*
 
 **The report's mapping is a hypothesis.** The cluster analysis proposes the judges that should catch each category and ticket row from the judge definitions, not from a measurement. Step 3 confirms or corrects it from the judge files read whole:
 

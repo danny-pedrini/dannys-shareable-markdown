@@ -140,6 +140,7 @@ APPX_ROW = ("| P1 | Efficiency | [Name the GLP-1", "| P0 | Safety | Stop the re-
 EPIC_READ = ("| S-04 |", "| S-05 | Epic QCARE-7 | (internal link) | jira search | 2026-11-10T15:06Z | yes | |\n| S-04 |")
 
 FILES = {"feature.json": json.dumps(FEATURE), "category-counts.json": json.dumps(COUNTS), "tickets.json": json.dumps(TICKETS),
+         "STATUS.md": "# Status\n\n**Snapshot date:** 2026-11-10\n**Run date:** 2026-11-10\n",
          "run-log.md": RUN_LOG, "sources.md": SOURCES, "facts.md": FACTS, "interview-claims.md": CLAIMS,
          "eval-coverage.md": COVERAGE, "update.md": UPDATE}
 
@@ -172,6 +173,12 @@ CASES = [
     ("ticket not read this run", "check_facts.py", {"tickets.json": [('"read_at": "2026-11-10T15:06Z"', '"read_at": "2026-11-03T15:06Z"')]}, {}, [], "re-read Jira"),
     ("ticket status category missing", "check_facts.py", {"tickets.json": [('"status_category": "To Do", ', '')]}, {}, [], "missing status_category"),
     ("doc pass", "check_doc.py", {}, {}, [], None),
+    ("dates missing from STATUS", "check_doc.py", {"STATUS.md": [("**Run date:** 2026-11-10\n", "")]}, {}, [], "dates: STATUS.md needs"),
+    ("byline not the snapshot", "check_doc.py", {"STATUS.md": [("**Snapshot date:** 2026-11-10", "**Snapshot date:** 2026-11-09")]}, {}, [], "does not start with the snapshot date"),
+    ("run date line missing", "check_doc.py", {"STATUS.md": [("**Run date:** 2026-11-10", "**Run date:** 2026-11-12")]}, {}, [], "doesn't name both"),
+    ("run date line present", "check_doc.py", {"STATUS.md": [("**Run date:** 2026-11-10", "**Run date:** 2026-11-12")],
+     "update.md": [("Nov 10, 2026 | Author\n", "Nov 10, 2026 | Author\n\nDrafts through Nov 10; tickets as of Nov 12.\n")],
+     "facts.md": [("| F-019 | Interview date | Nov 2 |", "| F-020 | Run date | Nov 12 | ruling | Step 0, 2026-11-12 | |\n| F-019 | Interview date | Nov 2 |")]}, {}, [], None),
     ("category count wrong", "check_doc.py", {"update.md": [("| 2 | 9 | 4 |", "| 2 | 10 | 4 |")]}, {}, [], "categories: Clinical safety: core: drafts cell"),
     ("providers wrong", "check_doc.py", {"update.md": [("| 2 | 9 | 4 |", "| 2 | 9 | 5 |")]}, {}, [], "providers cell"),
     ("ticket rows wrong", "check_doc.py", {"update.md": [("| Writing quality | 1 |", "| Writing quality | 2 |")]}, {}, [], "ticket rows cell"),

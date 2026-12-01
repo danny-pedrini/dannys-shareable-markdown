@@ -49,10 +49,16 @@ category not Done). Doc-wide counts cover every key in tickets.json with a round
 round. Keys from the ramp-gate query alone are never counted. Jira files Blocked under In Progress,
 so a blocked ticket is open. Done tickets are listed as closed for the grader.
 
+Filed keys come from two files, and the script compares them for every --round and --filed-round:
+the "Filed:" keys in failure-modes.md and the Key column of filing-ledger.md's first table (the
+Amendments section is skipped). A Filed key missing from the ledger exits 2. A ledger key in no
+"Filed:" cell (for example a Product Discovery task filed from a decision item) is not a ticket row;
+it is listed as `ledger_only` and still checked against tickets.json.
+
 Exit codes: 0 OK; 2 bad input (a missing file, a row map with no Counted column, units and CAT
-disagreeing, a report cell that differs from the count, a category not in CATEGORIES, a filed key
-missing from tickets.json or not naming its round, a malformed tickets.json, --filed-round without
---tickets).
+disagreeing, a report cell that differs from the count, a category not in CATEGORIES, a Filed key
+missing from filing-ledger.md, a filed key missing from tickets.json or not naming its round, a
+malformed tickets.json, --filed-round without --tickets).
 """
 import argparse
 import glob
@@ -138,12 +144,40 @@ def read_held(d):
     return {"one_offs": one_offs, "watch_list": watch}
 
 
+def read_ledger(d, filed):
+    """Keys in filing-ledger.md's first table, compared with failure-modes.md's Filed keys.
+    Returns the ledger keys no Filed cell names."""
+    p = os.path.join(d, "filing-ledger.md")
+    if not os.path.exists(p):
+        die(f"{d}: missing filing-ledger.md (a provider-draft-failure-modes output; this skill never rebuilds it)")
+    keys, header = set(), None
+    for line in open(p):
+        if line.startswith("## "):
+            break
+        if not line.startswith("|") or re.match(r"^\|\s*:?-{3}", line):
+            continue
+        c = cells(line)
+        if header is None:
+            header = [h.lower() for h in c]
+            if "key" not in header:
+                die(f"{d}/filing-ledger.md: its first table has no Key column")
+            continue
+        keys |= set(KEY.findall(c[header.index("key")]))
+    fm_keys = {k for ks in filed.values() for k in ks}
+    missing = sorted(fm_keys - keys)
+    if missing:
+        die(f"{d}: failure-modes.md files {', '.join(missing)}, but filing-ledger.md doesn't list them")
+    return sorted(keys - fm_keys)
+
+
 def read_filed_round(d):
     for f in ("round.json", "failure-modes.md"):
         if not os.path.exists(os.path.join(d, f)):
             die(f"{d}: missing {f} (a provider-draft-failure-modes output; this skill never rebuilds it)")
     _, filed = read_filed(d)
-    return json.load(open(os.path.join(d, "round.json")))["slug"], sorted({k for ks in filed.values() for k in ks})
+    ledger_only = read_ledger(d, filed)
+    return (json.load(open(os.path.join(d, "round.json")))["slug"],
+            sorted({k for ks in filed.values() for k in ks} | set(ledger_only)))
 
 
 def report_tables(text, heading_re):
@@ -211,9 +245,10 @@ def read_round(d):
     if not rows:
         die(f"{d}/row-map.md has no rows")
     fms, filed = read_filed(d)
+    ledger_only = read_ledger(d, filed)
     credit_rows(d, meta, rows)
     return {"dir": d, "slug": meta["slug"], "name": meta.get("round", meta["slug"]), "meta": meta, "rows": rows,
-            "fms": fms, "filed": filed, "held": read_held(d), "defs": defs,
+            "fms": fms, "filed": filed, "ledger_only": ledger_only, "held": read_held(d), "defs": defs,
             "report": open(os.path.join(d, report_file)).read(), "report_file": report_file}
 
 
@@ -365,7 +400,7 @@ def check_tickets(tickets, rounds, filed_rounds, unit_keys):
     bad = sorted(f"{k} ({v['status_category']!r})" for k, v in tickets.items() if v["status_category"] not in STATUS_CATEGORIES)
     if bad:
         die(f"tickets.json status_category must be one of {', '.join(STATUS_CATEGORIES)} (Jira's status category, not the status): {', '.join(bad)}")
-    ledgers = [(r["slug"], sorted({k for ks in r["filed"].values() for k in ks})) for r in rounds]
+    ledgers = [(r["slug"], sorted({k for ks in r["filed"].values() for k in ks} | set(r["ledger_only"]))) for r in rounds]
     ledgers += [read_filed_round(d) for d in filed_rounds]
     for slug, keys in ledgers:
         for k in keys:
@@ -416,7 +451,7 @@ def main():
               "drafts": len(traces), "counted_drafts": len({x["trace"] for x in r["rows"] if x["counted"] and tr(x["trace"])}),
               "failure_modes": len(r["fms"]), "no_draft_fms": sum(1 for f in per_fm if not per_fm[f]),
               "input_only_drafts": len(has_input - has_fm), "held": r["held"], "ticket_rows": len(units),
-              "units": [], "categories": []}
+              "ledger_only": r["ledger_only"], "units": [], "categories": []}
         for uid, u in units.items():
             all_unit_keys.add(u["key"])
             ro["units"].append({"unit": uid, "key": u["key"], "filed": u["filed"], "category": u["primary"],
@@ -481,7 +516,8 @@ def main():
                   f"({ro['no_draft_fms']} with no draft). Held one-offs: {held['one_offs']}"
                   + (f" (watch-list rows {held['watch_list']})" if held["watch_list"] is not None else "")
                   + f". Input-only drafts: {ro['input_only_drafts']}. Ticket rows: {ro['ticket_rows']}. "
-                  f"Generation bound: {ro['generation_bound_utc'] or 'none'}.", "",
+                  f"Generation bound: {ro['generation_bound_utc'] or 'none'}. "
+                  f"Filed but not a ticket row: {', '.join(ro['ledger_only']) or 'none'}.", "",
                   "| Category | Ticket rows (filed, existing) | Secondary on | Counted drafts | By source | Audit-only | Providers "
                   "| Evidence drafts (not counted) | Interviewee floor | Open tickets | By priority |",
                   "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
