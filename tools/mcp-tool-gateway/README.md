@@ -14,7 +14,7 @@ One local MCP server that sits in front of many MCP servers and shows the model 
 
 ## What it does not do yet
 
-- **Remote servers need their own sign-in.** GitHub, Atlassian and Slack are remote servers that VS Code signs in to itself. The gateway reaches them through `mcp-remote`, which holds a separate sign-in and has none saved for these three. Until you sign in once, keep them as normal servers in `mcp.json` (about 100 tools, under the limit).
+- **Remote servers:** Atlassian works behind the gateway after a one-time browser sign-in through `mcp-remote` (32 tools, tested 2026-12-02). GitHub works with a token passed through an environment variable, no browser sign-in (46 tools, tested the same day). Slack did not connect, because it has no automatic client registration, so keep Slack as its own server in `mcp.json`.
 - **Search is keyword-based** (BM25 over name and description). It can miss a tool whose description shares no words with your request. The `search_tools` description lists the server names to help.
 - **Write guard:** a tool the server marks as changing data needs `confirm_write=true`. Set `"confirm_writes": false` on a server whose "writes" are harmless, such as `chrome-devtools`.
 - **Not run through a real chat yet.** Tested with a scripted MCP client only.
