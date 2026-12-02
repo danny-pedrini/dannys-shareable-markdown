@@ -40,6 +40,10 @@ Thumbs.db
 # Hidden git push buffer for dannys-shareable-markdown sync (not workspace content)
 .scripts/.shareable-sync/
 
+# MCP tool gateway config with secrets (should not be committed)
+tools/mcp-tool-gateway/mcp-with-gateway.json
+tools/mcp-tool-gateway/*.json
+
 # Local reference clone of the production Pharmacy Dashboard repo
 # (your-org/pharmacy-management-ui) — used for design-token extraction, not versioned here
 prototypes/pharmacy-management-ui/
