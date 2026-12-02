@@ -1,0 +1,98 @@
+[
+  [
+    "inspect document structure",
+    "google-workspace/inspect_doc_structure"
+  ],
+  [
+    "search jira issues",
+    "atlassian-hh/searchJiraIssuesUsingJql"
+  ],
+  [
+    "check drive file access",
+    "google-workspace/check_drive_file_public_access"
+  ],
+  [
+    "copy drive file",
+    "google-workspace/copy_drive_file"
+  ],
+  [
+    "run a bigquery sql query",
+    "bigquery/execute_sql"
+  ],
+  [
+    "find and replace in a document",
+    "google-workspace/find_and_replace_doc"
+  ],
+  [
+    "search gmail messages",
+    "google-workspace/search_gmail_messages"
+  ],
+  [
+    "create presentation",
+    "google-workspace/create_presentation"
+  ],
+  [
+    "find who calls a method",
+    "code-explorer/find_callers"
+  ],
+  [
+    "get information about a table",
+    "bigquery/get_table_info"
+  ],
+  [
+    "create drive folder",
+    "google-workspace/create_drive_folder"
+  ],
+  [
+    "get data insights from my data",
+    "bigquery/ask_data_insights"
+  ],
+  [
+    "search records in a table",
+    "airtable/search_records"
+  ],
+  [
+    "create a directory",
+    "create_directory"
+  ],
+  [
+    "create a dashboard",
+    "looker/make_dashboard"
+  ],
+  [
+    "grep search in files",
+    "grep_search"
+  ],
+  [
+    "run a looker query",
+    "looker/run_look"
+  ],
+  [
+    "click on a button",
+    "chrome-devtools/click"
+  ],
+  [
+    "find what a method calls",
+    "code-explorer/find_callees"
+  ],
+  [
+    "read source code",
+    "code-explorer/read_source"
+  ],
+  [
+    "read gmail message content",
+    "google-workspace/get_gmail_message_content"
+  ],
+  [
+    "analyze contribution to metrics",
+    "bigquery/analyze_contribution"
+  ],
+  [
+    "add a filter to a dashboard",
+    "looker/add_dashboard_filter"
+  ],
+  [
+    "execute sql",
+    "bigquery/execute_sql"
+  ]
+]

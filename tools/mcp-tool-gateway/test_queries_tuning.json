@@ -1,0 +1,98 @@
+[
+  [
+    "what columns does this table have",
+    "bigquery/get_table_info"
+  ],
+  [
+    "add a comment to jira issue",
+    "atlassian-hh/addCommentToJiraIssue"
+  ],
+  [
+    "get jira issue details",
+    "atlassian-hh/getJiraIssue"
+  ],
+  [
+    "navigate to a url",
+    "chrome-devtools/navigate_page"
+  ],
+  [
+    "create a jira issue",
+    "atlassian-hh/createJiraIssue"
+  ],
+  [
+    "take a screenshot",
+    "chrome-devtools/take_screenshot"
+  ],
+  [
+    "edit a file in the workspace",
+    "replace_string_in_file"
+  ],
+  [
+    "forecast data",
+    "bigquery/forecast"
+  ],
+  [
+    "search code semantically",
+    "code-explorer/semantic_search"
+  ],
+  [
+    "search for looks in looker",
+    "looker/get_looks"
+  ],
+  [
+    "search for files",
+    "grep_search"
+  ],
+  [
+    "get available models in looker",
+    "looker/get_models"
+  ],
+  [
+    "create google doc",
+    "google-workspace/create_doc"
+  ],
+  [
+    "create a new record",
+    "airtable/create_record"
+  ],
+  [
+    "hover over an element",
+    "chrome-devtools/hover"
+  ],
+  [
+    "read file contents",
+    "read_file"
+  ],
+  [
+    "file a new ticket for a bug",
+    "atlassian-hh/createJiraIssue"
+  ],
+  [
+    "get dataset info",
+    "bigquery/get_dataset_info"
+  ],
+  [
+    "update a google doc",
+    "google-workspace/batch_update_doc"
+  ],
+  [
+    "create a new file",
+    "create_file"
+  ],
+  [
+    "append rows to a table",
+    "google-workspace/append_table_rows"
+  ],
+  [
+    "run a terminal command",
+    "run_in_terminal"
+  ],
+  [
+    "list directory contents",
+    "list_dir"
+  ],
+  [
+    "list records from a table",
+    "airtable/list_records"
+  ]
+]
