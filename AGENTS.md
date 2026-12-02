@@ -113,6 +113,7 @@ Read `forbidden-writing-patterns.md` and run every row in **Hard verification se
   - **High-Tier / Quality Reviews / Auditing / Logic-Heavy Tasks:** Standardize exclusively on **Claude 5.5 Sonnet** (`claude-sonnet-5-5`).
   - **Low-Tier / Consolidation / Synthesizers / Formatting:** Standardize on **Claude Haiku 4.5** (`claude-haiku-4-5`) or comparable fast, lightweight models.
   Skills must defer to these AGENTS.md boundaries instead of invoking custom-overridden models.
+- **Subagent model names in VS Code.** The `model` argument to `runSubagent` must match the model picker exactly, including the provider suffix: `claude-sonnet-5-5 (litellm)`, `claude-haiku-4-5 (litellm)`. A display name such as "Claude Sonnet 5.5 (copilot)" fails with "Requested model not found", and the launch is wasted. On that error, relaunch with the exact string from its "Available models" list. Claude Code and Cursor take their own names (`sonnet`, `haiku`, or the `model:` line in `.claude/agents/`).
 
 ## Where things live
 
