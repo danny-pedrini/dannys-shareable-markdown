@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
-# requires-python = ">=3.10"
-# dependencies = ["mcp>=1.12,<2"]
+# requires-python = ">=3.12"
+# dependencies = ["mcp>=1.12,<2", "fastembed"]
 # ///
 """Local MCP tool-search gateway.
 
@@ -40,6 +40,13 @@ from pathlib import Path
 from typing import Any, Sequence
 
 from jsonschema import Draft202012Validator
+
+# For semantic ranking
+try:
+    from fastembed import TextEmbedding
+    SEMANTIC_AVAILABLE = True
+except ImportError:
+    SEMANTIC_AVAILABLE = False
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.server.fastmcp import FastMCP
@@ -192,6 +199,7 @@ def tokens(text: str) -> list[str]:
 
 
 def rank(entries: list[dict[str, Any]], query: str, k: int) -> list[dict[str, Any]]:
+    """BM25 keyword ranking."""
     q = tokens(query)
     docs = [tokens(f"{e['server']} {e['name']} {e['name']} {e['description']}") for e in entries]
     n = len(docs)
@@ -209,6 +217,76 @@ def rank(entries: list[dict[str, Any]], query: str, k: int) -> list[dict[str, An
             scored.append((score, e))
     scored.sort(key=lambda s: -s[0])
     return [e for _, e in scored[:k]]
+
+
+class SemanticRanker:
+    """Manages semantic ranking with BGE model."""
+    
+    def __init__(self) -> None:
+        self.model: TextEmbedding | None = None
+        self._loading = False
+        self._loaded = False
+        
+    def load(self) -> None:
+        """Load the embedding model in the background."""
+        if self._loading or self._loaded:
+            return
+        self._loading = True
+        try:
+            log("loading BGE-small-en-v1.5 for semantic search...")
+            self.model = TextEmbedding(model_name="BAAI/bge-small-en-v1.5", max_length=512)
+            self._loaded = True
+            log("semantic model loaded")
+        except Exception as e:
+            log(f"failed to load semantic model: {e}")
+            self.model = None
+        finally:
+            self._loading = False
+    
+    def is_ready(self) -> bool:
+        return self._loaded and self.model is not None
+    
+    def rank(self, entries: list[dict[str, Any]], query: str, k: int) -> list[dict[str, Any]]:
+        """Semantic ranking using cosine similarity."""
+        if not self.is_ready():
+            return []
+        
+        try:
+            import numpy as np
+            # Build text for each entry
+            texts = []
+            for e in entries:
+                props = (e["schema"] or {}).get("properties", {})
+                param_text = " ".join(props.keys())
+                text = f"{e['server']} {e['name']} {e['description']} {param_text}"
+                texts.append(text)
+            
+            # Get embeddings
+            query_embedding = list(self.model.embed([query]))[0]
+            entry_embeddings = list(self.model.embed(texts))
+            
+            # Calculate cosine similarities
+            scored = []
+            for i, entry in enumerate(entries):
+                emb = entry_embeddings[i]
+                # Cosine similarity
+                dot = np.dot(query_embedding, emb)
+                norm_q = np.linalg.norm(query_embedding)
+                norm_e = np.linalg.norm(emb)
+                similarity = dot / (norm_q * norm_e + 1e-8)
+                scored.append((similarity, entry))
+            
+            # Sort by similarity
+            scored.sort(key=lambda s: -s[0])
+            return [e for _, e in scored[:k]]
+            
+        except Exception as e:
+            log(f"semantic ranking failed: {e}")
+            return []
+
+
+# Global semantic ranker instance
+SEMANTIC_RANKER = SemanticRanker() if SEMANTIC_AVAILABLE else None
 
 
 def brief(e: dict[str, Any]) -> dict[str, Any]:
@@ -237,8 +315,31 @@ def build_server() -> FastMCP:
     )
     async def search_tools(query: str, top_k: int = 5, server: str | None = None) -> str:
         entries, problems = await catalog(server)
-        hits = rank(entries, query, max(1, min(top_k, 20)))
-        out: dict[str, Any] = {"matches": [brief(e) for e in hits]}
+        
+        # Initialize semantic ranker if needed
+        if SEMANTIC_RANKER and not SEMANTIC_RANKER._loaded and not SEMANTIC_RANKER._loading:
+            # Start loading in background
+            import threading
+            threading.Thread(target=SEMANTIC_RANKER.load, daemon=True).start()
+        
+        # Try semantic ranking first if available and ready
+        hits = []
+        ranking_method = "keyword"  # default
+        
+        if SEMANTIC_RANKER and SEMANTIC_RANKER.is_ready():
+            semantic_hits = SEMANTIC_RANKER.rank(entries, query, max(1, min(top_k, 20)))
+            if semantic_hits:
+                hits = semantic_hits
+                ranking_method = "semantic"
+        
+        # Fall back to keyword ranking if semantic didn't produce results
+        if not hits:
+            hits = rank(entries, query, max(1, min(top_k, 20)))
+        
+        out: dict[str, Any] = {
+            "matches": [brief(e) for e in hits],
+            "ranking": ranking_method,
+        }
         if not hits:
             out["note"] = "No match. Try other words, or name the server."
         if problems:
@@ -337,6 +438,12 @@ def main() -> None:
         return
     UPSTREAMS.update({name: Upstream(name, cfg) for name, cfg in load_config().items()})
     load_cache()
+    
+    # Start loading semantic model in background
+    if SEMANTIC_RANKER:
+        import threading
+        threading.Thread(target=SEMANTIC_RANKER.load, daemon=True).start()
+    
     if "--refresh" in sys.argv:
         asyncio.run(refresh())
         return
