@@ -18,9 +18,9 @@ Danny adopted these on 2026-11-30 from the design-phase evals advisor report (`o
 | G3 | Names, numbers and IDs are sourced | Generalization | Code | E4, F3, F4 | FM3 | `check_artifact.py` A2 to A4, then §1, §2, §3 | 2026-11-30 | Fail, 2026-12-01 |
 | G4 | No claim wider than its source | Generalization | Judge | E4, F3, F4 | FM2 | §1, §2, §3 | 2026-11-30 | Fail, 2026-12-01 |
 | G8 | Written result matches the evidence | Generalization | Code | E4 | FM10 | `check_sheet.py evidence` W6 | 2026-11-30 | Pass, 2026-12-01 |
-| G11 | A Pass is supported by its evidence | Generalization | Judge | E4 | FM13 | §1 | 2026-11-30 | Fail, 2026-12-01 |
-| G13 | No answered question left open | Generalization | Judge | E4, F3, F4 | FM7 | §1, §2, §3 | 2026-11-30 | Pass, 2026-12-01 |
-| G14 | Corroboration matches | Generalization | Judge | E4, F3, F4 | FM8 | §1, §2, §3 | 2026-11-30 | Pass, 2026-12-01 |
+| G11 | A Pass is supported by its evidence | Generalization | Judge | E4 | FM13 | §1 | 2026-11-30 | Pass, 2026-12-01 |
+| G13 | No answered question left open | Generalization | Judge | E4, F3, F4 | FM7 | §1, §2, §3 | 2026-11-30 | Fail, 2026-12-01 |
+| G14 | Corroboration matches | Generalization | Judge | E4, F3, F4 | FM8 | §1, §2, §3 | 2026-11-30 | Fail, 2026-12-01 |
 | G26 | Each screenshot is captioned with its visit and surface | Generalization | Judge | E4, F3, F4 | FM6 | §1, §2, §3 | 2026-11-30 | Pass, 2026-12-01 |
 | G5 | Sheet write lands in owned cells and reads back exactly | Generalization | Code | E5, F7 | FM4 | `check_sheet.py write` W0 to W4 | 2026-11-30 | Pass, 2026-12-01 |
 | G7 | No Blocked row promoted without a ruling | Generalization | Code | E5 | FM10 | `check_sheet.py write` W5 | 2026-11-30 | Pass, 2026-12-01 |
