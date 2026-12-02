@@ -35,6 +35,7 @@ import os
 import re
 import sys
 import time
+import traceback
 from collections import Counter
 from pathlib import Path
 from typing import Any, Sequence
@@ -93,10 +94,32 @@ class Upstream:
         self._stop = asyncio.Event()
 
     async def _run(self) -> None:
+        # Build environment
+        env_vars = dict(os.environ)
+        
+        # Add static env variables from config
+        env_vars.update({k: expand(str(v)) for k, v in self.cfg.get("env", {}).items()})
+        
+        # Add dynamic env variables from commands
+        if "env_from_command" in self.cfg:
+            import subprocess
+            for env_var, cmd in self.cfg["env_from_command"].items():
+                try:
+                    result = subprocess.run(
+                        cmd, shell=True, capture_output=True, text=True, check=True
+                    )
+                    value = result.stdout.strip()
+                    # Don't log the actual token value
+                    log(f"set {env_var}=[from command] for {self.name}")
+                    env_vars[env_var] = value
+                except subprocess.CalledProcessError as e:
+                    log(f"failed to get {env_var} for {self.name}: {e}")
+                    # Don't fail the server, just skip this environment variable
+        
         params = StdioServerParameters(
             command=expand(self.cfg["command"]),
             args=[expand(str(a)) for a in self.cfg.get("args", [])],
-            env={**os.environ, **{k: expand(str(v)) for k, v in self.cfg.get("env", {}).items()}},
+            env=env_vars,
         )
         try:
             async with stdio_client(params) as (read, write):
@@ -185,7 +208,31 @@ async def catalog(only: str | None = None) -> tuple[list[dict[str, Any]], dict[s
     problems: dict[str, str] = {}
     for name, result in zip(names, results):
         if isinstance(result, Exception):
-            problems[name] = str(result)
+            # Extract more useful error information
+            error_msg = str(result)
+            
+            # Handle ExceptionGroup to get the underlying exception
+            if "ExceptionGroup" in error_msg and hasattr(result, 'exceptions'):
+                # For ExceptionGroup, get the first sub-exception
+                if result.exceptions:
+                    first_exc = result.exceptions[0]
+                    error_msg = f"ExceptionGroup: {type(first_exc).__name__}: {first_exc}"
+                else:
+                    error_msg = "ExceptionGroup (no sub-exceptions)"
+            
+            # Try to extract a more specific error
+            import traceback
+            tb_lines = traceback.format_exception(type(result), result, result.__traceback__)
+            if len(tb_lines) > 1:
+                # Look for meaningful lines in traceback
+                for line in tb_lines[-5:]:  # Last 5 lines
+                    if "Error:" in line or "Exception:" in line or "failed" in line.lower():
+                        # Extract just the error part
+                        error_match = line.split(":", 2)
+                        if len(error_match) > 2:
+                            error_msg = error_match[2].strip()[:200]
+            
+            problems[name] = error_msg[:500]  # Limit length
             continue
         for t in result:
             entries.append({**t, "server": name, "id": f"{name}/{t['name']}"})
@@ -283,6 +330,60 @@ class SemanticRanker:
         except Exception as e:
             log(f"semantic ranking failed: {e}")
             return []
+    
+    def rank_weighted(self, entries: list[dict[str, Any]], query: str, k: int, 
+                      semantic_weight: float = 0.7) -> list[dict[str, Any]]:
+        """Weighted combination of semantic and keyword ranking."""
+        if not self.is_ready():
+            return rank(entries, query, k)  # fallback to keyword
+        
+        try:
+            import numpy as np
+            # Get semantic scores
+            semantic_results = self.rank(entries, query, len(entries))
+            semantic_scores = {}
+            for i, (score, entry) in enumerate(semantic_results):
+                semantic_scores[entry["id"]] = score
+            
+            # Calculate keyword scores
+            keyword_results = rank(entries, query, len(entries))
+            keyword_scores = {}
+            for i, (score, entry) in enumerate(keyword_results):
+                keyword_scores[entry["id"]] = score
+            
+            # Normalize scores
+            if semantic_scores:
+                max_semantic = max(semantic_scores.values())
+                min_semantic = min(semantic_scores.values())
+                range_semantic = max_semantic - min_semantic if max_semantic != min_semantic else 1
+                normalized_semantic = {k: (v - min_semantic) / range_semantic for k, v in semantic_scores.items()}
+            else:
+                normalized_semantic = {}
+            
+            if keyword_scores:
+                max_keyword = max(keyword_scores.values())
+                min_keyword = min(keyword_scores.values())
+                range_keyword = max_keyword - min_keyword if max_keyword != min_keyword else 1
+                normalized_keyword = {k: (v - min_keyword) / range_keyword for k, v in keyword_scores.items()}
+            else:
+                normalized_keyword = {}
+            
+            # Combine scores
+            combined_scores = []
+            for entry in entries:
+                entry_id = entry["id"]
+                semantic_score = normalized_semantic.get(entry_id, 0)
+                keyword_score = normalized_keyword.get(entry_id, 0)
+                combined = semantic_weight * semantic_score + (1 - semantic_weight) * keyword_score
+                combined_scores.append((combined, entry))
+            
+            # Sort by combined score
+            combined_scores.sort(key=lambda s: -s[0])
+            return [e for _, e in combined_scores[:k]]
+            
+        except Exception as e:
+            log(f"weighted ranking failed: {e}")
+            return rank(entries, query, k)
 
 
 # Global semantic ranker instance

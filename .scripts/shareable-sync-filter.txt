@@ -28,6 +28,9 @@
 - /.scripts/inbox-cleanup.sh
 - /.scripts/shareable-sync-private/
 
+# MCP tool gateway config contains OAuth secrets
+- /tools/mcp-tool-gateway/mcp-with-gateway.json
+
 # Templates: real internal PRDs and launch briefs
 - /Templates/Example-PRDs/
 - /Templates/Example-Launch-Briefs/
