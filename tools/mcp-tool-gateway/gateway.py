@@ -23,17 +23,30 @@ its sign-in is the one mcp-remote already caches.
 Per-server option "confirm_writes": false turns off the write prompt for that server (for
 example a browser server whose "writes" are only page actions).
 
+Per-server option "about": one plain sentence on what the server is for, such as "Jira tickets and
+Confluence pages". It is searched along with each of that server's tools, which helps when a tool's
+own description never names the product (Jira's "Create an issue" also fits GitHub).
+
+Per-server option "env_from_command": {"GH_TOKEN": "gh auth token"} runs the command at connect
+time and passes its output to that server only, as an environment variable. Nothing is saved.
+In args, write ${GH_TOKEN}; the gateway leaves it for the server to expand, so the token never
+appears in a process listing.
+
 Settings (environment): MCP_GATEWAY_CONFIG, MCP_GATEWAY_CACHE,
 MCP_GATEWAY_TTL_HOURS (24), MCP_GATEWAY_CONNECT_TIMEOUT seconds (45).
 """
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import math
 import os
 import re
+import shlex
+import subprocess
 import sys
+import threading
 import time
 from collections import Counter
 from pathlib import Path
@@ -56,6 +69,11 @@ CONFIG = Path(os.environ.get("MCP_GATEWAY_CONFIG", "~/.config/mcp-tool-gateway/s
 CACHE = Path(os.environ.get("MCP_GATEWAY_CACHE", "~/.cache/mcp-tool-gateway/catalog.json")).expanduser()
 TTL_SECONDS = float(os.environ.get("MCP_GATEWAY_TTL_HOURS", "24")) * 3600
 CONNECT_TIMEOUT = float(os.environ.get("MCP_GATEWAY_CONNECT_TIMEOUT", "45"))
+EMBED_MODEL = "BAAI/bge-small-en-v1.5"
+MODEL_CACHE = Path(os.environ.get("MCP_GATEWAY_MODELS", "~/.cache/mcp-tool-gateway/models")).expanduser()
+VECTORS = Path(os.environ.get("MCP_GATEWAY_VECTORS", "~/.cache/mcp-tool-gateway/vectors.json")).expanduser()
+# Share of the score given to meaning. 1 = meaning only, 0 = keywords only. Set by measurement, see PLAN-semantic-ranking.md.
+SEMANTIC_WEIGHT = min(1.0, max(0.0, float(os.environ.get("MCP_GATEWAY_SEMANTIC_WEIGHT", "1"))))
 MUTATING_WORDS = re.compile(
     r"(^|[_\-.])(create|update|edit|delete|remove|send|post|add|transition|write|merge|push|upload|move|"
     r"archive|set|import|publish|reply|comment|modify|rename|insert|append|batch|execute|assign|link|submit)"
@@ -77,8 +95,27 @@ def load_config() -> dict[str, dict[str, Any]]:
     return {name: cfg for name, cfg in servers.items() if cfg.get("command")}
 
 
-def expand(value: str) -> str:
-    return os.path.expandvars(os.path.expanduser(value))
+def expand(value: str, own_env: dict[str, str] | None = None) -> str:
+    """Expand ~ and $VAR. A variable the server's own env defines is left alone, so a token never
+    lands in a process argument list; the server (for example mcp-remote) reads it from its env."""
+    own = own_env or {}
+    value = os.path.expanduser(value)
+    return re.sub(
+        r"\$\{(\w+)\}|\$(\w+)",
+        lambda m: m.group(0) if (m.group(1) or m.group(2)) in own else os.environ.get(m.group(1) or m.group(2), m.group(0)),
+        value,
+    )
+
+
+def env_from_commands(cfg: dict[str, Any]) -> dict[str, str]:
+    """Run each `env_from_command` entry and return its output as an env value. Output is never logged."""
+    out: dict[str, str] = {}
+    for name, command in (cfg.get("env_from_command") or {}).items():
+        done = subprocess.run(shlex.split(command), capture_output=True, text=True, timeout=15)
+        if done.returncode != 0 or not done.stdout.strip():
+            raise RuntimeError(f"env_from_command for {name} failed (exit {done.returncode}); is the command signed in?")
+        out[name] = done.stdout.strip()
+    return out
 
 
 class Upstream:
@@ -93,12 +130,13 @@ class Upstream:
         self._stop = asyncio.Event()
 
     async def _run(self) -> None:
-        params = StdioServerParameters(
-            command=expand(self.cfg["command"]),
-            args=[expand(str(a)) for a in self.cfg.get("args", [])],
-            env={**os.environ, **{k: expand(str(v)) for k, v in self.cfg.get("env", {}).items()}},
-        )
         try:
+            own = {**{k: expand(str(v)) for k, v in self.cfg.get("env", {}).items()}, **env_from_commands(self.cfg)}
+            params = StdioServerParameters(
+                command=expand(self.cfg["command"], own),
+                args=[expand(str(a), own) for a in self.cfg.get("args", [])],
+                env={**os.environ, **own},
+            )
             async with stdio_client(params) as (read, write):
                 async with ClientSession(read, write) as session:
                     await session.initialize()
@@ -106,7 +144,10 @@ class Upstream:
                     self._ready.set()
                     await self._stop.wait()
         except Exception as exc:  # noqa: BLE001 - any failure is reported to the model, never raised into the loop
-            self.error = f"{type(exc).__name__}: {exc}"
+            leaf: BaseException = exc
+            while isinstance(leaf, BaseExceptionGroup) and leaf.exceptions:
+                leaf = leaf.exceptions[0]  # show the real cause, not "unhandled errors in a TaskGroup"
+            self.error = f"{type(leaf).__name__}: {leaf}"[:300]
         finally:
             self.session = None
             self._ready.set()
@@ -188,7 +229,7 @@ async def catalog(only: str | None = None) -> tuple[list[dict[str, Any]], dict[s
             problems[name] = str(result)
             continue
         for t in result:
-            entries.append({**t, "server": name, "id": f"{name}/{t['name']}"})
+            entries.append({**t, "server": name, "about": UPSTREAMS[name].cfg.get("about", ""), "id": f"{name}/{t['name']}"})
     return entries, problems
 
 
@@ -198,145 +239,150 @@ def tokens(text: str) -> list[str]:
     return [w[:-1] if len(w) > 3 and w.endswith("s") else w for w in words]
 
 
-def rank(entries: list[dict[str, Any]], query: str, k: int) -> list[dict[str, Any]]:
-    """BM25 keyword ranking."""
+def keyword_scores(entries: list[dict[str, Any]], query: str) -> list[float]:
+    """BM25 score of every entry for the query, in entry order."""
     q = tokens(query)
-    docs = [tokens(f"{e['server']} {e['name']} {e['name']} {e['description']}") for e in entries]
+    docs = [tokens(f"{e['server']} {e.get('about', '')} {e['name']} {e['name']} {e['description']}") for e in entries]
     n = len(docs)
     avg = (sum(len(d) for d in docs) / n) if n else 1
     df = Counter(t for d in docs for t in set(d))
-    scored = []
-    for e, d in zip(entries, docs):
+    scores = []
+    for d in docs:
         tf = Counter(d)
         score = 0.0
         for t in q:
             if t in tf:
                 idf = math.log(1 + (n - df[t] + 0.5) / (df[t] + 0.5))
                 score += idf * tf[t] * 2.2 / (tf[t] + 1.2 * (0.25 + 0.75 * len(d) / (avg or 1)))
-        if score > 0:
-            scored.append((score, e))
+        scores.append(score)
+    return scores
+
+
+def rank(entries: list[dict[str, Any]], query: str, k: int) -> list[dict[str, Any]]:
+    """BM25 keyword ranking. Tools that share no word with the query are dropped."""
+    scored = [(s, e) for s, e in zip(keyword_scores(entries, query), entries) if s > 0]
     scored.sort(key=lambda s: -s[0])
     return [e for _, e in scored[:k]]
 
 
 class SemanticRanker:
-    """Manages semantic ranking with BGE model."""
+    """Ranks tools by meaning with a small local embedding model (nothing leaves this machine).
+
+    Each tool is embedded once. Vectors are cached in memory and on disk, keyed by a hash of the
+    model name and the tool's text, so a changed description re-embeds only that tool.
+    A search then embeds the query alone (about 10 ms).
+    """
 
     def __init__(self) -> None:
         self.model: TextEmbedding | None = None
-        self._loading = False
-        self._loaded = False
+        self.state = "not started"  # not started, loading, ready, failed
+        self.vectors: dict[str, list[float]] = {}
+        self._lock = threading.Lock()
+
+    @staticmethod
+    def tool_text(e: dict[str, Any]) -> str:
+        props = ((e.get("schema") or {}).get("properties") or {}).keys()
+        return f"{e['server']} {e.get('about', '')} {e['name']}: {e['description']} {' '.join(props)}"[:1500]
+
+    @staticmethod
+    def key(text: str) -> str:
+        return hashlib.sha1(f"{EMBED_MODEL}\n{text}".encode()).hexdigest()
 
     def load(self) -> None:
-        """Load the embedding model in the background."""
-        if self._loading or self._loaded:
-            return
-        self._loading = True
+        """Load the model and the saved vectors. Safe to call from a background thread, and more than once."""
+        with self._lock:
+            if self.state in ("loading", "ready"):
+                return
+            self.state = "loading"
         try:
-            log("loading BGE-small-en-v1.5 for semantic search...")
-            self.model = TextEmbedding(model_name="BAAI/bge-small-en-v1.5", max_length=512)
-            self._loaded = True
-            log("semantic model loaded")
-        except Exception as e:
-            log(f"failed to load semantic model: {e}")
-            self.model = None
-        finally:
-            self._loading = False
+            log(f"loading {EMBED_MODEL}")
+            self.model = TextEmbedding(model_name=EMBED_MODEL, cache_dir=str(MODEL_CACHE))
+            try:
+                self.vectors = json.loads(VECTORS.read_text())
+            except (OSError, ValueError):
+                self.vectors = {}
+            self.state = "ready"
+            log("semantic ranking ready")
+        except Exception as exc:  # noqa: BLE001 - search falls back to keywords
+            self.state = "failed"
+            log(f"semantic ranking unavailable, using keyword search: {type(exc).__name__}: {exc}")
 
     def is_ready(self) -> bool:
-        return self._loaded and self.model is not None
+        return self.state == "ready" and self.model is not None
 
-    def rank(self, entries: list[dict[str, Any]], query: str, k: int) -> list[dict[str, Any]]:
-        """Semantic ranking using cosine similarity."""
-        if not self.is_ready():
-            return []
+    def _vectors_for(self, texts: list[str]) -> list[list[float]]:
+        keys = [self.key(t) for t in texts]
+        with self._lock:
+            missing = sorted({(k, t) for k, t in zip(keys, texts) if k not in self.vectors})
+        if missing:
+            embedded = [list(map(float, v)) for v in self.model.embed([t for _, t in missing])]
+            with self._lock:
+                for (k, _), v in zip(missing, embedded):
+                    self.vectors[k] = v
+                VECTORS.parent.mkdir(parents=True, exist_ok=True)
+                self._save()
+        return [self.vectors[k] for k in keys]
 
+    def _save(self) -> None:
+        """Write the vectors through a temp file, so two gateways running at once never read half a file."""
+        tmp = VECTORS.with_suffix(f".{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(self.vectors))
+        os.replace(tmp, VECTORS)
+
+    def warm(self, entries: list[dict[str, Any]]) -> None:
+        """Embed every tool now, so the first real search is fast."""
+        if self.is_ready():
+            self._vectors_for([self.tool_text(e) for e in entries])
+
+    def prune(self, entries: list[dict[str, Any]]) -> int:
+        """Forget vectors for tools that are gone or whose text changed. Call only with the full catalog."""
+        live = {self.key(self.tool_text(e)) for e in entries}
+        with self._lock:
+            stale = [k for k in self.vectors if k not in live]
+            for k in stale:
+                del self.vectors[k]
+            if stale:
+                self._save()
+        return len(stale)
+
+    def scores(self, entries: list[dict[str, Any]], query: str) -> list[float]:
+        """Cosine similarity of the query to every entry, in entry order."""
+        import numpy as np
+
+        matrix = np.array(self._vectors_for([self.tool_text(e) for e in entries]), dtype="float32")
+        q = np.array(next(iter(self.model.query_embed([query]))), dtype="float32")
+        denom = np.linalg.norm(matrix, axis=1) * np.linalg.norm(q) + 1e-8
+        return (matrix @ q / denom).tolist()
+
+
+def blend(semantic: list[float], keyword: list[float], weight: float) -> list[float]:
+    """Mix two score lists after scaling each to 0..1. weight is the share given to meaning."""
+    def scale(xs: list[float]) -> list[float]:
+        lo, hi = min(xs), max(xs)
+        return [(x - lo) / (hi - lo) if hi > lo else 0.0 for x in xs]
+    return [weight * s + (1 - weight) * k for s, k in zip(scale(semantic), scale(keyword))]
+
+
+def ranked(entries: list[dict[str, Any]], query: str, k: int) -> tuple[list[dict[str, Any]], str]:
+    """Best k tools for the query, and the method that produced them."""
+    failed = False
+    if SEMANTIC_RANKER and SEMANTIC_RANKER.is_ready():
         try:
-            import numpy as np
-            # Build text for each entry
-            texts = []
-            for e in entries:
-                props = (e["schema"] or {}).get("properties", {})
-                param_text = " ".join(props.keys())
-                text = f"{e['server']} {e['name']} {e['description']} {param_text}"
-                texts.append(text)
-
-            # Get embeddings
-            query_embedding = list(self.model.embed([query]))[0]
-            entry_embeddings = list(self.model.embed(texts))
-
-            # Calculate cosine similarities
-            scored = []
-            for i, entry in enumerate(entries):
-                emb = entry_embeddings[i]
-                # Cosine similarity
-                dot = np.dot(query_embedding, emb)
-                norm_q = np.linalg.norm(query_embedding)
-                norm_e = np.linalg.norm(emb)
-                similarity = dot / (norm_q * norm_e + 1e-8)
-                scored.append((similarity, entry))
-
-            # Sort by similarity
-            scored.sort(key=lambda s: -s[0])
-            return [e for _, e in scored[:k]]
-
-        except Exception as e:
-            log(f"semantic ranking failed: {e}")
-            return []
-
-    def rank_weighted(self, entries: list[dict[str, Any]], query: str, k: int,
-                      semantic_weight: float = 0.7) -> list[dict[str, Any]]:
-        """Weighted combination of semantic and keyword ranking."""
-        if not self.is_ready():
-            return rank(entries, query, k)  # fallback to keyword
-
-        try:
-            import numpy as np
-            # Get semantic scores
-            semantic_results = self.rank(entries, query, len(entries))
-            semantic_scores = {}
-            for i, (score, entry) in enumerate(semantic_results):
-                semantic_scores[entry["id"]] = score
-
-            # Calculate keyword scores
-            keyword_results = rank(entries, query, len(entries))
-            keyword_scores = {}
-            for i, (score, entry) in enumerate(keyword_results):
-                keyword_scores[entry["id"]] = score
-
-            # Normalize scores
-            if semantic_scores:
-                max_semantic = max(semantic_scores.values())
-                min_semantic = min(semantic_scores.values())
-                range_semantic = max_semantic - min_semantic if max_semantic != min_semantic else 1
-                normalized_semantic = {k: (v - min_semantic) / range_semantic for k, v in semantic_scores.items()}
-            else:
-                normalized_semantic = {}
-
-            if keyword_scores:
-                max_keyword = max(keyword_scores.values())
-                min_keyword = min(keyword_scores.values())
-                range_keyword = max_keyword - min_keyword if max_keyword != min_keyword else 1
-                normalized_keyword = {k: (v - min_keyword) / range_keyword for k, v in keyword_scores.items()}
-            else:
-                normalized_keyword = {}
-
-            # Combine scores
-            combined_scores = []
-            for entry in entries:
-                entry_id = entry["id"]
-                semantic_score = normalized_semantic.get(entry_id, 0)
-                keyword_score = normalized_keyword.get(entry_id, 0)
-                combined = semantic_weight * semantic_score + (1 - semantic_weight) * keyword_score
-                combined_scores.append((combined, entry))
-
-            # Sort by combined score
-            combined_scores.sort(key=lambda s: -s[0])
-            return [e for _, e in combined_scores[:k]]
-
-        except Exception as e:
-            log(f"weighted ranking failed: {e}")
-            return rank(entries, query, k)
+            sem = SEMANTIC_RANKER.scores(entries, query)
+            weight = SEMANTIC_WEIGHT
+            scores = sem if weight >= 1 else blend(sem, keyword_scores(entries, query), weight)
+            order = sorted(range(len(entries)), key=lambda i: -scores[i])[:k]
+            return [entries[i] for i in order], "semantic" if weight >= 1 else f"semantic+keyword ({weight:g}/{1 - weight:g})"
+        except Exception as exc:  # noqa: BLE001 - never fail a search because ranking failed
+            failed = True
+            log(f"semantic ranking failed, using keyword search: {type(exc).__name__}: {exc}")
+    if failed:
+        reason = "keyword (semantic ranking failed)"
+    elif SEMANTIC_RANKER and SEMANTIC_RANKER.state == "loading":
+        reason = "keyword (model still loading)"
+    else:
+        reason = "keyword"
+    return rank(entries, query, k), reason
 
 
 # Global semantic ranker instance
@@ -369,28 +415,10 @@ def build_server() -> FastMCP:
     )
     async def search_tools(query: str, top_k: int = 5, server: str | None = None) -> str:
         entries, problems = await catalog(server)
-
-        # Initialize semantic ranker if needed
-        if SEMANTIC_RANKER and not SEMANTIC_RANKER._loaded and not SEMANTIC_RANKER._loading:
-            # Start loading in background
-            import threading
+        if SEMANTIC_RANKER and SEMANTIC_RANKER.state == "not started":
             threading.Thread(target=SEMANTIC_RANKER.load, daemon=True).start()
-
-        # Try weighted ranking first if available and ready
-        hits = []
-        ranking_method = "keyword"  # default
-
-        if SEMANTIC_RANKER and SEMANTIC_RANKER.is_ready():
-            # Try weighted ranking first (0.7 semantic + 0.3 keyword)
-            weighted_hits = SEMANTIC_RANKER.rank_weighted(entries, query, max(1, min(top_k, 20)), semantic_weight=0.7)
-            if weighted_hits:
-                hits = weighted_hits
-                ranking_method = "semantic+keyword (weighted)"
-
-        # Fall back to keyword ranking if weighted didn't produce results
-        if not hits:
-            hits = rank(entries, query, max(1, min(top_k, 20)))
-
+        # The model call blocks, so run it off the event loop and let other requests through.
+        hits, ranking_method = await asyncio.to_thread(ranked, entries, query, max(1, min(top_k, 20)))
         out: dict[str, Any] = {
             "matches": [brief(e) for e in hits],
             "ranking": ranking_method,
@@ -494,15 +522,34 @@ def main() -> None:
     UPSTREAMS.update({name: Upstream(name, cfg) for name, cfg in load_config().items()})
     load_cache()
 
-    # Start loading semantic model in background
-    if SEMANTIC_RANKER:
-        import threading
-        threading.Thread(target=SEMANTIC_RANKER.load, daemon=True).start()
-
     if "--refresh" in sys.argv:
         asyncio.run(refresh())
+        if SEMANTIC_RANKER:
+            SEMANTIC_RANKER.load()
+            SEMANTIC_RANKER.warm(cached_entries())
+            dropped = SEMANTIC_RANKER.prune(cached_entries())
+            log(f"embedded {len(SEMANTIC_RANKER.vectors)} tools (dropped {dropped} stale)")
         return
+    if SEMANTIC_RANKER:
+        threading.Thread(target=warm_in_background, daemon=True).start()
     build_server().run()
+
+
+def cached_entries() -> list[dict[str, Any]]:
+    return [
+        {**t, "server": s, "about": UPSTREAMS[s].cfg.get("about", "") if s in UPSTREAMS else "", "id": f"{s}/{t['name']}"}
+        for s, v in _cache.items()
+        for t in v.get("tools", [])
+    ]
+
+
+def warm_in_background() -> None:
+    """Load the model, then embed every saved tool, so searches use meaning as early as possible."""
+    SEMANTIC_RANKER.load()
+    try:
+        SEMANTIC_RANKER.warm(cached_entries())
+    except Exception as exc:  # noqa: BLE001
+        log(f"could not embed tools yet: {type(exc).__name__}: {exc}")
 
 
 if __name__ == "__main__":

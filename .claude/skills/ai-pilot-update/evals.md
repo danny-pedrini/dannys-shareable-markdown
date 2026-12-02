@@ -224,6 +224,16 @@ Examples come from Round 1 through Week 3 and the published tabs. They illustrat
 ### O-3: Round outputs untouched
 **Pass:** at Step 7, `shasum -a 256 -c round-hashes.txt` exits 0. **Fail:** any file differs or is missing. A change by another process fails too, since the run's facts may be stale.
 **Example:** the skill consumes `provider-draft-failure-modes` outputs and never redoes them.
+**Check type:** Code
+
+```check
+Type: comparison
+Source field: `round-hashes.txt`, written at Step 1
+Target field: Every hashed round output file
+Logic: At Step 7, run `shasum -a 256 -c round-hashes.txt`. Pass only if the command exits 0; any changed or missing file is Fail.
+```
+**Source:** The no-round-folder-write constraint in `SKILL.md` and the Step 1 hash ledger.
+**Added:** 2026-11-05
 
 ## Graduation signals
 

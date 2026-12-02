@@ -4,7 +4,7 @@
 
 Evals use a **three-layer verification** approach:
 
-1. **Step-Level Evals (S-series):** Run mid-pipeline after each critical phase. The orchestrator validates output against S-eval criteria. On FAIL, the self-correction protocol fires: fix → re-validate → escalate to user if still failing. These are the **first line of defense** — catching errors before they propagate downstream.
+1. **Step-Level Evals (S-series):** Run mid-pipeline after each critical phase. An independent eval subagent judges the phase output against the S-eval criteria. On FAIL, the self-correction protocol fires: fix → re-validate → escalate to user if still failing. These are the **first line of defense** — catching errors before they propagate downstream.
 2. **End-of-Run Evals (G-series, Phase 10):** Check final artifacts — sheet tabs, `sizing_output.json`, file structure. Produces Pass/Fail per eval. These are the **safety net** — catching anything step-level evals missed, especially drift introduced during sheet construction.
 3. **Independent Trace (Phase 11):** A separate subagent audits artifacts on disk and records findings in the trace file's `gate_evidence` and `step_evals` sections. Provides independent corroboration — if Phase 10 and Phase 11 disagree, that's a signal to investigate.
 
@@ -18,16 +18,21 @@ Step-level eval results are recorded in the trace's `step_evals` array, includin
 |----|------|------|-------|-------|-------------|
 | G1 | No LLM math | Generalization | Code | 2026-06-01 | Pass (2026-06-02) |
 | G2 | No fabricated benchmarks | Generalization | Code | 2026-06-01 | Pass (2026-06-02) |
-| ~~G3~~ | ~~Complete report structure~~ | ~~Retired~~ | — | 2026-06-01 | Retired (2026-06-16) — redundant with S19 (tab structure) in sheet-only architecture |
 | G4 | Correct addressable base | Generalization | Code | 2026-06-01 | Pass (2026-06-02) |
-| ~~G5~~ | ~~Scenario ordering and transparency~~ | ~~Retired~~ | — | 2026-06-01 | Retired (2026-06-16) — redundant with S22 (scenario ordering + match) in sheet-only architecture |
 | G6 | Research gate question asked | Generalization | Code | 2026-06-01 | Pass (2026-06-02) |
 | G7 | SME assumption elicitation occurred | Generalization | Code | 2026-06-01 | Pass (2026-06-02) |
 | G8 | Human review gate evidence | Generalization | Code | 2026-06-01 | Pass (2026-06-02) |
-| ~~G9~~ | ~~Phase 9 Google Sheet built~~ | ~~Retired~~ | — | 2026-06-01 | Retired (2026-06-16) — tautological in sheet-only architecture; S19 covers tab structure |
 | G10 | All active evals scored | Generalization | Code | 2026-06-01 | N/A (2026-06-02) |
 | G11 | Impact mechanism validated | Generalization | LLM judge | 2026-06-03 | Pass (2026-06-04) |
 | G12 | sizing_context.json exists and complete | Generalization | Code | 2026-06-17 | — |
+
+## Retired Evals
+
+| ID | Name | Retired | Why |
+|---|---|---|---|
+| G3 | Complete report structure | 2026-06-16 | Redundant with S19 (tab structure) in sheet-only architecture |
+| G5 | Scenario ordering and transparency | 2026-06-16 | Redundant with S22 (scenario ordering + match) in sheet-only architecture |
+| G9 | Phase 9 Google Sheet built | 2026-06-16 | Tautological in sheet-only architecture; S19 covers tab structure |
 
 ## Step-Level Evals
 
@@ -111,7 +116,7 @@ Logic: Read Benchmarks tab via MCP read_sheet_values. For each data row, verify 
 
 ---
 
-### G3: Complete report structure
+### Legacy retired eval G3: Complete report structure
 
 **Pass:** The report contains all required sections with non-empty content: TL;DR, Problem Context, Benchmarks (with source quality summary), Hims Scale Data, Scenario Analysis (Assumptions table + Impact Summary + Calculation Detail for all 3 scenarios), Assumptions & Risks, Reducing Uncertainty (with confidence level + validation recommendation), Appendix: Sources.
 **Fail:** Any required section is missing or contains only a header with no content.
@@ -160,7 +165,7 @@ Logic:
 
 ---
 
-### G5: Scenario ordering and transparency
+### Legacy retired eval G5: Scenario ordering and transparency
 
 **Pass:** (a) For every variable factor in the Assumptions table, Low < Base < High values are in ascending order. (b) All three Calculation Detail sections (Low, Base, High) are present and contain the full factor multiplication chain.
 **Fail:** Any variable factor has Low ≥ Base or Base ≥ High (inverted ordering), OR any Calculation Detail section is missing or truncated.
@@ -255,7 +260,7 @@ Logic:
 
 ---
 
-### G9: Phase 9 Google Sheet built
+### Legacy retired eval G9: Phase 9 Google Sheet built
 
 **Pass:** The report's TL;DR section contains a Google Sheets URL (indicating the interactive model was built). The URL points to a valid spreadsheet.
 **Fail:** No Google Sheets URL appears in the report's TL;DR section, or the URL is malformed.
@@ -322,9 +327,9 @@ Fail: The Problem Context misattributes what the feature automates (e.g., claims
 
 ---
 
-## Step-Level Eval Definitions
+## Definitions: Step-Level Eval Definitions
 
-Step-level evals (S-series) run mid-pipeline as part of the self-correction loop. After each critical phase produces output, the orchestrator validates against the relevant S-evals. On FAIL: self-correct → re-validate → escalate if still failing (max 1 correction attempt per phase).
+Step-level evals (S-series) run mid-pipeline as part of the self-correction loop. After each critical phase produces output, an independent eval subagent judges the relevant S-evals. On FAIL: self-correct → re-validate → escalate if still failing (max 1 correction attempt per phase).
 
 **Conditional evals:** S1, S2, S5, S6, S24, S25, S26, and S28 only run when research is conducted (Phase 2.5 → RUN). When research is skipped, these evals are skipped and excluded from the G10 completeness check.
 

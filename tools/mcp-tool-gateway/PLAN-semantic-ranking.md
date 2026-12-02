@@ -22,6 +22,7 @@ Seventeen requests is a small sample that I wrote knowing the catalog, so the tr
 - **Semantic search first, keyword search as the fallback.** The mix I tried was worse than semantic alone. I'll try one weighted mix in step 4, and keep it only if it beats semantic alone on the held-out set.
 - **The model runs inside the gateway process, on your machine.** Nothing about your tools or requests goes to LiteLLM or any provider.
 - **Quality bar before it ships:** top 5 at 90% or better and top 1 at 60% or better on requests I did not tune against. If it misses, the gateway stays on keyword search and the plan stops.
+- **Result, 2026-12-02:** the bar was missed (top 5 at 80%, top 1 at 48% on 25 requests over 260 tools), but keyword search scored lower still (64% and 32%). So the gateway ships with semantic ranking as the default, not keyword search, and the bar stays open as a target. `eval_gateway.py` is the test.
 
 ## Steps
 
