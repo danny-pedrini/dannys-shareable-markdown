@@ -35,7 +35,6 @@ import os
 import re
 import sys
 import time
-import traceback
 from collections import Counter
 from pathlib import Path
 from typing import Any, Sequence
@@ -94,32 +93,10 @@ class Upstream:
         self._stop = asyncio.Event()
 
     async def _run(self) -> None:
-        # Build environment
-        env_vars = dict(os.environ)
-        
-        # Add static env variables from config
-        env_vars.update({k: expand(str(v)) for k, v in self.cfg.get("env", {}).items()})
-        
-        # Add dynamic env variables from commands
-        if "env_from_command" in self.cfg:
-            import subprocess
-            for env_var, cmd in self.cfg["env_from_command"].items():
-                try:
-                    result = subprocess.run(
-                        cmd, shell=True, capture_output=True, text=True, check=True
-                    )
-                    value = result.stdout.strip()
-                    # Don't log the actual token value
-                    log(f"set {env_var}=[from command] for {self.name}")
-                    env_vars[env_var] = value
-                except subprocess.CalledProcessError as e:
-                    log(f"failed to get {env_var} for {self.name}: {e}")
-                    # Don't fail the server, just skip this environment variable
-        
         params = StdioServerParameters(
             command=expand(self.cfg["command"]),
             args=[expand(str(a)) for a in self.cfg.get("args", [])],
-            env=env_vars,
+            env={**os.environ, **{k: expand(str(v)) for k, v in self.cfg.get("env", {}).items()}},
         )
         try:
             async with stdio_client(params) as (read, write):
@@ -208,31 +185,7 @@ async def catalog(only: str | None = None) -> tuple[list[dict[str, Any]], dict[s
     problems: dict[str, str] = {}
     for name, result in zip(names, results):
         if isinstance(result, Exception):
-            # Extract more useful error information
-            error_msg = str(result)
-            
-            # Handle ExceptionGroup to get the underlying exception
-            if "ExceptionGroup" in error_msg and hasattr(result, 'exceptions'):
-                # For ExceptionGroup, get the first sub-exception
-                if result.exceptions:
-                    first_exc = result.exceptions[0]
-                    error_msg = f"ExceptionGroup: {type(first_exc).__name__}: {first_exc}"
-                else:
-                    error_msg = "ExceptionGroup (no sub-exceptions)"
-            
-            # Try to extract a more specific error
-            import traceback
-            tb_lines = traceback.format_exception(type(result), result, result.__traceback__)
-            if len(tb_lines) > 1:
-                # Look for meaningful lines in traceback
-                for line in tb_lines[-5:]:  # Last 5 lines
-                    if "Error:" in line or "Exception:" in line or "failed" in line.lower():
-                        # Extract just the error part
-                        error_match = line.split(":", 2)
-                        if len(error_match) > 2:
-                            error_msg = error_match[2].strip()[:200]
-            
-            problems[name] = error_msg[:500]  # Limit length
+            problems[name] = str(result)
             continue
         for t in result:
             entries.append({**t, "server": name, "id": f"{name}/{t['name']}"})
@@ -268,12 +221,12 @@ def rank(entries: list[dict[str, Any]], query: str, k: int) -> list[dict[str, An
 
 class SemanticRanker:
     """Manages semantic ranking with BGE model."""
-    
+
     def __init__(self) -> None:
         self.model: TextEmbedding | None = None
         self._loading = False
         self._loaded = False
-        
+
     def load(self) -> None:
         """Load the embedding model in the background."""
         if self._loading or self._loaded:
@@ -289,15 +242,15 @@ class SemanticRanker:
             self.model = None
         finally:
             self._loading = False
-    
+
     def is_ready(self) -> bool:
         return self._loaded and self.model is not None
-    
+
     def rank(self, entries: list[dict[str, Any]], query: str, k: int) -> list[dict[str, Any]]:
         """Semantic ranking using cosine similarity."""
         if not self.is_ready():
             return []
-        
+
         try:
             import numpy as np
             # Build text for each entry
@@ -307,11 +260,11 @@ class SemanticRanker:
                 param_text = " ".join(props.keys())
                 text = f"{e['server']} {e['name']} {e['description']} {param_text}"
                 texts.append(text)
-            
+
             # Get embeddings
             query_embedding = list(self.model.embed([query]))[0]
             entry_embeddings = list(self.model.embed(texts))
-            
+
             # Calculate cosine similarities
             scored = []
             for i, entry in enumerate(entries):
@@ -322,21 +275,21 @@ class SemanticRanker:
                 norm_e = np.linalg.norm(emb)
                 similarity = dot / (norm_q * norm_e + 1e-8)
                 scored.append((similarity, entry))
-            
+
             # Sort by similarity
             scored.sort(key=lambda s: -s[0])
             return [e for _, e in scored[:k]]
-            
+
         except Exception as e:
             log(f"semantic ranking failed: {e}")
             return []
-    
-    def rank_weighted(self, entries: list[dict[str, Any]], query: str, k: int, 
+
+    def rank_weighted(self, entries: list[dict[str, Any]], query: str, k: int,
                       semantic_weight: float = 0.7) -> list[dict[str, Any]]:
         """Weighted combination of semantic and keyword ranking."""
         if not self.is_ready():
             return rank(entries, query, k)  # fallback to keyword
-        
+
         try:
             import numpy as np
             # Get semantic scores
@@ -344,13 +297,13 @@ class SemanticRanker:
             semantic_scores = {}
             for i, (score, entry) in enumerate(semantic_results):
                 semantic_scores[entry["id"]] = score
-            
+
             # Calculate keyword scores
             keyword_results = rank(entries, query, len(entries))
             keyword_scores = {}
             for i, (score, entry) in enumerate(keyword_results):
                 keyword_scores[entry["id"]] = score
-            
+
             # Normalize scores
             if semantic_scores:
                 max_semantic = max(semantic_scores.values())
@@ -359,7 +312,7 @@ class SemanticRanker:
                 normalized_semantic = {k: (v - min_semantic) / range_semantic for k, v in semantic_scores.items()}
             else:
                 normalized_semantic = {}
-            
+
             if keyword_scores:
                 max_keyword = max(keyword_scores.values())
                 min_keyword = min(keyword_scores.values())
@@ -367,7 +320,7 @@ class SemanticRanker:
                 normalized_keyword = {k: (v - min_keyword) / range_keyword for k, v in keyword_scores.items()}
             else:
                 normalized_keyword = {}
-            
+
             # Combine scores
             combined_scores = []
             for entry in entries:
@@ -376,11 +329,11 @@ class SemanticRanker:
                 keyword_score = normalized_keyword.get(entry_id, 0)
                 combined = semantic_weight * semantic_score + (1 - semantic_weight) * keyword_score
                 combined_scores.append((combined, entry))
-            
+
             # Sort by combined score
             combined_scores.sort(key=lambda s: -s[0])
             return [e for _, e in combined_scores[:k]]
-            
+
         except Exception as e:
             log(f"weighted ranking failed: {e}")
             return rank(entries, query, k)
@@ -416,27 +369,28 @@ def build_server() -> FastMCP:
     )
     async def search_tools(query: str, top_k: int = 5, server: str | None = None) -> str:
         entries, problems = await catalog(server)
-        
+
         # Initialize semantic ranker if needed
         if SEMANTIC_RANKER and not SEMANTIC_RANKER._loaded and not SEMANTIC_RANKER._loading:
             # Start loading in background
             import threading
             threading.Thread(target=SEMANTIC_RANKER.load, daemon=True).start()
-        
-        # Try semantic ranking first if available and ready
+
+        # Try weighted ranking first if available and ready
         hits = []
         ranking_method = "keyword"  # default
-        
+
         if SEMANTIC_RANKER and SEMANTIC_RANKER.is_ready():
-            semantic_hits = SEMANTIC_RANKER.rank(entries, query, max(1, min(top_k, 20)))
-            if semantic_hits:
-                hits = semantic_hits
-                ranking_method = "semantic"
-        
-        # Fall back to keyword ranking if semantic didn't produce results
+            # Try weighted ranking first (0.7 semantic + 0.3 keyword)
+            weighted_hits = SEMANTIC_RANKER.rank_weighted(entries, query, max(1, min(top_k, 20)), semantic_weight=0.7)
+            if weighted_hits:
+                hits = weighted_hits
+                ranking_method = "semantic+keyword (weighted)"
+
+        # Fall back to keyword ranking if weighted didn't produce results
         if not hits:
             hits = rank(entries, query, max(1, min(top_k, 20)))
-        
+
         out: dict[str, Any] = {
             "matches": [brief(e) for e in hits],
             "ranking": ranking_method,
@@ -539,12 +493,12 @@ def main() -> None:
         return
     UPSTREAMS.update({name: Upstream(name, cfg) for name, cfg in load_config().items()})
     load_cache()
-    
+
     # Start loading semantic model in background
     if SEMANTIC_RANKER:
         import threading
         threading.Thread(target=SEMANTIC_RANKER.load, daemon=True).start()
-    
+
     if "--refresh" in sys.argv:
         asyncio.run(refresh())
         return

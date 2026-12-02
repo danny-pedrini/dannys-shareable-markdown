@@ -1,0 +1,97 @@
+{
+  "inputs": [],
+  "servers": {
+    "gateway": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--script",
+        "/Users/dpedrini/Projects/dannys-pm-workspace-care/tools/mcp-tool-gateway/gateway.py"
+      ]
+    },
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/"
+    },
+    "bigquery": {
+      "type": "stdio",
+      "command": "/Users/dpedrini/.local/bin/toolbox",
+      "args": ["--stdio", "--prebuilt", "bigquery"],
+      "env": {
+        "BIGQUERY_PROJECT": "YOUR_PROJECT_HERE",
+        "BIGQUERY_READONLY": "true"
+      }
+    },
+    "looker": {
+      "type": "stdio",
+      "command": "/Users/dpedrini/.local/bin/toolbox",
+      "args": [
+        "--stdio",
+        "--prebuilt",
+        "looker"
+      ],
+      "env": {
+        "LOOKER_BASE_URL": "YOUR_LOOKER_URL_HERE",
+        "LOOKER_CLIENT_ID": "YOUR_CLIENT_ID_HERE",
+        "LOOKER_CLIENT_SECRET": "YOUR_CLIENT_SECRET_HERE",
+        "LOOKER_VERIFY_SSL": "true"
+      }
+    },
+    "chrome-devtools": {
+      "type": "stdio",
+      "command": "/usr/local/bin/npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@latest"
+      ]
+    },
+    "code-explorer": {
+      "type": "stdio",
+      "command": "/usr/local/bin/npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://explorer.prod.aet.himshers.com/mcp",
+        "3119",
+        "--host",
+        "localhost",
+        "--static-oauth-client-info",
+        "YOUR_OAUTH_CLIENT_INFO_BASE64_HERE"
+      ]
+    },
+    "google-workspace-danny": {
+      "type": "stdio",
+      "command": "/usr/local/bin/npx",
+      "args": [
+        "mcp-google-workspace"
+      ],
+      "env": {
+        "GOOGLE_OAUTH_CLIENT_ID": "YOUR_CLIENT_ID_HERE",
+        "GOOGLE_OAUTH_CLIENT_SECRET": "YOUR_CLIENT_SECRET_HERE"
+      }
+    },
+    "atlassian-hh": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://teamwork-graph.prod.aet.cloud.atlassian.com/universal/mcp"
+      ]
+    },
+    "airtable": {
+      "type": "stdio",
+      "command": "/Users/dpedrini/.local/bin/airtable-mcp"
+    },
+    "slack": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://teamwork-graph.prod.aet.cloud.atlassian.com/universal/mcp"
+      ]
+    }
+  }
+}
