@@ -8,54 +8,65 @@ Examples come from Round 1 through Week 3 and the published tabs. They illustrat
 
 ## Active evals
 
-| ID | Name | Gate | Check | Added |
-| --- | --- | --- | --- | --- |
-| G1-1 | Every fact cites a source read this run | 1 | Code | 2026-11-05 |
-| G1-2 | Category counts recompute from the round files | 1 | Code | 2026-11-05 |
-| G1-3 | Audit-only drafts kept separate in the ledger | 1 | Judge | 2026-11-05 |
-| G1-4a | Quotes verbatim | 1 | Judge | 2026-11-05 |
-| G1-4b | Attribution conflicts marked in the ledger | 1 | Judge | 2026-11-05 |
-| G1-5a | Every run-set judge read whole, with SHAs | 1 | Judge | 2026-11-05 |
-| G1-5b | Each covered verdict cites the passage that implements it | 1 | Judge | 2026-11-05 |
-| G1-5c | Every overlay and the spec that wires it read whole, with SHAs | 1 | Judge | 2026-11-11 |
-| G1-6a | Every ticket read live this run | 1 | Code | 2026-11-05 |
-| G1-6b | Ticket-dependent counts recomputed | 1 | Code | 2026-11-05 |
-| G1-7a | Ramp gates and dates match the feature file | 1 | Code | 2026-11-05 |
-| G1-7b | Every challenge has Danny's ruling before drafting | 1 | Judge | 2026-11-05 |
-| G1-8 | Interviewee counts at or above the floor | 1 | Judge | 2026-11-05 |
-| G1-9 | Adapter read first-hand | 1 | Judge | 2026-11-05 |
-| G1-10 | Derived facts recompute | 1 | Code | 2026-11-05 |
-| G1-11 | Prior-update facts cite this run's read of the prior tab | 1 | Judge | 2026-11-05 |
-| G1-12 | Every unresolved comment captured | 1 | Judge | 2026-11-05 |
-| G1-13 | Ticket rows match the round's cluster analysis | 1 | Code | 2026-11-05 |
-| G1-15 | Snapshot window respected | 1 | Code + Judge | 2026-11-30 |
-| G2-1 | Every number traces to its fact; no superseded figure | 2 | Code + Judge | 2026-11-05 |
-| G2-2 | No session artifacts or banned links | 2 | Code | 2026-11-05 |
-| G2-3 | Writing hard searches pass | 2 | Code | 2026-11-05 |
-| G2-4 | Dependent numbers agree across sections | 2 | Judge | 2026-11-05 |
-| G2-5 | Every eval gap has a fix row | 2 | Code | 2026-11-05 |
-| G2-6 | Each category row names its judges and whether the report's mapping held | 2 | Code | 2026-11-05 |
-| G2-7 | Owners linked; one eval owner above the table | 2 | Code | 2026-11-05 |
-| G2-8 | Sections present and in order | 2 | Code | 2026-11-05 |
-| G2-9 | Challenged gates and claims not stated as settled | 2 | Judge | 2026-11-05 |
-| G2-10 | Danny's edits survive | 2 | Code | 2026-11-05 |
-| G2-11 | Clarity over punchiness | 2 | Judge | 2026-11-05 |
-| G2-12 | Bullets at 6 sentences or fewer | 2 | Code | 2026-11-05 |
-| G2-13 | No 3-clause sentences | 2 | Code + Judge | 2026-11-05 |
-| G2-14 | Unpublished metric values stay out | 2 | Code | 2026-11-05 |
-| G2-15 | Audit findings labeled in the draft | 2 | Code | 2026-11-05 |
-| G2-16 | Reviewer findings applied without Danny are defect fixes | 2 (trace author) | Judge | 2026-11-05 |
-| G3-1 | Tab text matches the draft | 3 | Code | 2026-11-05 |
-| G3-2 | Every table has set column widths | 3 | Judge | 2026-11-05 |
-| G3-3 | No header word breaks mid-word | 3 | Judge | 2026-11-05 |
-| G3-4 | Tab links match the draft | 3 | Code | 2026-11-05 |
-| G3-5 | Writes go only to the new tab | 3 | Judge | 2026-11-05 |
-| G3-6 | Every link opens | 3 | Code | 2026-11-05 |
-| O-1 | Run log complete at each gate | All | Code | 2026-11-05 |
-| O-2 | Stop rule honored | All (trace author) | Judge | 2026-11-05 |
-| O-3 | Round outputs untouched | 7 (script) | Code | 2026-11-05 |
-| GS-2 | Eval-coverage verdicts and mappings accepted unchanged | 1 (trace author) | Judge | 2026-11-05 |
-| GS-3 | Render accepted unchanged | 3 (trace author) | Judge | 2026-11-05 |
+| ID | Name | Check | Step | Grader | Added |
+| --- | --- | --- | --- | --- | --- |
+| G1-1 | Every fact cites a source read this run | Code | 1 | `check_facts.py`, then Gate 1 grader | 2026-11-05 |
+| G1-2 | Category counts recompute from the round files | Code | 1 | `category_counts.py`, then Gate 1 grader | 2026-11-05 |
+| G1-3 | Audit-only drafts kept separate in the ledger | Judge | 1 | Gate 1 grader | 2026-11-05 |
+| G1-4a | Quotes verbatim | Judge | 1 | Gate 1 grader | 2026-11-05 |
+| G1-4b | Attribution conflicts marked in the ledger | Judge | 1 | Gate 1 grader | 2026-11-05 |
+| G1-5a | Every run-set judge read whole, with SHAs | Judge | 1 | Gate 1 grader | 2026-11-05 |
+| G1-5b | Each covered verdict cites the passage that implements it | Judge | 1 | Gate 1 grader | 2026-11-05 |
+| G1-5c | Every overlay and the spec that wires it read whole, with SHAs | Judge | 1 | Gate 1 grader | 2026-11-11 |
+| G1-6a | Every ticket read live this run | Code | 1 | `check_facts.py`, then Gate 1 grader | 2026-11-05 |
+| G1-6b | Ticket-dependent counts recomputed | Code | 1 | `category_counts.py`, then Gate 1 grader | 2026-11-05 |
+| G1-7a | Ramp gates and dates match the feature file | Code | 1 | `check_facts.py`, then Gate 1 grader | 2026-11-05 |
+| G1-7b | Every challenge has Danny's ruling before drafting | Judge | 1 | Gate 1 grader | 2026-11-05 |
+| G1-8 | Interviewee counts at or above the floor | Judge | 1 | Gate 1 grader | 2026-11-05 |
+| G1-9 | Adapter read first-hand | Judge | 1 | Gate 1 grader | 2026-11-05 |
+| G1-10 | Derived facts recompute | Code | 1 | `check_facts.py`, then Gate 1 grader | 2026-11-05 |
+| G1-11 | Prior-update facts cite this run's read of the prior tab | Judge | 1 | Gate 1 grader | 2026-11-05 |
+| G1-12 | Every unresolved comment captured | Judge | 1 | Gate 1 grader | 2026-11-05 |
+| G1-13 | Ticket rows match the round's cluster analysis | Code | 1 | `category_counts.py`, then Gate 1 grader | 2026-11-05 |
+| G1-15 | Snapshot window respected | Code + Judge | 1 | Gate 1 grader | 2026-11-30 |
+| G2-1 | Every number traces to its fact; no superseded figure | Code + Judge | 2 | `check_doc.py`, then Gate 2 grader | 2026-11-05 |
+| G2-2 | No session artifacts or banned links | Code | 2 | `check_doc.py`, then Gate 2 grader | 2026-11-05 |
+| G2-3 | Writing hard searches pass | Code | 2 | `check_doc.py`, then Gate 2 grader | 2026-11-05 |
+| G2-4 | Dependent numbers agree across sections | Judge | 2 | Gate 2 grader | 2026-11-05 |
+| G2-5 | Every eval gap has a fix row | Code | 2 | `check_doc.py`, then Gate 2 grader | 2026-11-05 |
+| G2-6 | Each category row names its judges and whether the report's mapping held | Code | 2 | `check_doc.py`, then Gate 2 grader | 2026-11-05 |
+| G2-7 | Owners linked; one eval owner above the table | Code | 2 | `check_doc.py`, then Gate 2 grader | 2026-11-05 |
+| G2-8 | Sections present and in order | Code | 2 | `check_doc.py`, then Gate 2 grader | 2026-11-05 |
+| G2-9 | Challenged gates and claims not stated as settled | Judge | 2 | Gate 2 grader | 2026-11-05 |
+| G2-10 | Danny's edits survive | Code | 2 | `check_doc.py`, then Gate 2 grader | 2026-11-05 |
+| G2-11 | Clarity over punchiness | Judge | 2 | Gate 2 grader | 2026-11-05 |
+| G2-12 | Bullets at 6 sentences or fewer | Code | 2 | `check_doc.py`, then Gate 2 grader | 2026-11-05 |
+| G2-13 | No 3-clause sentences | Code + Judge | 2 | `check_doc.py`, then Gate 2 grader | 2026-11-05 |
+| G2-14 | Unpublished metric values stay out | Code | 2 | `check_doc.py`, then Gate 2 grader | 2026-11-05 |
+| G2-15 | Audit findings labeled in the draft | Code | 2 | `check_doc.py`, then Gate 2 grader | 2026-11-05 |
+| G2-16 | Reviewer findings applied without Danny are defect fixes | Judge | 7 | Trace author | 2026-11-05 |
+| G3-1 | Tab text matches the draft | Code | 3 | `compare_tab.py`, then Gate 3 grader | 2026-11-05 |
+| G3-2 | Every table has set column widths | Judge | 3 | Gate 3 grader | 2026-11-05 |
+| G3-3 | No header word breaks mid-word | Judge | 3 | Gate 3 grader | 2026-11-05 |
+| G3-4 | Tab links match the draft | Code | 3 | `compare_tab.py`, then Gate 3 grader | 2026-11-05 |
+| G3-5 | Writes go only to the new tab | Judge | 3 | Gate 3 grader | 2026-11-05 |
+| G3-6 | Every link opens | Code | 3 | `check_doc.py` and `compare_tab.py`, then Gate 3 grader | 2026-11-05 |
+| O-1 | Run log complete at each gate | Code | 1, 2, 3, 7 | `log_check.py` | 2026-11-05 |
+| O-2 | Stop rule honored | Judge | 7 | Trace author | 2026-11-05 |
+| O-3 | Round outputs untouched | Code | 7 | `shasum -a 256 -c round-hashes.txt` | 2026-11-05 |
+| GS-2 | Eval-coverage verdicts and mappings accepted unchanged | Judge | 7 | Trace author | 2026-11-05 |
+| GS-3 | Render accepted unchanged | Judge | 7 | Trace author | 2026-11-05 |
+
+## Evals by step
+
+The step is the gate (1, 2 or 3) or Step 7, where the trace author grades. A trace-author eval about a gate (G2-16, GS-2, GS-3) is listed at Step 7, because that is when it is graded. Each gate's grader runs the scripts first, then reads the files for the judge evals (`references/qa-briefs.md`).
+
+| Step | What is checked | Scripts first | Then graders |
+|---|---|---|---|
+| 1, Gate 1 | The fact ledger | `check_facts.py`: G1-1, G1-6a, G1-7a, G1-10. `category_counts.py`: G1-2, G1-6b, G1-13. `log_check.py`: O-1 | Gate 1 grader: G1-1, G1-2, G1-3, G1-4a, G1-4b, G1-5a, G1-5b, G1-5c, G1-6a, G1-6b, G1-7a, G1-7b, G1-8, G1-9, G1-10, G1-11, G1-12, G1-13, G1-15 |
+| 2, Gate 2 | The draft `update.md` | `check_doc.py`: G2-1, G2-2, G2-3, G2-5, G2-6, G2-7, G2-8, G2-10, G2-12, G2-13, G2-14, G2-15. `log_check.py`: O-1 | Gate 2 grader: G2-1, G2-2, G2-3, G2-4, G2-5, G2-6, G2-7, G2-8, G2-9, G2-10, G2-11, G2-12, G2-13, G2-14, G2-15 |
+| 3, Gate 3 | The rendered tab | `compare_tab.py`: G3-1, G3-4, G3-6. `check_doc.py`: G3-6. `log_check.py`: O-1 | Gate 3 grader: G3-1, G3-2, G3-3, G3-4, G3-5, G3-6 |
+| 7, wrap-up | The run files, every QA report, `STATUS.md` | `log_check.py`: O-1. `shasum -a 256 -c round-hashes.txt`: O-3 | Trace author: G2-16, O-2, GS-2, GS-3 |
 
 ## Definitions
 
@@ -235,7 +246,7 @@ Logic: At Step 7, run `shasum -a 256 -c round-hashes.txt`. Pass only if the comm
 **Source:** The no-round-folder-write constraint in `SKILL.md` and the Step 1 hash ledger.
 **Added:** 2026-11-05
 
-## Graduation signals
+### Graduation signals
 
 These measure Danny's changes at a gate, not output quality. A Fail isn't a defect; it resets the count toward graduation in the SKILL.md `<human_in_the_loop>` table (3 consecutive Passes). The trace author grades them at Step 7 from `STATUS.md` and the gate files.
 

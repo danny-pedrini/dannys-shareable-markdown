@@ -14,17 +14,52 @@ Step-level eval results are recorded in the trace's `step_evals` array, includin
 
 ## Active Evals
 
-| ID | Name | Type | Check | Added | Last Result |
-|----|------|------|-------|-------|-------------|
-| G1 | No LLM math | Generalization | Code | 2026-06-01 | Pass (2026-06-02) |
-| G2 | No fabricated benchmarks | Generalization | Code | 2026-06-01 | Pass (2026-06-02) |
-| G4 | Correct addressable base | Generalization | Code | 2026-06-01 | Pass (2026-06-02) |
-| G6 | Research gate question asked | Generalization | Code | 2026-06-01 | Pass (2026-06-02) |
-| G7 | SME assumption elicitation occurred | Generalization | Code | 2026-06-01 | Pass (2026-06-02) |
-| G8 | Human review gate evidence | Generalization | Code | 2026-06-01 | Pass (2026-06-02) |
-| G10 | All active evals scored | Generalization | Code | 2026-06-01 | N/A (2026-06-02) |
-| G11 | Impact mechanism validated | Generalization | LLM judge | 2026-06-03 | Pass (2026-06-04) |
-| G12 | sizing_context.json exists and complete | Generalization | Code | 2026-06-17 | — |
+| ID | Name | Type | Check | Step | Grader | Added | Last Result |
+|----|------|------|-------|------|--------|-------|-------------|
+| G1 | No LLM math | Generalization | Code | 10 | Orchestrator, then trace subagent (Phase 11) | 2026-06-01 | Pass (2026-06-02) |
+| G2 | No fabricated benchmarks | Generalization | Code | 10 | Orchestrator | 2026-06-01 | Pass (2026-06-02) |
+| G4 | Correct addressable base | Generalization | Code | 10 | Orchestrator | 2026-06-01 | Pass (2026-06-02) |
+| G6 | Research gate question asked | Generalization | Code | 10 | Orchestrator, then trace subagent (Phase 11) | 2026-06-01 | Pass (2026-06-02) |
+| G7 | SME assumption elicitation occurred | Generalization | Code | 10 | Orchestrator, then trace subagent (Phase 11) | 2026-06-01 | Pass (2026-06-02) |
+| G8 | Human review gate evidence | Generalization | Code | 10 | Orchestrator, then trace subagent (Phase 11) | 2026-06-01 | Pass (2026-06-02) |
+| G10 | All active evals scored | Generalization | Code | 10 | Orchestrator | 2026-06-01 | N/A (2026-06-02) |
+| G11 | Impact mechanism validated | Generalization | LLM judge | 10 | Orchestrator | 2026-06-03 | Pass (2026-06-04) |
+| G12 | sizing_context.json exists and complete | Generalization | Code | 10 | Orchestrator | 2026-06-17 | — |
+
+### Step-Level Evals
+
+Step-level evals run mid-pipeline after each critical phase. On FAIL, the self-correction protocol fires before escalating to the user. Results are recorded in the trace's `step_evals` array.
+
+| ID | Name | Type | Check | Step | Grader | Added | Last Result |
+|----|------|------|-------|------|--------|-------|-------------|
+| S1 | Research output schema validity | Generalization | Code | 3 | Eval subagent | 2026-06-15 | — |
+| S2 | Research quote-value alignment | Generalization | Code | 3 | Eval subagent | 2026-06-15 | — |
+| S3 | Scale data schema and completeness | Generalization | Code | 4 | Eval subagent | 2026-06-15 | — |
+| S4 | Scale data range reasonableness | Generalization | Code | 4 | Eval subagent | 2026-06-15 | — |
+| S5 | Extraction completeness and traceability | Generalization | Code | 5 | Eval subagent | 2026-06-15 | — |
+| S6 | Extraction accuracy — value-in-quote | Generalization | Code | 5 | Eval subagent | 2026-06-15 | — |
+| S7 | Quality Gate Validator output integrity | Generalization | Code | 5.5 | Eval subagent | 2026-06-15 | — |
+| S8 | Quality Gate — zero blocking failures | Generalization | Code | 5.5 | Eval subagent | 2026-06-15 | — |
+| S9 | Calculator input schema validity | Generalization | Code | 7.1 | Eval subagent | 2026-06-15 | — |
+| S10 | Factor independence (no double-counting) | Generalization | LLM judge | 7.1 | Eval subagent | 2026-06-15 | — |
+| S13 | Assumption and SME attribution tags | Generalization | Code | 8 | Eval subagent | 2026-06-15 | — |
+| S14 | Scenarios cells are formulas (not static) | Generalization | Code | 8 | Eval subagent | 2026-06-15 | — |
+| S15 | Scenarios formula column references correct | Generalization | Code | 8 | Eval subagent | 2026-06-15 | — |
+| S16 | Scenarios Base matches calculator output | Generalization | Code | 8 | Eval subagent | 2026-06-15 | — |
+| S17 | Factor row order matches sizing_input.json | Generalization | Code | 8 | Eval subagent | 2026-06-15 | — |
+| S18 | Editable cells have yellow highlighting | Generalization | Code | 8 | Eval subagent | 2026-06-15 | — |
+| S19 | Tab structure matches specification | Generalization | Code | 8 | Eval subagent | 2026-06-15 | — |
+| S20 | Constants have blank Low/High columns | Generalization | Code | 8 | Eval subagent | 2026-06-15 | — |
+| S21 | README labels + B6/B7/B8 accuracy | Generalization | Code | 8 | Eval subagent | 2026-06-15 | — |
+| S22 | All 3 scenarios computed, ordered, match calc | Generalization | Code | 8 | Eval subagent | 2026-06-15 | — |
+| S23 | Canonical source compliance | Generalization | Code | 4 | Eval subagent | 2026-06-16 | — |
+| S24 | Quote-in-chunk verification | Generalization | Code | 3 | Eval subagent | 2026-06-16 | — |
+| S25 | Extraction coverage (benchmark count reconciliation) | Generalization | Code | 5 | Eval subagent | 2026-06-16 | — |
+| S26 | Improvement type consistency | Generalization | Code | 5 | Eval subagent | 2026-06-16 | — |
+| S27 | MCP read completeness (row/column count) | Generalization | Code | 4 | Eval subagent | 2026-06-17 | — |
+| S28 | Research query quality | Generalization | Code | 3 | Eval subagent | 2026-06-17 | — |
+| S29 | Benchmarks/SME tab column structure | Generalization | Code | 8 | Eval subagent | 2026-06-17 | — |
+| S30 | Shareable link generated | Generalization | Code | 8 | Eval subagent | 2026-06-17 | — |
 
 ## Retired Evals
 
@@ -33,43 +68,24 @@ Step-level eval results are recorded in the trace's `step_evals` array, includin
 | G3 | Complete report structure | 2026-06-16 | Redundant with S19 (tab structure) in sheet-only architecture |
 | G5 | Scenario ordering and transparency | 2026-06-16 | Redundant with S22 (scenario ordering + match) in sheet-only architecture |
 | G9 | Phase 9 Google Sheet built | 2026-06-16 | Tautological in sheet-only architecture; S19 covers tab structure |
+| S11 | Report structural completeness | 2026-06-16 | Report eliminated; S19 covers sheet tab structure, S21 covers README rows |
+| S12 | Report-calculator number consistency | 2026-06-16 | Report eliminated; S16 + S22 cover sheet-calculator number consistency |
 
-## Step-Level Evals
+## Evals by step
 
-Step-level evals run mid-pipeline after each critical phase. On FAIL, the self-correction protocol fires before escalating to the user. Results are recorded in the trace's `step_evals` array.
+The step is the phase number in `SKILL.md` (Phase-to-Eval Mapping). Each phase's evals run in a fresh eval subagent right after that phase, before the next phase starts. There are no scripts; every check is an MCP read or a read of the artifacts in `$ARTIFACT_DIR`. Phase 10 runs the G-series once on the final state.
 
-| ID | Phase | Name | Type | Check | Added | Last Result |
-|----|-------|------|------|-------|-------|-------------|
-| S1 | 3 | Research output schema validity | Generalization | Code | 2026-06-15 | — |
-| S2 | 3 | Research quote-value alignment | Generalization | Code | 2026-06-15 | — |
-| S3 | 4 | Scale data schema and completeness | Generalization | Code | 2026-06-15 | — |
-| S4 | 4 | Scale data range reasonableness | Generalization | Code | 2026-06-15 | — |
-| S5 | 5 | Extraction completeness and traceability | Generalization | Code | 2026-06-15 | — |
-| S6 | 5 | Extraction accuracy — value-in-quote | Generalization | Code | 2026-06-15 | — |
-| S7 | 5.5 | Quality Gate Validator output integrity | Generalization | Code | 2026-06-15 | — |
-| S8 | 5.5 | Quality Gate — zero blocking failures | Generalization | Code | 2026-06-15 | — |
-| S9 | 7.1 | Calculator input schema validity | Generalization | Code | 2026-06-15 | — |
-| S10 | 7.1 | Factor independence (no double-counting) | Generalization | LLM judge | 2026-06-15 | — |
-| ~~S11~~ | ~~8~~ | ~~Report structural completeness~~ | ~~Retired~~ | — | 2026-06-15 | Retired (2026-06-16) — report eliminated; S19 covers sheet tab structure, S21 covers README rows |
-| ~~S12~~ | ~~8~~ | ~~Report-calculator number consistency~~ | ~~Retired~~ | — | 2026-06-15 | Retired (2026-06-16) — report eliminated; S16 + S22 cover sheet-calculator number consistency |
-| S13 | 8 | Assumption and SME attribution tags | Generalization | Code | 2026-06-15 | — |
-| S14 | 8 | Scenarios cells are formulas (not static) | Generalization | Code | 2026-06-15 | — |
-| S15 | 8 | Scenarios formula column references correct | Generalization | Code | 2026-06-15 | — |
-| S16 | 8 | Scenarios Base matches calculator output | Generalization | Code | 2026-06-15 | — |
-| S17 | 8 | Factor row order matches sizing_input.json | Generalization | Code | 2026-06-15 | — |
-| S18 | 8 | Editable cells have yellow highlighting | Generalization | Code | 2026-06-15 | — |
-| S19 | 8 | Tab structure matches specification | Generalization | Code | 2026-06-15 | — |
-| S20 | 8 | Constants have blank Low/High columns | Generalization | Code | 2026-06-15 | — |
-| S21 | 8 | README labels + B6/B7/B8 accuracy | Generalization | Code | 2026-06-15 | — |
-| S22 | 8 | All 3 scenarios computed, ordered, match calc | Generalization | Code | 2026-06-15 | — |
-| S23 | 4 | Canonical source compliance | Generalization | Code | 2026-06-16 | — |
-| S24 | 3 | Quote-in-chunk verification | Generalization | Code | 2026-06-16 | — |
-| S25 | 5 | Extraction coverage (benchmark count reconciliation) | Generalization | Code | 2026-06-16 | — |
-| S26 | 5 | Improvement type consistency | Generalization | Code | 2026-06-16 | — |
-| S27 | 4 | MCP read completeness (row/column count) | Generalization | Code | 2026-06-17 | — |
-| S28 | 3 | Research query quality | Generalization | Code | 2026-06-17 | — |
-| S29 | 8 | Benchmarks/SME tab column structure | Generalization | Code | 2026-06-17 | — |
-| S30 | 8 | Shareable link generated | Generalization | Code | 2026-06-17 | — |
+| Step | What is checked | Scripts first | Then graders |
+|---|---|---|---|
+| 3, after Research | Research Agent output, chunk files, generated queries | none | Eval subagent: S1, S2, S24, S28 |
+| 4, after Scale Data | Scale Data Agent output, canonical source rules | none | Eval subagent: S3, S4, S23, S27 |
+| 5, after Extraction | `extracted_benchmarks.json`, `extraction_drops.json`, Research Agent output | none | Eval subagent: S5, S6, S25, S26 |
+| 5.5, after Quality Gate | Quality Gate Validator output | none | Eval subagent: S7, S8 |
+| 7.1, before the calculator | `sizing_input.json` | none | Eval subagent: S9, S10 |
+| 8, after the sheet build | The built spreadsheet, `sizing_input.json`, `sizing_output.json`, `sizing_context.json` | none | Eval subagent: S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S29, S30 |
+| 10, Run evals | The final sheet and `$ARTIFACT_DIR` artifacts | none | Orchestrator: G1, G2, G4, G6, G7, G8, G10, G11, G12. The Phase 11 trace subagent then corroborates G1, G6, G7 and G8 |
+
+S1, S2, S5, S6, S24, S25, S26 and S28 run only when research ran (Phase 2.5 gate = RUN). When research is skipped they are skipped and excluded from G10's completeness check.
 
 ## Definitions
 
@@ -607,7 +623,7 @@ Fail: A variable factor duplicates a constraint already embedded in a constant's
 
 ---
 
-### S11: Report structural completeness
+### Legacy retired eval S11: Report structural completeness
 
 **Phase:** 8 (Report Synthesis)
 **Pass:** Report contains all required `##` sections with non-empty content: TL;DR, Problem Context, Benchmarks (with Source Quality summary line), Hims Scale Data, Scenario Analysis (with Assumptions table + Impact Summary + Calculation Detail for all 3 scenarios), Assumptions & Risks, Reducing Uncertainty (with confidence level + validation recommendation), Appendix: Sources. If SME-Sourced Assumptions section exists, it has either a populated table or explicit "No SME inputs" statement.
@@ -635,7 +651,7 @@ Logic:
 
 ---
 
-### S12: Report-calculator number consistency
+### Legacy retired eval S12: Report-calculator number consistency
 
 **Phase:** 8 (Report Synthesis)
 **Pass:** Every dollar figure, percentage, and per-unit value in the report's TL;DR, Scenario Analysis, and Hims Scale Data sections matches a value in `sizing_output.json` (within 0.5% rounding tolerance) OR is immediately preceded by a cited raw data source.

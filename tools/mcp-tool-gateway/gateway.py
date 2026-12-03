@@ -86,6 +86,21 @@ def log(message: str) -> None:
     print(f"[mcp-tool-gateway] {message}", file=sys.stderr, flush=True)
 
 
+# An app started from the Dock or by Cursor can have a bare PATH with no npx, gh or uv. Add the usual
+# folders after whatever it has, plus any in MCP_GATEWAY_EXTRA_PATH (colon separated).
+EXTRA_PATH = [
+    *filter(None, os.environ.get("MCP_GATEWAY_EXTRA_PATH", "").split(":")),
+    "~/.local/bin", "/opt/homebrew/bin", "/usr/local/bin", "~/.cargo/bin",
+]
+
+
+def launch_env(extra: dict[str, str] | None = None) -> dict[str, str]:
+    """Environment for a server or helper command: ours, plus the usual tool folders on PATH."""
+    have = os.environ.get("PATH", "").split(":")
+    add = [p for p in (os.path.expanduser(x) for x in EXTRA_PATH) if p not in have and os.path.isdir(p)]
+    return {**os.environ, "PATH": ":".join([*have, *add]), **(extra or {})}
+
+
 def load_config() -> dict[str, dict[str, Any]]:
     if not CONFIG.exists():
         log(f"no config at {CONFIG}")
@@ -111,7 +126,11 @@ def env_from_commands(cfg: dict[str, Any]) -> dict[str, str]:
     """Run each `env_from_command` entry and return its output as an env value. Output is never logged."""
     out: dict[str, str] = {}
     for name, command in (cfg.get("env_from_command") or {}).items():
-        done = subprocess.run(shlex.split(command), capture_output=True, text=True, timeout=15)
+        argv = shlex.split(command)
+        try:
+            done = subprocess.run(argv, capture_output=True, text=True, timeout=15, env=launch_env())
+        except FileNotFoundError:
+            raise RuntimeError(f"env_from_command for {name}: '{argv[0]}' not found on PATH ({launch_env()['PATH']})") from None
         if done.returncode != 0 or not done.stdout.strip():
             raise RuntimeError(f"env_from_command for {name} failed (exit {done.returncode}); is the command signed in?")
         out[name] = done.stdout.strip()
@@ -135,7 +154,7 @@ class Upstream:
             params = StdioServerParameters(
                 command=expand(self.cfg["command"], own),
                 args=[expand(str(a), own) for a in self.cfg.get("args", [])],
-                env={**os.environ, **own},
+                env=launch_env(own),
             )
             async with stdio_client(params) as (read, write):
                 async with ClientSession(read, write) as session:

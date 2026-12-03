@@ -22,7 +22,7 @@ passes. Standard library only. Reads the file; never writes.
 import re
 import sys
 
-ID_PATTERN = r"[A-Z]{1,3}-?\d+(?:-\d+)?"
+ID_PATTERN = r"[A-Z]{1,3}-?\d+(?:-\d+)?[a-z]?"  # optional trailing letter: G1-4a
 DEF_HEADING = re.compile(r"^###\s+(" + ID_PATTERN + r")\s*:")
 SECTION_HEADING = re.compile(r"^##\s+(.*?)\s*$")
 FENCE = re.compile(r"^\s*```")

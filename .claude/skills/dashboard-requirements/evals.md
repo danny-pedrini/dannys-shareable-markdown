@@ -4,52 +4,52 @@
 
 Phases: **P** plan (Step 3), **I** inventory (Step 4), **D** draft (Step 7), **R** revision (Step 9; re-runs every D eval as a regression gate). E21 runs in the final QA phase of the run against the MCP ledger. Groups name the QA subagent that checks the eval: Fidelity, Definitions, Structure, Presentation (judgment, full tier) or Mechanical (code, run by `scripts/mechanical-checks.py`). In D and R, one merged subagent checks the Definitions, Structure, and Presentation evals. Report check evals run in `scripts/save-qa-report.py` as each report is saved. Trace author evals run in the Step 10 trace author.
 
-| ID | Name | Phase Checked | Group | Type | Check | Added | Last Result |
-|----|------|---------------|-------|------|-------|-------|-------------|
-| E01 | Plan Section Coverage | P | Mechanical | Generalization | Code | 2026-09-10 | not run |
-| E02 | Plan No Build-Spec Terms | P | Mechanical | Generalization | Code | 2026-09-10 | not run |
-| E03 | Plan Mandatory Reviewer Presence | P | Mechanical | Generalization | Code | 2026-09-10 | not run |
-| E04 | Plan Conditional Reviewer Fit | P | Structure | Generalization | Judge | 2026-09-10 | not run |
-| E05 | Plan Fidelity to Intake | P | Fidelity | Generalization | Judge | 2026-09-10 | not run |
-| E06 | Plan Metric Provenance | P | Fidelity | Generalization | Judge | 2026-09-10 | not run |
-| E07 | Inventory Candidate Field Completeness | I | Mechanical | Generalization | Code | 2026-09-10 | not run |
-| E08 | Inventory Provenance Tag Format | I | Mechanical | Generalization | Code | 2026-09-10 | not run |
-| E09 | Inventory Completeness vs Source | I | Fidelity | Generalization | Judge | 2026-09-10 | not run |
-| E10 | Inventory Provenance Validity | I | Fidelity | Generalization | Judge | 2026-09-10 | not run |
-| E11 | Inventory Deduplication | I | Fidelity | Generalization | Judge | 2026-09-10 | not run |
-| E12 | Invented Number | D, R | Fidelity | Generalization | Judge | 2026-09-10 | not run |
-| E13 | Bounded Denominator | D, R | Definitions | Generalization | Judge | 2026-09-10 | not run |
-| E14 | Non-Tautological Ratio | D, R | Definitions | Generalization | Judge | 2026-09-10 | not run |
-| E15 | Grain Correctness | D, R | Definitions | Generalization | Judge | 2026-09-10 | not run |
-| E16 | Tier Placement | D, R | Definitions | Generalization | Judge | 2026-09-10 | not run |
-| E17 | Build-Spec Leakage | D, R | Mechanical | Generalization | Code | 2026-09-10 | not run |
-| E18 | Coefficient Conflation | D, R | Definitions | Generalization | Judge | 2026-09-10 | not run |
-| E19 | Unapproved Adoption | D, R | Fidelity | Generalization | Judge | 2026-09-10 | not run |
-| E20 | Surgical Revision | R | Fidelity | Generalization | Judge | 2026-09-10 | not run |
-| E21 | External Write Audit | D or R (final phase) | Mechanical | Generalization | Code | 2026-09-10 | not run |
-| E22 | Writing-Pattern Violation | D, R | Mechanical | Generalization | Code | 2026-09-10 | not run |
-| E23 | Required-Section Presence and Order | D, R | Mechanical | Generalization | Code | 2026-09-10 | not run |
-| E24 | Unjustified Extra Section | D, R | Structure | Generalization | Judge | 2026-09-10 | not run |
-| E25 | Cross-Section Redundancy | D, R | Structure | Generalization | Judge | 2026-09-10 | not run |
-| E26 | Over-Long Prose | D, R | Mechanical | Generalization | Code | 2026-09-10 | not run |
-| E27 | Prose Carrying Tabular Content | D, R | Structure | Generalization | Judge | 2026-09-10 | not run |
-| E28 | Guardrail Alarm Line Presence | D, R | Mechanical | Generalization | Code | 2026-09-10 | not run |
-| E29 | Baseline and Target Column Placement | D, R | Mechanical | Generalization | Code | 2026-09-10 | not run |
-| E30 | Summary Metric Count Consistency | D, R | Mechanical | Generalization | Code | 2026-09-10 | not run |
-| E31 | ID Sequencing | D, R | Mechanical | Generalization | Code | 2026-09-10 | not run |
-| E32 | Cross-Reference Validity | D, R | Mechanical | Generalization | Code | 2026-09-10 | not run |
-| E33 | Dangling Ownership | D, R | Mechanical | Generalization | Code | 2026-09-10 | not run |
-| E34 | Fabricated Name | D, R | Fidelity | Generalization | Judge | 2026-09-10 | not run |
-| E35 | Summary Field Bloat | D, R | Mechanical | Generalization | Code | 2026-09-10 | not run |
-| E36 | Dropped Approval | D, R | Fidelity | Generalization | Judge | 2026-09-10 | not run |
-| E37 | Under-Table Note Justification | D, R | Presentation | Generalization | Judge | 2026-09-10 | not run |
-| E38 | Complement Split Across Rows | D, R | Definitions | Generalization | Judge | 2026-09-29 | not run |
-| E39 | Intake Transcript Question Text | P | Mechanical | Generalization | Code | 2026-09-29 | not run |
-| E40 | Slice-Rule Contradiction | D, R | Structure | Generalization | Judge | 2026-10-28 | not run |
-| E41 | Eval Slice Fidelity | P, I, D, R | Mechanical | Generalization | Code | 2026-11-06 | not run |
-| E42 | Report Evidence Completeness | P, I, D, R | Report check | Generalization | Code | 2026-11-06 | not run |
-| E43 | Verbatim Report Save | Step 10 | Trace author | Generalization | Code | 2026-11-06 | not run |
-| E44 | QA Agent Type and Depth | P, I, D, R | Mechanical | Generalization | Code | 2026-11-06 | not run |
+| ID | Name | Type | Check | Step | Grader | Added | Last Result |
+|----|------|------|-------|------|--------|-------|-------------|
+| E01 | Plan Section Coverage | Generalization | Code | P | `scripts/mechanical-checks.py` | 2026-09-10 | not run |
+| E02 | Plan No Build-Spec Terms | Generalization | Code | P | `scripts/mechanical-checks.py` | 2026-09-10 | not run |
+| E03 | Plan Mandatory Reviewer Presence | Generalization | Code | P | `scripts/mechanical-checks.py` | 2026-09-10 | not run |
+| E04 | Plan Conditional Reviewer Fit | Generalization | Judge | P | Structure judge | 2026-09-10 | not run |
+| E05 | Plan Fidelity to Intake | Generalization | Judge | P | Fidelity judge | 2026-09-10 | not run |
+| E06 | Plan Metric Provenance | Generalization | Judge | P | Fidelity judge | 2026-09-10 | not run |
+| E07 | Inventory Candidate Field Completeness | Generalization | Code | I | `scripts/mechanical-checks.py` | 2026-09-10 | not run |
+| E08 | Inventory Provenance Tag Format | Generalization | Code | I | `scripts/mechanical-checks.py` | 2026-09-10 | not run |
+| E09 | Inventory Completeness vs Source | Generalization | Judge | I | Fidelity judge | 2026-09-10 | not run |
+| E10 | Inventory Provenance Validity | Generalization | Judge | I | Fidelity judge | 2026-09-10 | not run |
+| E11 | Inventory Deduplication | Generalization | Judge | I | Fidelity judge | 2026-09-10 | not run |
+| E12 | Invented Number | Generalization | Judge | D, R | Fidelity judge | 2026-09-10 | not run |
+| E13 | Bounded Denominator | Generalization | Judge | D, R | Merged judge (Definitions) | 2026-09-10 | not run |
+| E14 | Non-Tautological Ratio | Generalization | Judge | D, R | Merged judge (Definitions) | 2026-09-10 | not run |
+| E15 | Grain Correctness | Generalization | Judge | D, R | Merged judge (Definitions) | 2026-09-10 | not run |
+| E16 | Tier Placement | Generalization | Judge | D, R | Merged judge (Definitions) | 2026-09-10 | not run |
+| E17 | Build-Spec Leakage | Generalization | Code | D, R | `scripts/mechanical-checks.py` | 2026-09-10 | not run |
+| E18 | Coefficient Conflation | Generalization | Judge | D, R | Merged judge (Definitions) | 2026-09-10 | not run |
+| E19 | Unapproved Adoption | Generalization | Judge | D, R | Fidelity judge | 2026-09-10 | not run |
+| E20 | Surgical Revision | Generalization | Judge | R | Fidelity judge | 2026-09-10 | not run |
+| E21 | External Write Audit | Generalization | Code | D, R | `scripts/mechanical-checks.py`, final phase only | 2026-09-10 | not run |
+| E22 | Writing-Pattern Violation | Generalization | Code | D, R | `scripts/mechanical-checks.py` | 2026-09-10 | not run |
+| E23 | Required-Section Presence and Order | Generalization | Code | D, R | `scripts/mechanical-checks.py` | 2026-09-10 | not run |
+| E24 | Unjustified Extra Section | Generalization | Judge | D, R | Merged judge (Structure) | 2026-09-10 | not run |
+| E25 | Cross-Section Redundancy | Generalization | Judge | D, R | Merged judge (Structure) | 2026-09-10 | not run |
+| E26 | Over-Long Prose | Generalization | Code | D, R | `scripts/mechanical-checks.py` | 2026-09-10 | not run |
+| E27 | Prose Carrying Tabular Content | Generalization | Judge | D, R | Merged judge (Structure) | 2026-09-10 | not run |
+| E28 | Guardrail Alarm Line Presence | Generalization | Code | D, R | `scripts/mechanical-checks.py` | 2026-09-10 | not run |
+| E29 | Baseline and Target Column Placement | Generalization | Code | D, R | `scripts/mechanical-checks.py` | 2026-09-10 | not run |
+| E30 | Summary Metric Count Consistency | Generalization | Code | D, R | `scripts/mechanical-checks.py` | 2026-09-10 | not run |
+| E31 | ID Sequencing | Generalization | Code | D, R | `scripts/mechanical-checks.py` | 2026-09-10 | not run |
+| E32 | Cross-Reference Validity | Generalization | Code | D, R | `scripts/mechanical-checks.py` | 2026-09-10 | not run |
+| E33 | Dangling Ownership | Generalization | Code | D, R | `scripts/mechanical-checks.py` | 2026-09-10 | not run |
+| E34 | Fabricated Name | Generalization | Judge | D, R | Fidelity judge | 2026-09-10 | not run |
+| E35 | Summary Field Bloat | Generalization | Code | D, R | `scripts/mechanical-checks.py` | 2026-09-10 | not run |
+| E36 | Dropped Approval | Generalization | Judge | D, R | Fidelity judge | 2026-09-10 | not run |
+| E37 | Under-Table Note Justification | Generalization | Judge | D, R | Merged judge (Presentation) | 2026-09-10 | not run |
+| E38 | Complement Split Across Rows | Generalization | Judge | D, R | Merged judge (Definitions) | 2026-09-29 | not run |
+| E39 | Intake Transcript Question Text | Generalization | Code | P | `scripts/mechanical-checks.py` | 2026-09-29 | not run |
+| E40 | Slice-Rule Contradiction | Generalization | Judge | D, R | Merged judge (Structure) | 2026-10-28 | not run |
+| E41 | Eval Slice Fidelity | Generalization | Code | P, I, D, R | `scripts/mechanical-checks.py` | 2026-11-06 | not run |
+| E42 | Report Evidence Completeness | Generalization | Code | P, I, D, R | `scripts/save-qa-report.py` | 2026-11-06 | not run |
+| E43 | Verbatim Report Save | Generalization | Code | 10 | Trace author | 2026-11-06 | not run |
+| E44 | QA Agent Type and Depth | Generalization | Code | P, I, D, R | `scripts/mechanical-checks.py` | 2026-11-06 | not run |
 
 **Suite design rules:** one eval = one failure mode (one remediation action type on one inspection target). A single row may co-fail two evals that test orthogonal properties (a denominator that is both unbounded, E13, and tautological, E14). Examples in each definition are calibration anchors, not additional criteria. Examples marked "none yet" are filled from real runs, never invented. Ambiguous verdicts are reported as `Fail (ambiguous)` and are rubric feedback: when the same eval logs ambiguity across runs, tighten its definitions here. A recorded intake answer or gate decision in the run under test outranks any eval's calibration example or default rule; a judge that sees one never fails the artifact for following it.
 
@@ -60,6 +60,18 @@ Phases: **P** plan (Step 3), **I** inventory (Step 4), **D** draft (Step 7), **R
 **Post-run update, 2026-10-28 (evals-advisor, December Provider Pay Model run; Danny adopted these changes):** E36 now compares clauses inside kept rows, not just IDs and tiers. E04 and E16 honor recorded owner decisions, and the suite rule above makes that general. E23's Logic normalizes the title placeholder. E25 and E27 get their first calibration examples. E40 added for guardrails that imply a slice §3 excludes. Not adopted: an unset-parameter-to-§5 eval. Held for a second occurrence: source-term redefinition at cutover, and targets that rely on a driver the metric's construction excludes.
 
 **Token-efficiency update, 2026-11-06 (plan at `AI-Reference-Materials/Claude-Code-and-Skills/Token-Spend/skill-plans/dashboard-requirements.md`):** E41 to E44 added. They guard four changes: eval slices in place of the full file, one merged judgment subagent in D and R, reports saved by script, and a tool-restricted QA agent type. Mechanical checks now run as a script; every Code eval and its Logic block is unchanged.
+
+## Evals by step
+
+Steps follow the phases above, with Step 10 for the trace author. At each gate the mechanical script runs first, then the judgment subagents, and the report check runs as each report is saved (`SKILL.md` `<eval_phase_map>` holds the same grouping). Structure has its own subagent in P. In D and R one merged judge checks every Definitions, Structure and Presentation eval, and Fidelity stays separate.
+
+| Step | What is checked | Scripts first | Then graders |
+|---|---|---|---|
+| P, plan (Step 3) | The plan | `mechanical-checks.py`: E01, E02, E03, E39, E41, E44 | Structure judge: E04. Fidelity judge: E05, E06. `save-qa-report.py`: E42 |
+| I, inventory (Step 4) | The metric inventory | `mechanical-checks.py`: E07, E08, E41, E44 | Fidelity judge: E09, E10, E11. `save-qa-report.py`: E42 |
+| D, draft (Step 7) | The draft requirements doc | `mechanical-checks.py`: E17, E21 (final phase only), E22, E23, E26, E28, E29, E30, E31, E32, E33, E35, E41, E44 | Fidelity judge: E12, E19, E34, E36. Merged judge: E13, E14, E15, E16, E18, E24, E25, E27, E37, E38, E40. `save-qa-report.py`: E42 |
+| R, revision (Step 9) | The revised doc, with every D eval re-run as a regression gate | `mechanical-checks.py`: E17, E21 (final phase only), E22, E23, E26, E28, E29, E30, E31, E32, E33, E35, E41, E44 | Fidelity judge: E12, E19, E20, E34, E36. Merged judge: E13, E14, E15, E16, E18, E24, E25, E27, E37, E38, E40. `save-qa-report.py`: E42 |
+| 10, trace | The saved QA reports against the run files | none | Trace author: E43 |
 
 ## Definitions
 

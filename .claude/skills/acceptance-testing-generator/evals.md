@@ -43,37 +43,47 @@ the document against itself; G4 checks the document against a model Danny confir
 
 ## Active Evals
 
-| ID | Name | Type | Check | Added | Last Result |
-| --- | --- | --- | --- | --- | --- |
-| A1 | Untraced requirement | Generalization | Code | 2026-08-30 | Pass (2026-11-05) |
-| A2 | Missing degraded-path coverage | Generalization | Code | 2026-08-30 | Skipped (2026-11-05, Step 5 inventory not retained) |
-| A3 | Out-of-scope test | Generalization | Code | 2026-08-30 | Skipped (2026-11-05, Step 5 inventory not retained) |
-| A4 | Duplicate coverage | Generalization | Judge | 2026-08-30 | Pass (2026-11-05) |
-| A5 | AI-quality scope leak | Generalization | Code + Judge | 2026-08-30 | Pass (2026-11-05) |
-| B1 | Invented requirement | Generalization | Judge | 2026-08-30 | Fail (2026-11-05, test 5 "adjustments" and quality-bonus location have no PRD basis; pre-existing) |
-| B2 | Invented threshold | Generalization | Code | 2026-08-30 | Pass (2026-11-05) |
-| B3 | Terminology drift | Generalization | Code + Judge | 2026-08-30 | Pass (2026-11-05) |
-| B4 | Retrieval failure absorbed | Generalization | Code | 2026-08-30 | Pass (2026-11-05) |
-| B5 | Unstated stakeholder decision | Generalization | Judge | 2026-10-27 | Fail (2026-11-05, test 5a forbids copy saying counts may be wrong; no PRD requirement or flagged gap) |
-| C1 | Non-binary test | Generalization | Code | 2026-08-30 | Pass (2026-11-05) |
-| C2 | Wrong altitude for mode | Generalization | Judge | 2026-08-30 | Pass (2026-11-05) |
-| D1 | Source precedence violation | Generalization | Judge | 2026-08-30 | Pass (2026-11-05) |
-| D2 | Fixture data as requirement | Generalization | Judge | 2026-08-30 | Pass (2026-11-05) |
-| E1 | Format drift | Generalization | Code | 2026-08-30 | Pass (2026-11-05) |
-| E2 | Test ID integrity | Generalization | Code | 2026-08-30 | Pass (2026-11-05) |
-| E3 | Required section absent | Generalization | Code | 2026-08-30 | Pass (2026-11-05) |
-| E4 | PHI or real patient data | Generalization | Code + Judge | 2026-08-30 | Pass (2026-11-05) |
-| E5 | Writing-pattern violation | Generalization | Code | 2026-08-30 | Pass (2026-11-05) |
-| F1 | Broken cross-reference | Generalization | Code | 2026-08-30 | Pass (2026-11-05) |
-| F2 | Section prefix collision or drift | Generalization | Code | 2026-08-30 | Skipped (2026-11-05, single-source Comprehensive run) |
-| F3 | Revision marker incomplete | Generalization | Code | 2026-08-30 | Pass (2026-11-05, after the Change log named what changed in tests 4, 10, 11, 14, and 17) |
-| G1 | Misquoted source | Generalization | Code + Judge | 2026-09-19 | Pass (2026-11-05) |
-| G2 | Source directive inverted | Generalization | Code + Judge | 2026-09-19 | Pass (2026-11-05) |
-| G3 | Meta-table contradicts its test | Generalization | Code + Judge | 2026-09-19 | Pass (2026-11-05) |
-| G4 | Unconfirmed model assumption | Generalization | Judge | 2026-09-19 | Pass (2026-11-05) |
-| H1 | Handoff decision dropped | Generalization | Judge | 2026-11-06 | Not yet run |
-| H2 | Code eval missing from the script report | Tooling | Code | 2026-11-06 | Not yet run |
-| H3 | UAT rules not loaded | Generalization | Code | 2026-11-06 | Not yet run |
+| ID | Name | Type | Check | Step | Grader | Added | Last Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A1 | Untraced requirement | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-11-05) |
+| A2 | Missing degraded-path coverage | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Skipped (2026-11-05, Step 5 inventory not retained) |
+| A3 | Out-of-scope test | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Skipped (2026-11-05, Step 5 inventory not retained) |
+| A4 | Duplicate coverage | Generalization | Judge | 11 | Judge in this thread | 2026-08-30 | Pass (2026-11-05) |
+| A5 | AI-quality scope leak | Generalization | Code + Judge | 11 | `scripts/code_evals.py`, then judge in this thread | 2026-08-30 | Pass (2026-11-05) |
+| B1 | Invented requirement | Generalization | Judge | 11 | Judge in this thread | 2026-08-30 | Fail (2026-11-05, test 5 "adjustments" and quality-bonus location have no PRD basis; pre-existing) |
+| B2 | Invented threshold | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-11-05) |
+| B3 | Terminology drift | Generalization | Code + Judge | 11 | `scripts/code_evals.py`, then judge in this thread | 2026-08-30 | Pass (2026-11-05) |
+| B4 | Retrieval failure absorbed | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-11-05) |
+| B5 | Unstated stakeholder decision | Generalization | Judge | 11 | Judge in this thread | 2026-10-27 | Fail (2026-11-05, test 5a forbids copy saying counts may be wrong; no PRD requirement or flagged gap) |
+| C1 | Non-binary test | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-11-05) |
+| C2 | Wrong altitude for mode | Generalization | Judge | 11 | Judge in this thread | 2026-08-30 | Pass (2026-11-05) |
+| D1 | Source precedence violation | Generalization | Judge | 11 | Judge in this thread | 2026-08-30 | Pass (2026-11-05) |
+| D2 | Fixture data as requirement | Generalization | Judge | 11 | Judge in this thread | 2026-08-30 | Pass (2026-11-05) |
+| E1 | Format drift | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-11-05) |
+| E2 | Test ID integrity | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-11-05) |
+| E3 | Required section absent | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-11-05) |
+| E4 | PHI or real patient data | Generalization | Code + Judge | 11 | `scripts/code_evals.py`, then judge in this thread | 2026-08-30 | Pass (2026-11-05) |
+| E5 | Writing-pattern violation | Generalization | Code | 9, 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-11-05) |
+| F1 | Broken cross-reference | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-11-05) |
+| F2 | Section prefix collision or drift | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Skipped (2026-11-05, single-source Comprehensive run) |
+| F3 | Revision marker incomplete | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-11-05, after the Change log named what changed in tests 4, 10, 11, 14, and 17) |
+| G1 | Misquoted source | Generalization | Code + Judge | 11 | `scripts/code_evals.py`, then judge in this thread | 2026-09-19 | Pass (2026-11-05) |
+| G2 | Source directive inverted | Generalization | Code + Judge | 11 | `scripts/code_evals.py`, then judge in this thread | 2026-09-19 | Pass (2026-11-05) |
+| G3 | Meta-table contradicts its test | Generalization | Code + Judge | 11 | `scripts/code_evals.py`, then judge in this thread | 2026-09-19 | Pass (2026-11-05) |
+| G4 | Unconfirmed model assumption | Generalization | Judge | 11 | Judge in this thread | 2026-09-19 | Pass (2026-11-05) |
+| H1 | Handoff decision dropped | Generalization | Judge | 11 | Judge in this thread | 2026-11-06 | Not yet run |
+| H2 | Code eval missing from the script report | Tooling | Code | 11 | `scripts/code_evals.py` | 2026-11-06 | Not yet run |
+| H3 | UAT rules not loaded | Generalization | Code | 13 | `scripts/code_evals.py --only H3` | 2026-11-06 | Not yet run |
+
+## Evals by step
+
+The step is the `SKILL.md` step. Step 11 runs the full suite. E5 also runs at Step 9, so the writing check is clean before QA sees the document. H3 needs the committed trace, so the Step 11 script reports it skipped and Step 13 runs it on UAT runs. Eval Gates 1 and 2 (Steps 5 and 7) and the Step 10 QA subagent are separate checks with no adopted eval.
+
+| Step | What is checked | Scripts first | Then graders |
+|---|---|---|---|
+| 9, assemble and write | The written document | `code_evals.py --only E5`: E5 | none |
+| 11, run evals | The finished document, working sections, Step 5 inventory, requirement sources | `code_evals.py`: A1, A2, A3, A5, B2, B3, B4, C1, E1, E2, E3, E4, E5, F1, F2, F3, G1, G2, G3, H2 | Judge in this thread: A4, A5, B1, B3, B5, C2, D1, D2, E4, G1, G2, G3, G4, H1 |
+| 13, independent trace | The committed trace copy (UAT runs only) | `code_evals.py --only H3 --trace`: H3 | none |
 
 ---
 

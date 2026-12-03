@@ -4,45 +4,45 @@
 
 Phases: P is plan QA (Step 4), D is draft QA (Step 6), R is revision QA (Step 8). H0, H1, and H2 are the handoff checks after the intake gate, Gate 1, and Gate 2 (SKILL.md `<handoff_protocol>`). Groups and phases per SKILL.md `<eval_phase_map>`.
 
-| ID | Name | Phase Checked | Type | Check | Added | Last Result |
-|----|------|---------------|------|-------|-------|-------------|
-| E01 | Plan Dropped Inputs | P | Generalization | Judge | 2026-06-25 | None yet (v3.0) |
-| E02 | Hallucination | P, D, R | Generalization | Judge | 2026-06-25 | None yet (v3.0) |
-| E03 | Goals Are Outcomes | P | Generalization | Judge | 2026-06-25 | None yet (v3.0) |
-| E04 | Scope Misplacement | P, D, R | Generalization | Judge | 2026-06-25 | None yet (v3.0) |
-| E05 | Phantom Alternatives | P | Generalization | Code | 2026-06-25 | None yet (v3.0) |
-| E09 | Eng Encroachment | P, D, R | Generalization | Judge | 2026-06-25 | None yet (v3.0) |
-| E10 | Draft Fidelity | D, R | Generalization | Judge | 2026-06-25 | None yet (v3.0) |
-| E11 | Content Duplication | P, D, R | Generalization | Judge | 2026-06-25 | None yet (v3.0) |
-| E13 | TL;DR Bloat | D, R | Generalization | Code | 2026-06-25 | None yet (v3.0) |
-| E14 | Metadata Bloat | D, R | Generalization | Code | 2026-06-25 | None yet (v3.0) |
-| E15 | Mermaid Usage | D, R | Generalization | Code | 2026-06-25 | None yet (v3.0) |
-| E18 | Unopenable Source | D, R | Generalization | Code | 2026-06-25 | None yet (v3.0) |
-| E21 | Source Mechanism Distortion | P, D, R | Generalization | Judge | 2026-06-26 | None yet (v3.0) |
-| E22 | Goal Redundancy & Constraint Masking | P | Generalization | Judge | 2026-08-04 | None yet (v3.0) |
-| E23 | Risk Materiality | P, D, R | Generalization | Judge | 2026-08-04 | None yet (v3.0) |
-| E24 | Dependency Validity | P, D, R | Generalization | Judge | 2026-08-04 | None yet (v3.0) |
-| E26 | Orphaned Design-Decision Belief | P, D, R | Generalization | Judge | 2026-08-04 | None yet (v3.0) |
-| E28 | Section Presence and Order | D, R | Generalization | Code | 2026-10-13 | None yet (v3.0) |
-| E29 | Unfilled Template Residue | D, R | Generalization | Code | 2026-10-13 | None yet (v3.0) |
-| E30 | Metric Baseline and Target | D, R | Generalization | Code | 2026-10-13 | None yet (v3.0) |
-| E31 | AI Launch Elements | P, D, R | Generalization | Judge | 2026-10-13 | None yet (v3.0) |
-| E32 | Problem Section Form | D, R | Generalization | Code | 2026-10-13 | None yet (v3.0) |
-| E33 | AC Format Leakage | D, R | Generalization | Code | 2026-10-13 | None yet (v3.0) |
-| E34 | Testable Detail Leakage | P, D, R | Generalization | Judge | 2026-10-13 | None yet (v3.0) |
-| E35 | Embedded Sub-Document | P, D, R | Generalization | Judge | 2026-10-13 | None yet (v3.0) |
-| E36 | Story ID Integrity | D, R | Generalization | Code | 2026-10-13 | None yet (v3.0) |
-| E37 | Undefined Acronym | D, R | Generalization | Code | 2026-10-13 | None yet (v3.0) |
-| E38 | Writing-Pattern Violation | D, R | Generalization | Code | 2026-10-13 | None yet (v3.0) |
-| E39 | Surgical Revision | R | Generalization | Judge | 2026-10-13 | None yet (v3.0) |
-| E40 | Unapproved Adoption | R | Generalization | Judge | 2026-10-13 | None yet (v3.0) |
-| E41 | Undefined Internal Label | P, D, R | Generalization | Judge | 2026-10-27 | None yet (v3.2) |
-| E42 | Process as Story | P, D, R | Generalization | Judge | 2026-10-27 | None yet (v3.2) |
-| E43 | Requirement Coverage | P, D, R | Generalization | Judge | 2026-10-27 | None yet (v3.4) |
-| E44 | Gate Snapshot Completeness | H0, H1, H2 | Generalization | Judge | 2026-11-06 | None yet (v3.8) |
-| E45 | Report Coverage | P, D, R, H0, H1, H2 | Generalization | Code | 2026-11-06 | None yet (v3.8) |
-| E46 | QA Artifact Integrity | P, D, R, H0, H1, H2 | Generalization | Code | 2026-11-06 | None yet (v3.8) |
-| E47 | First-Read Clarity | P, D, R | Generalization | Judge | 2026-11-18 | None yet (v3.9) |
+| ID | Name | Type | Check | Step | Grader | Added | Last Result |
+|----|------|------|-------|------|--------|-------|-------------|
+| E01 | Plan Dropped Inputs | Generalization | Judge | P | Fidelity judge | 2026-06-25 | None yet (v3.0) |
+| E02 | Hallucination | Generalization | Judge | P, D, R | Fidelity judge | 2026-06-25 | None yet (v3.0) |
+| E03 | Goals Are Outcomes | Generalization | Judge | P | Scope-Content judge | 2026-06-25 | None yet (v3.0) |
+| E04 | Scope Misplacement | Generalization | Judge | P, D, R | Scope-Content judge | 2026-06-25 | None yet (v3.0) |
+| E05 | Phantom Alternatives | Generalization | Code | P | Fidelity judge | 2026-06-25 | None yet (v3.0) |
+| E09 | Eng Encroachment | Generalization | Judge | P, D, R | Scope-Content judge | 2026-06-25 | None yet (v3.0) |
+| E10 | Draft Fidelity | Generalization | Judge | D, R | Fidelity judge | 2026-06-25 | None yet (v3.0) |
+| E11 | Content Duplication | Generalization | Judge | P, D, R | Scope-Content judge | 2026-06-25 | None yet (v3.0) |
+| E13 | TL;DR Bloat | Generalization | Code | D, R | `scripts/mechanical_check.py` | 2026-06-25 | None yet (v3.0) |
+| E14 | Metadata Bloat | Generalization | Code | D, R | `scripts/mechanical_check.py` | 2026-06-25 | None yet (v3.0) |
+| E15 | Mermaid Usage | Generalization | Code | D, R | `scripts/mechanical_check.py` | 2026-06-25 | None yet (v3.0) |
+| E18 | Unopenable Source | Generalization | Code | D, R | `scripts/mechanical_check.py` | 2026-06-25 | None yet (v3.0) |
+| E21 | Source Mechanism Distortion | Generalization | Judge | P, D, R | Fidelity judge | 2026-06-26 | None yet (v3.0) |
+| E22 | Goal Redundancy & Constraint Masking | Generalization | Judge | P | Scope-Content judge | 2026-08-04 | None yet (v3.0) |
+| E23 | Risk Materiality | Generalization | Judge | P, D, R | Scope-Content judge | 2026-08-04 | None yet (v3.0) |
+| E24 | Dependency Validity | Generalization | Judge | P, D, R | Scope-Content judge | 2026-08-04 | None yet (v3.0) |
+| E26 | Orphaned Design-Decision Belief | Generalization | Judge | P, D, R | Scope-Content judge | 2026-08-04 | None yet (v3.0) |
+| E28 | Section Presence and Order | Generalization | Code | D, R | `scripts/mechanical_check.py` | 2026-10-13 | None yet (v3.0) |
+| E29 | Unfilled Template Residue | Generalization | Code | D, R | `scripts/mechanical_check.py` | 2026-10-13 | None yet (v3.0) |
+| E30 | Metric Baseline and Target | Generalization | Code | D, R | `scripts/mechanical_check.py` | 2026-10-13 | None yet (v3.0) |
+| E31 | AI Launch Elements | Generalization | Judge | P, D, R | Scope-Content judge | 2026-10-13 | None yet (v3.0) |
+| E32 | Problem Section Form | Generalization | Code | D, R | `scripts/mechanical_check.py` | 2026-10-13 | None yet (v3.0) |
+| E33 | AC Format Leakage | Generalization | Code | D, R | `scripts/mechanical_check.py` | 2026-10-13 | None yet (v3.0) |
+| E34 | Testable Detail Leakage | Generalization | Judge | P, D, R | Scope-Content judge | 2026-10-13 | None yet (v3.0) |
+| E35 | Embedded Sub-Document | Generalization | Judge | P, D, R | Scope-Content judge | 2026-10-13 | None yet (v3.0) |
+| E36 | Story ID Integrity | Generalization | Code | D, R | `scripts/mechanical_check.py` | 2026-10-13 | None yet (v3.0) |
+| E37 | Undefined Acronym | Generalization | Code | D, R | `scripts/mechanical_check.py` | 2026-10-13 | None yet (v3.0) |
+| E38 | Writing-Pattern Violation | Generalization | Code | D, R | `scripts/mechanical_check.py`, then Fidelity judge for row 7 | 2026-10-13 | None yet (v3.0) |
+| E39 | Surgical Revision | Generalization | Judge | R | Fidelity judge | 2026-10-13 | None yet (v3.0) |
+| E40 | Unapproved Adoption | Generalization | Judge | R | Fidelity judge | 2026-10-13 | None yet (v3.0) |
+| E41 | Undefined Internal Label | Generalization | Judge | P, D, R | Scope-Content judge | 2026-10-27 | None yet (v3.2) |
+| E42 | Process as Story | Generalization | Judge | P, D, R | Scope-Content judge | 2026-10-27 | None yet (v3.2) |
+| E43 | Requirement Coverage | Generalization | Judge | P, D, R | Fidelity judge | 2026-10-27 | None yet (v3.4) |
+| E44 | Gate Snapshot Completeness | Generalization | Judge | H0, H1, H2 | Fidelity judge | 2026-11-06 | None yet (v3.8) |
+| E45 | Report Coverage | Generalization | Code | P, D, R, H0, H1, H2 | `scripts/qa_round.py verify` | 2026-11-06 | None yet (v3.8) |
+| E46 | QA Artifact Integrity | Generalization | Code | P, D, R, H0, H1, H2 | `scripts/qa_round.py verify` | 2026-11-06 | None yet (v3.8) |
+| E47 | First-Read Clarity | Generalization | Judge | P, D, R | Scope-Content judge | 2026-11-18 | None yet (v3.9) |
 
 **Suite design rules:** one eval = one failure mode (one remediation action type on one inspection target). A single artifact statement may legitimately co-fail two evals that test orthogonal properties (e.g., a goal that is both activity-phrased [E03] and a restatement of another goal [E22]). Examples in each definition are calibration anchors, not additional criteria. Examples use Care scenarios; they are illustrative, not facts about any real launch.
 
@@ -66,6 +66,19 @@ Phases: P is plan QA (Step 4), D is draft QA (Step 6), R is revision QA (Step 8)
 | 14. Mechanisms as sources state them | E21 |
 | 15. Stories are product behavior | E42 |
 | Problem section guidance (POV form, evidence links) | E32 |
+
+## Evals by step
+
+The step codes are the phases above. Each gate's mechanical script runs first, then the judges, then `qa_round.py verify` checks that every report landed (`SKILL.md` `<eval_phase_map>` holds the same grouping). H0, H1 and H2 are the handoff checks after the intake gate, Gate 1 and Gate 2.
+
+| Step | What is checked | Scripts first | Then graders |
+|---|---|---|---|
+| P, plan QA (Step 4) | The plan | none | Fidelity judge: E01, E02, E05, E21, E43. Scope-Content judge: E03, E04, E09, E11, E22, E23, E24, E26, E31, E34, E35, E41, E42, E47. `qa_round.py verify`: E45, E46 |
+| D, draft QA (Step 6) | The draft PRD | `mechanical_check.py`: E13, E14, E15, E18, E28, E29, E30, E32, E33, E36, E37, E38 | Fidelity judge: E02, E10, E21, E38 (row 7), E43. Scope-Content judge: E04, E09, E11, E23, E24, E26, E31, E34, E35, E41, E42, E47. `qa_round.py verify`: E45, E46 |
+| R, revision QA (Step 8) | The revised PRD | `mechanical_check.py`: E13, E14, E15, E18, E28, E29, E30, E32, E33, E36, E37, E38 | Fidelity judge: E02, E10, E21, E38 (row 7), E39, E40, E43. Scope-Content judge: E04, E09, E11, E23, E24, E26, E31, E34, E35, E41, E42, E47. `qa_round.py verify`: E45, E46 |
+| H0, handoff after the intake gate | `intake-transcript.md` | none | Fidelity judge: E44. `qa_round.py verify`: E45, E46 |
+| H1, handoff at Gate 1 | `gate-1.md` | none | Fidelity judge: E44. `qa_round.py verify`: E45, E46 |
+| H2, handoff at Gate 2 | `gate-2.md` | none | Fidelity judge: E44. `qa_round.py verify`: E45, E46 |
 
 ## Definitions
 
