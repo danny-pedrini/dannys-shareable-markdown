@@ -48,8 +48,15 @@ fi
 
 # Skip anything the workspace gitignores under tools/ (local configs holding secrets, e.g.
 # mcp-with-gateway.json). Paths are re-anchored to the tools/ root for rsync.
+# Fails closed: if git can't produce the list, skip the sync rather than copy everything.
 IGNORED_TOOLS=$(mktemp)
-git -C "$SOURCE" ls-files --others --ignored --exclude-standard --directory -- tools/ | sed 's#^tools/#/#' > "$IGNORED_TOOLS"
+if ! IGNORED_RAW=$(git -C "$SOURCE" -c core.quotepath=off ls-files --others --ignored --exclude-standard --directory -- tools/); then
+    rm -f "$IGNORED_TOOLS"
+    echo "$(date '+%Y-%m-%d %H:%M:%S') ERROR: could not list gitignored files under tools/" >> "$LOG_FILE"
+    notify "AI tools sync failed — could not list ignored files. Check ai-tools-sync.log"
+    exit 1
+fi
+printf '%s\n' "$IGNORED_RAW" | sed -e 's/[][*?\\]/\\&/g' -e 's#^tools/#/#' > "$IGNORED_TOOLS"
 rsync -a --delete --exclude='__pycache__/' --exclude-from="$IGNORED_TOOLS" "$SOURCE/tools/" "$SYNC_REPO/tools/" >> "$LOG_FILE" 2>&1
 RSYNC_RC=$?
 rm -f "$IGNORED_TOOLS"

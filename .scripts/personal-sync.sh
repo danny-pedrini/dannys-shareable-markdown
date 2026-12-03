@@ -17,14 +17,20 @@ fi
 cd "$TARGET" || { echo "$(date '+%Y-%m-%d %H:%M:%S') ERROR: Could not cd to $TARGET" >> "$LOG_FILE"; notify "Could not cd to $TARGET"; exit 1; }
 
 rsync -a --delete "$SOURCE/.claude/" "$TARGET/.claude/"
-rsync -a --delete --exclude='*.log' --exclude='.shareable-sync/' "$SOURCE/.scripts/" "$TARGET/.scripts/"
+rsync -a --delete --exclude='*.log' --exclude='.shareable-sync/' --exclude='.ai-tools-sync/' "$SOURCE/.scripts/" "$TARGET/.scripts/"
 rsync -a --delete "$SOURCE/AI-Reference-Materials/" "$TARGET/AI-Reference-Materials/"
 rsync -a --delete "$SOURCE/Learning-and-Development/" "$TARGET/Learning-and-Development/"
 rsync -a --delete "$SOURCE/Templates/" "$TARGET/Templates/"
 # Skip anything the workspace gitignores under tools/ (local configs holding secrets).
+# Fails closed: if git can't produce the list, skip tools/ rather than copy everything.
 IGNORED_TOOLS=$(mktemp)
-git -C "$SOURCE" ls-files --others --ignored --exclude-standard --directory -- tools/ | sed 's#^tools/#/#' > "$IGNORED_TOOLS"
-rsync -a --delete --exclude='__pycache__/' --exclude-from="$IGNORED_TOOLS" "$SOURCE/tools/" "$TARGET/tools/"
+if IGNORED_RAW=$(git -C "$SOURCE" -c core.quotepath=off ls-files --others --ignored --exclude-standard --directory -- tools/); then
+    printf '%s\n' "$IGNORED_RAW" | sed -e 's/[][*?\\]/\\&/g' -e 's#^tools/#/#' > "$IGNORED_TOOLS"
+    rsync -a --delete --exclude='__pycache__/' --exclude-from="$IGNORED_TOOLS" "$SOURCE/tools/" "$TARGET/tools/"
+else
+    echo "$(date '+%Y-%m-%d %H:%M:%S') ERROR: could not list gitignored files under tools/, skipped tools/ sync" >> "$LOG_FILE"
+    notify "tools/ sync skipped — could not list ignored files. Check personal-sync.log"
+fi
 rm -f "$IGNORED_TOOLS"
 # Every root-level file (AGENTS.md, its CLAUDE.md symlink, the writing rules), skipping dotfiles
 # like .env. No --delete, because the target root also holds files and folders the source lacks.
