@@ -26,5 +26,6 @@ Blending in keyword scores (`MCP_GATEWAY_SEMANTIC_WEIGHT`, default 1 = meaning o
 
 - **Remote servers:** Atlassian works behind the gateway after a one-time browser sign-in through `mcp-remote` (32 tools). GitHub works with `"env_from_command": {"GH_TOKEN": "gh auth token"}`: no browser sign-in, nothing saved to disk, and the token does not appear in the process list (46 tools, a real `get_me` call returned). Slack did not connect, because it has no automatic client registration, so keep Slack as its own server in `mcp.json`.
 - **Search misses.** See the numbers above. The model is told to try other words or name the server.
+- **Bare PATH.** An app launched outside your shell can start with no `npx`, `gh` or `uv`. The gateway adds `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin` and `~/.cargo/bin` to the PATH it gives each server, and `MCP_GATEWAY_EXTRA_PATH` adds more. Tested 2026-12-02: with `PATH=/usr/bin:/bin:/usr/sbin:/sbin`, 5 of 8 servers failed before this and all 8 connect after.
 - **Write guard:** a tool the server marks as changing data needs `confirm_write=true`. Set `"confirm_writes": false` on a server whose "writes" are harmless, such as `chrome-devtools`.
 - **Not run through a real chat yet.** Tested with a scripted MCP client only.

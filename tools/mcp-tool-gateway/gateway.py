@@ -33,7 +33,10 @@ In args, write ${GH_TOKEN}; the gateway leaves it for the server to expand, so t
 appears in a process listing.
 
 Settings (environment): MCP_GATEWAY_CONFIG, MCP_GATEWAY_CACHE,
-MCP_GATEWAY_TTL_HOURS (24), MCP_GATEWAY_CONNECT_TIMEOUT seconds (45).
+MCP_GATEWAY_TTL_HOURS (24), MCP_GATEWAY_CONNECT_TIMEOUT seconds (45), MCP_GATEWAY_EXTRA_PATH
+(colon-separated folders added to PATH for servers; ~/.local/bin, /opt/homebrew/bin, /usr/local/bin
+and ~/.cargo/bin are always added when they exist, so a bare PATH from a Dock-launched app still
+finds npx, gh and uv).
 """
 from __future__ import annotations
 
@@ -44,6 +47,7 @@ import math
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import threading
@@ -91,12 +95,13 @@ def log(message: str) -> None:
 EXTRA_PATH = [
     *filter(None, os.environ.get("MCP_GATEWAY_EXTRA_PATH", "").split(":")),
     "~/.local/bin", "/opt/homebrew/bin", "/usr/local/bin", "~/.cargo/bin",
+    "/usr/bin", "/bin", "/usr/sbin", "/sbin",  # npm and many launchers need `sh`
 ]
 
 
 def launch_env(extra: dict[str, str] | None = None) -> dict[str, str]:
     """Environment for a server or helper command: ours, plus the usual tool folders on PATH."""
-    have = os.environ.get("PATH", "").split(":")
+    have = [p for p in os.environ.get("PATH", "").split(":") if p]  # an empty entry would mean "current directory"
     add = [p for p in (os.path.expanduser(x) for x in EXTRA_PATH) if p not in have and os.path.isdir(p)]
     return {**os.environ, "PATH": ":".join([*have, *add]), **(extra or {})}
 
@@ -151,10 +156,14 @@ class Upstream:
     async def _run(self) -> None:
         try:
             own = {**{k: expand(str(v)) for k, v in self.cfg.get("env", {}).items()}, **env_from_commands(self.cfg)}
+            env = launch_env(own)
+            command = shutil.which(expand(self.cfg["command"], own), path=env["PATH"])
+            if command is None:
+                raise RuntimeError(f"'{self.cfg['command']}' not found on PATH ({env['PATH']})")
             params = StdioServerParameters(
-                command=expand(self.cfg["command"], own),
+                command=command,
                 args=[expand(str(a), own) for a in self.cfg.get("args", [])],
-                env=launch_env(own),
+                env=env,
             )
             async with stdio_client(params) as (read, write):
                 async with ClientSession(read, write) as session:
