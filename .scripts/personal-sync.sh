@@ -21,7 +21,11 @@ rsync -a --delete --exclude='*.log' --exclude='.shareable-sync/' "$SOURCE/.scrip
 rsync -a --delete "$SOURCE/AI-Reference-Materials/" "$TARGET/AI-Reference-Materials/"
 rsync -a --delete "$SOURCE/Learning-and-Development/" "$TARGET/Learning-and-Development/"
 rsync -a --delete "$SOURCE/Templates/" "$TARGET/Templates/"
-rsync -a --delete --exclude='__pycache__/' "$SOURCE/tools/" "$TARGET/tools/"
+# Skip anything the workspace gitignores under tools/ (local configs holding secrets).
+IGNORED_TOOLS=$(mktemp)
+git -C "$SOURCE" ls-files --others --ignored --exclude-standard --directory -- tools/ | sed 's#^tools/#/#' > "$IGNORED_TOOLS"
+rsync -a --delete --exclude='__pycache__/' --exclude-from="$IGNORED_TOOLS" "$SOURCE/tools/" "$TARGET/tools/"
+rm -f "$IGNORED_TOOLS"
 # Every root-level file (AGENTS.md, its CLAUDE.md symlink, the writing rules), skipping dotfiles
 # like .env. No --delete, because the target root also holds files and folders the source lacks.
 rsync -a --exclude='.*' --exclude='*/' --exclude='*.log' --exclude='*.key' --exclude='*.pem' "$SOURCE/" "$TARGET/"

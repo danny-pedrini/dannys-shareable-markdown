@@ -46,8 +46,14 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
-rsync -a --delete --exclude='__pycache__/' "$SOURCE/tools/" "$SYNC_REPO/tools/" >> "$LOG_FILE" 2>&1
-if [ $? -ne 0 ]; then
+# Skip anything the workspace gitignores under tools/ (local configs holding secrets, e.g.
+# mcp-with-gateway.json). Paths are re-anchored to the tools/ root for rsync.
+IGNORED_TOOLS=$(mktemp)
+git -C "$SOURCE" ls-files --others --ignored --exclude-standard --directory -- tools/ | sed 's#^tools/#/#' > "$IGNORED_TOOLS"
+rsync -a --delete --exclude='__pycache__/' --exclude-from="$IGNORED_TOOLS" "$SOURCE/tools/" "$SYNC_REPO/tools/" >> "$LOG_FILE" 2>&1
+RSYNC_RC=$?
+rm -f "$IGNORED_TOOLS"
+if [ $RSYNC_RC -ne 0 ]; then
     echo "$(date '+%Y-%m-%d %H:%M:%S') ERROR: rsync failed for tools/" >> "$LOG_FILE"
     notify "AI tools sync failed — rsync error on tools/. Check ai-tools-sync.log"
     exit 1
