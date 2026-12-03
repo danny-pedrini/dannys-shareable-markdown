@@ -45,35 +45,35 @@ the document against itself; G4 checks the document against a model Danny confir
 
 | ID | Name | Type | Check | Step | Grader | Added | Last Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A1 | Untraced requirement | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-11-05) |
-| A2 | Missing degraded-path coverage | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Skipped (2026-11-05, Step 5 inventory not retained) |
-| A3 | Out-of-scope test | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Skipped (2026-11-05, Step 5 inventory not retained) |
-| A4 | Duplicate coverage | Generalization | Judge | 11 | Judge in this thread | 2026-08-30 | Pass (2026-11-05) |
-| A5 | AI-quality scope leak | Generalization | Code + Judge | 11 | `scripts/code_evals.py`, then judge in this thread | 2026-08-30 | Pass (2026-11-05) |
-| B1 | Invented requirement | Generalization | Judge | 11 | Judge in this thread | 2026-08-30 | Fail (2026-11-05, test 5 "adjustments" and quality-bonus location have no PRD basis; pre-existing) |
-| B2 | Invented threshold | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-11-05) |
-| B3 | Terminology drift | Generalization | Code + Judge | 11 | `scripts/code_evals.py`, then judge in this thread | 2026-08-30 | Pass (2026-11-05) |
-| B4 | Retrieval failure absorbed | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-11-05) |
-| B5 | Unstated stakeholder decision | Generalization | Judge | 11 | Judge in this thread | 2026-10-27 | Fail (2026-11-05, test 5a forbids copy saying counts may be wrong; no PRD requirement or flagged gap) |
-| C1 | Non-binary test | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-11-05) |
-| C2 | Wrong altitude for mode | Generalization | Judge | 11 | Judge in this thread | 2026-08-30 | Pass (2026-11-05) |
-| D1 | Source precedence violation | Generalization | Judge | 11 | Judge in this thread | 2026-08-30 | Pass (2026-11-05) |
-| D2 | Fixture data as requirement | Generalization | Judge | 11 | Judge in this thread | 2026-08-30 | Pass (2026-11-05) |
-| E1 | Format drift | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-11-05) |
-| E2 | Test ID integrity | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-11-05) |
-| E3 | Required section absent | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-11-05) |
-| E4 | PHI or real patient data | Generalization | Code + Judge | 11 | `scripts/code_evals.py`, then judge in this thread | 2026-08-30 | Pass (2026-11-05) |
-| E5 | Writing-pattern violation | Generalization | Code | 9, 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-11-05) |
-| F1 | Broken cross-reference | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-11-05) |
-| F2 | Section prefix collision or drift | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Skipped (2026-11-05, single-source Comprehensive run) |
-| F3 | Revision marker incomplete | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-11-05, after the Change log named what changed in tests 4, 10, 11, 14, and 17) |
-| G1 | Misquoted source | Generalization | Code + Judge | 11 | `scripts/code_evals.py`, then judge in this thread | 2026-09-19 | Pass (2026-11-05) |
-| G2 | Source directive inverted | Generalization | Code + Judge | 11 | `scripts/code_evals.py`, then judge in this thread | 2026-09-19 | Pass (2026-11-05) |
-| G3 | Meta-table contradicts its test | Generalization | Code + Judge | 11 | `scripts/code_evals.py`, then judge in this thread | 2026-09-19 | Pass (2026-11-05) |
-| G4 | Unconfirmed model assumption | Generalization | Judge | 11 | Judge in this thread | 2026-09-19 | Pass (2026-11-05) |
-| H1 | Handoff decision dropped | Generalization | Judge | 11 | Judge in this thread | 2026-11-06 | Not yet run |
-| H2 | Code eval missing from the script report | Tooling | Code | 11 | `scripts/code_evals.py` | 2026-11-06 | Not yet run |
-| H3 | UAT rules not loaded | Generalization | Code | 13 | `scripts/code_evals.py --only H3` | 2026-11-06 | Not yet run |
+| A1 | Untraced requirement | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-12-03) |
+| A2 | Missing degraded-path coverage | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-12-03) |
+| A3 | Out-of-scope test | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-12-03) |
+| A4 | Duplicate coverage | Generalization | Judge | 11 | Judge in this thread | 2026-08-30 | Pass (2026-12-03) |
+| A5 | AI-quality scope leak | Generalization | Code + Judge | 11 | `scripts/code_evals.py`, then judge in this thread | 2026-08-30 | Pass (2026-12-03) |
+| B1 | Invented requirement | Generalization | Judge | 11 | Judge in this thread | 2026-08-30 | Pass (2026-12-03) |
+| B2 | Invented threshold | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-12-03) |
+| B3 | Terminology drift | Generalization | Code + Judge | 11 | `scripts/code_evals.py`, then judge in this thread | 2026-08-30 | Pass (2026-12-03) |
+| B4 | Retrieval failure absorbed | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-12-03) |
+| B5 | Unstated stakeholder decision | Generalization | Judge | 11 | Judge in this thread | 2026-10-27 | Pass (2026-12-03) |
+| C1 | Non-binary test | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-12-03) |
+| C2 | Wrong altitude for mode | Generalization | Judge | 11 | Judge in this thread | 2026-08-30 | Pass (2026-12-03) |
+| D1 | Source precedence violation | Generalization | Judge | 11 | Judge in this thread | 2026-08-30 | Pass (2026-12-03) |
+| D2 | Fixture data as requirement | Generalization | Judge | 11 | Judge in this thread | 2026-08-30 | Pass (2026-12-03) |
+| E1 | Format drift | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-12-03) |
+| E2 | Test ID integrity | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-12-03) |
+| E3 | Required section absent | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-12-03) |
+| E4 | PHI or real patient data | Generalization | Code + Judge | 11 | `scripts/code_evals.py`, then judge in this thread | 2026-08-30 | Pass (2026-12-03) |
+| E5 | Writing-pattern violation | Generalization | Code | 9, 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-12-03) |
+| F1 | Broken cross-reference | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Pass (2026-12-03) |
+| F2 | Section prefix collision or drift | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Skipped (2026-12-03, single-source run) |
+| F3 | Revision marker incomplete | Generalization | Code | 11 | `scripts/code_evals.py` | 2026-08-30 | Skipped (2026-12-03, document not yet shared) |
+| G1 | Misquoted source | Generalization | Code + Judge | 11 | `scripts/code_evals.py`, then judge in this thread | 2026-09-19 | Pass (2026-12-03) |
+| G2 | Source directive inverted | Generalization | Code + Judge | 11 | `scripts/code_evals.py`, then judge in this thread | 2026-09-19 | Pass (2026-12-03) |
+| G3 | Meta-table contradicts its test | Generalization | Code + Judge | 11 | `scripts/code_evals.py`, then judge in this thread | 2026-09-19 | Pass (2026-12-03) |
+| G4 | Unconfirmed model assumption | Generalization | Judge | 11 | Judge in this thread | 2026-09-19 | Pass (2026-12-03) |
+| H1 | Handoff decision dropped | Generalization | Judge | 11 | Judge in this thread | 2026-11-06 | Pass (2026-12-03) |
+| H2 | Code eval missing from the script report | Tooling | Code | 11 | `scripts/code_evals.py` | 2026-11-06 | Pass (2026-12-03) |
+| H3 | UAT rules not loaded | Generalization | Code | 13 | `scripts/code_evals.py --only H3` | 2026-11-06 | Skipped (2026-12-03, Comprehensive run) |
 
 ## Evals by step
 
