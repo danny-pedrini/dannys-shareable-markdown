@@ -669,12 +669,12 @@ Every Care reviewer prompt should separate:
 ```yaml
 name: [role]-reviewer
 description: [Universal function first; Care/clinical-operator lens default; distinct routing triggers]
-model: claude-sonnet-5-5
+# Omit `model:` — the agent type inherits the orchestrator's session model (AGENTS.md § Subagent Model & Cost Pinned)
 permissionMode: plan
 # Omit `tools:` — inherits every tool available to the host session (Cursor or Claude Code)
 ```
 
-- **`model:` in frontmatter** — set the reviewer's tier explicitly, because an agent type carries its own model and the orchestrator cannot override it per call (AGENTS.md § Subagent Model & Cost Pinned). Omit the field to inherit the session model; set it only to a tier the orchestrator will actually run at or above, and never to Claude 5.5 Opus. `claude-sonnet-5-5` is the usual choice for a Care reviewer, but on a cheaper orchestrator it silently exceeds the ceiling — so a cheap orchestrator should run reviewers with the field omitted.
+- **`model:` in frontmatter** — omit it by default so the agent type inherits the orchestrator's session model. Set it only to pin a tier the orchestrator will actually run at or above, and never to Claude 5.5 Opus: an agent type carries its own model and the orchestrator cannot override it per call (AGENTS.md § Subagent Model & Cost Pinned). `claude-sonnet-5-5` is the usual choice for a Care reviewer, but on a cheaper orchestrator it silently exceeds the ceiling — so a cheap orchestrator must run reviewers with the field omitted.
 - **`permissionMode: plan`** — reviewers are read-only; they return findings, not edits.
 - **Do not set `tools:`** — omit the field so the subagent inherits all built-ins and MCP servers. List **preferred** capabilities in a `<tool_access>` body section, not as a frontmatter allowlist.
 

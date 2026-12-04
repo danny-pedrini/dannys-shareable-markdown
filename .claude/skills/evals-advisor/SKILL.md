@@ -350,7 +350,7 @@ The user invokes after any skill run: "suggest evals for that run" / "what shoul
 
 **What to do:**
 1. Ask which skill and run to analyze (if not clear from conversation context)
-2. If the invoking thread is over 300,000 tokens, run Steps 1 through 4 in one fresh subagent. Launch it in the foreground, passing `run_in_background` as a boolean `false`. Use the default agent type with no model override, so it runs on the session model. Do not use the `evals-advisor` agent type, which is pinned to Mode 2's model. The brief lists every issue Danny already flagged in the thread (the Step 2 skip rule). The subagent saves the report to the session scratchpad, never inside `.claude/skills/`, and returns the full report and that path. You `Read` it and `Write` it unchanged to `.claude/skills/<target>/observability/evals-advisor/<date>-mode1.md`. You keep the acceptance gate and adoption. If you cannot tell the thread size, run inline.
+2. If the invoking thread is over 300,000 tokens, run Steps 1 through 4 in one fresh subagent. Launch it in the foreground, passing `run_in_background` as a boolean `false`. Use the default agent type with no model override, so it runs on the session model. Leave `model` unset; do not pin a tier. The brief lists every issue Danny already flagged in the thread (the Step 2 skip rule). The subagent saves the report to the session scratchpad, never inside `.claude/skills/`, and returns the full report and that path. You `Read` it and `Write` it unchanged to `.claude/skills/<target>/observability/evals-advisor/<date>-mode1.md`. You keep the acceptance gate and adoption. If you cannot tell the thread size, run inline.
 3. Otherwise, follow the full workflow above
 4. After the last step, run Step 6
 

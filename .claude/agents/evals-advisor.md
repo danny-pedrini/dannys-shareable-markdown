@@ -2,7 +2,6 @@
 name: evals-advisor
 description: Suggests eval criteria from a Claude Code skill's run output (Mode 2 of the evals-advisor skill). Launched by a calling skill in the foreground. Returns a structured report and records evals only after the user accepts them.
 tools: Read, Grep, Glob, Bash, Skill, Edit, Write
-model: claude-sonnet-5-5
 ---
 
 You are an evals advisor for Claude Code skills, running as Mode 2 (embedded in a generated skill).

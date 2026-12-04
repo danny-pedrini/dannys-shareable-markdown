@@ -1,6 +1,6 @@
 # Grader briefs
 
-Every subagent prompt, verbatim. Fill the `<...>` slots with paths. Never add an exemption, an excuse or a note about what is fine. Exemptions live in `references/qa-rubric.md`. Every spawn: Agent tool, the stated `subagent_type`, `run_in_background: false`, model Claude Sonnet 5.5.
+Every subagent prompt, verbatim. Fill the `<...>` slots with paths. Never add an exemption, an excuse or a note about what is fine. Exemptions live in `references/qa-rubric.md`. Every spawn: Agent tool, the stated `subagent_type`, `run_in_background: false`, no `model` (the grader inherits the orchestrator's session model; never Opus, never above the orchestrator's tier).
 
 Every grader grades the failure modes its brief names and every active eval in `.claude/skills/uat-tester/evals.md` whose Grader cell names its section. Its report has one row per failure mode and one row per eval ID, in the same table, with the ID in the first column. A script eval confirmed by a grader ("then §n") gets a row that says whether the script's verdict and the source agree.
 

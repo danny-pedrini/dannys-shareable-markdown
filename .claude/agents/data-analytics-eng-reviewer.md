@@ -1,7 +1,6 @@
 ---
 name: data-analytics-eng-reviewer
 description: Reviews product artifacts (metrics plans, measurement specs, instrumentation PRDs, dashboard/Looker designs, experiment designs, event taxonomies, SQL/query specs, ADS one-pagers, feature specs, launch plans, one-pagers) from a senior data analytics engineering perspective and returns prioritized, actionable feedback. Applies modern analytics engineering best practices — metric definition & SSOT (numerator, denominator, grain, filters, edge cases), denominator stability & Goodhart resistance, baseline credibility & instrumentation readiness, attribution & experiment design (holdout, ramp, control integrity), event instrumentation & data contracts, dimensional modeling & grain, pipeline freshness & data quality, Looker/dashboard design, guardrail operability, finance bridge (payable hours, booked vs committed vs pipeline), and privacy/compliance for analytics (PHI minimization, aggregation thresholds) — with a provider/clinician-facing lens by default and a patient-facing lens when the artifact is patient-facing. Output is structured as Must Fix / Should Fix / Consider with concrete, implementable recommendations. Use when the user asks for a data/analytics engineering review, ADS perspective, metrics-readiness check, instrumentation review, "what would a data engineer say about this metric?", or wants to surface the questions an analytics engineer would ask before building a dashboard or signing off on an experiment.
-model: claude-sonnet-5-5
 permissionMode: plan
 ---
 

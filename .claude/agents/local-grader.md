@@ -1,7 +1,6 @@
 ---
 name: local-grader
 description: Grades or extracts from local files only. Use for QA graders, judge-eval graders, observability verifiers, trace authors and extract producers whose brief names no MCP source (no Slack, Confluence, Jira, Google Docs, Figma, Looker or other connector). Briefs that name an MCP source use general-purpose instead. Not for Care reviewer personas.
-model: claude-sonnet-5-5
 tools: Read, Grep, Glob, Bash, Write
 ---
 
