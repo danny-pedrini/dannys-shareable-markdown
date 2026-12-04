@@ -44,7 +44,7 @@ If the user has already provided this context in the conversation, do not re-ask
 
 ## Step 2: Pull Live Data (Parallel Subagents)
 
-Launch up to 4 subagents in parallel to gather data. Use Sonnet for all data-fetching subagents.
+Launch up to 4 subagents in parallel to gather data. Pass no `model` — each subagent inherits the orchestrator's session model (never Opus, never above the orchestrator's tier).
 
 ### Subagent A: Initiative Data (Google Sheet)
 - **Source:** Google Sheet `1N8Bci1CTIs9BNLScWBB0LJJ7TuIjrgY8Of5psHwG1rE`

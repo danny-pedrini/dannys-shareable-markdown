@@ -24,7 +24,9 @@ Two changes, both from the reverted-pending-evaluation set, re-introduced with e
 
 A cheaper model is safe only where a wrong answer surfaces deterministically. Applied to exactly three agents:
 
-| Agent | Model | Why safe |
+> **Superseded 2026-12-04 by the AGENTS.md ceiling rule.** The v5.1 design below pinned two of these three to `sonnet`. That pin was dropped: a subagent now never runs above the orchestrator's tier, so a `sonnet` pin would break the ceiling on a cheaper orchestrator and add nothing on a Sonnet-or-better one. The two sonnet rows (freshness check, trace author) now inherit the session model; the `haiku` synthesizer row stands as the single tier-down. The table is kept as the v5.1 record.
+
+| Agent | Model (v5.1) | Why safe |
 |---|---|---|
 | Stage 1A freshness check | `sonnet` | Diffs 8–12 known claims against a baseline; every citation is grep-verifiable |
 | Stage 2 question synthesizer | `haiku` | Pure consolidation — originates no judgment |
