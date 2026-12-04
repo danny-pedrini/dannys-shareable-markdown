@@ -42,7 +42,7 @@ ALWAYS:
 - Record every chat decision from Danny in `context.md` verbatim, then in `STATUS.md`, before acting on it.
 - Recompute every count from the latest sheet read. Re-read every note a ruling touches and rewrite it if the ruling makes any line stale.
 - Read back every sheet write and every filed ticket, and run the matching check.
-- Spawn every subagent with the Agent tool, its `subagent_type` stated, `run_in_background: false` passed as a boolean, and the model Claude Sonnet 5.5. Pass paths, never pasted content. Never spawn on Claude Opus 5.5.
+- Spawn every subagent with the Agent tool, its `subagent_type` stated, and `run_in_background: false` passed as a boolean. Pass no `model`: subagents inherit the orchestrator's session model. Never spawn on Claude Opus 5.5, and never on a tier above the orchestrator's (AGENTS.md § Subagent Model & Cost Pinned). Pass paths, never pasted content.
 - Save every grader report verbatim to the path its brief names.
 </hard_constraints>
 
@@ -243,7 +243,7 @@ Only after his approval, and only what he approved:
 Each gate runs the evals its row in `evals.md` "Evals by step" lists, before the run moves on. A QA pass is at most 2 rounds, each with fresh graders.
 
 1. Run the scripts for the gate's script evals first. Their output is recorded unchanged in `qa-reports/` and counts as a verdict.
-2. Fill the step's grader brief from `references/grader-briefs.md`, save it to `qa-reports/<report name>-brief.md`, and spawn the grader with that text, using the Agent tool, its `subagent_type` from the brief, `run_in_background: false`, and Claude Sonnet 5.5. It reads `references/qa-rubric.md` and the evals in `evals.md` whose Grader cell names its section, and writes its report to the path its brief names.
+2. Fill the step's grader brief from `references/grader-briefs.md`, save it to `qa-reports/<report name>-brief.md`, and spawn the grader with that text, using the Agent tool, its `subagent_type` from the brief, `run_in_background: false`, and no `model` (the grader inherits the session model). It reads `references/qa-rubric.md` and the evals in `evals.md` whose Grader cell names its section, and writes its report to the path its brief names.
 3. Check the report has one row for every failure mode and every eval ID its brief assigns, each with quoted evidence. A missing row counts as no answer: re-spawn once, then stop and tell Danny.
 4. All pass: continue to the next step. Any fail: fix each finding inside the fix scope, take each fix-boundary finding to Danny, re-run every script, and start round 2 with fresh graders that grade every eval at the gate again, including the ones that passed.
 5. Anything still failing after round 2 goes to Danny as `Open after QA: <eval ID>, <location>`. Never start a third round, because the session's subagent budget does not allow it.

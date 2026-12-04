@@ -5,7 +5,7 @@ Prompt templates for the subagents spawned at QA phases P, D, and R (SKILL.md St
 Every subagent here is spawned with the Agent tool, with `run_in_background` set to the boolean `false`. QA judges never edit the artifact. Each writes its full report to `<run>/qa-reports/<phase>-round-<n>-<group>.md` and returns only its verdict line plus failing rows with evidence. `scripts/qa_round.py` checks the artifact checksum around every round. Reviewers write nothing and return full reports, because Gate 2 consolidation needs every finding.
 
 **Contents**
-1. Judgment brief: `prd-generator-qa-judge` (Sonnet), one instance per judgment group (Fidelity, Scope-Content), plus the handoff check
+1. Judgment brief: `prd-generator-qa-judge`, one instance per judgment group (Fidelity, Scope-Content), plus the handoff check
 2. Mechanical check: `scripts/mechanical_check.py`, no agent
 3. Reviewer wrapper: one instance per selected reviewer agent
 
@@ -13,7 +13,7 @@ Every subagent here is spawned with the Agent tool, with `run_in_background` set
 
 ## 1. Judgment Brief (parameterized by group)
 
-One template, instantiated once per judgment group with at least one active eval this phase (per the Group column in `<eval_phase_map>`). Set `subagent_type` to `prd-generator-qa-judge` and leave `model` unset; the agent type pins Sonnet and has no Agent or MCP tools.
+One template, instantiated once per judgment group with at least one active eval this phase (per the Group column in `<eval_phase_map>`). Set `subagent_type` to `prd-generator-qa-judge` and leave `model` unset. The agent type carries its own `model:` in `.claude/agents/`, which the orchestrator cannot override per call — see AGENTS.md § Subagent Model & Cost Pinned. It has no Agent or MCP tools.
 
 **Group ground-truth routing** (canonical source: SKILL.md `<input_routing>`). "All inputs" means local input files plus the saved copies in `<run>/sources/`:
 - **Fidelity:** all inputs, the intake transcript, the stakeholder directory, every gate snapshot so far, and the Step 0 shared-yet answer. In phase P, also `<run>/acceptance-criteria-handoff.md` (E01 counts it as coverage). In phase D, also `<run>/plan.md` (E10 compares the draft to it). In phases D and R, also `forbidden-writing-patterns.md` (E38 row 7). In phase R, also the pre-revision copy, the touch list, `gate-2.md`, `<run>/touch-list-amendments.md`, and `<run>/outside-edits.md` (E39, E40). Changes those two logs record count as approved for E39; outside edits count only once Danny keeps them.

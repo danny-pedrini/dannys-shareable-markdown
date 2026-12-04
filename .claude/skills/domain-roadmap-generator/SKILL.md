@@ -74,7 +74,7 @@ Launch up to 4 subagents in parallel to gather data. Use Sonnet for all data-fet
 
 ## Step 3: Validate Data (Gate 1)
 
-Spawn a validation subagent (Sonnet) that checks the raw data from Step 2 **before** any calculations or document generation. The subagent returns a structured report; the **orchestrator** fixes any issues.
+Spawn a validation subagent that checks the raw data from Step 2 **before** any calculations or document generation — it inherits the orchestrator's model, so pass no `model`. The subagent returns a structured report; the **orchestrator** fixes any issues.
 
 **Subagent checks:**
 
@@ -105,7 +105,7 @@ The script expects a JSON config with `capacity` (engineers, utilization, start_
 
 Build the config JSON from the initiative data gathered in Step 2 and the capacity assumptions from Step 1. The script must run successfully and produce valid JSON output. Eval G9 (`evals.md`) checks the exit code and output. If it fails, debug and re-run, within the 2 rounds below.
 
-Then spawn a validation subagent (Sonnet) that **independently recalculates** the forecasts using the same inputs. The subagent returns a structured report; the **orchestrator** fixes any discrepancies.
+Then spawn a validation subagent that **independently recalculates** the forecasts using the same inputs — inherit the orchestrator's model, pass no `model`. The subagent returns a structured report; the **orchestrator** fixes any discrepancies.
 
 **Subagent checks:**
 
@@ -137,7 +137,7 @@ Use the template below to generate the full document. Read the previous month's 
 
 ## Step 7: Final QA + Evals (Gate 3)
 
-Spawn a final QA subagent (Sonnet) that reads the generated document, the validated source data, and the previous month's document. This is a **confirmation pass** — Gates 1-2 already caught data and calculation errors. This gate focuses on the assembled document.
+Spawn a final QA subagent that reads the generated document, the validated source data, and the previous month's document — inherit the orchestrator's model, pass no `model`. This is a **confirmation pass** — Gates 1-2 already caught data and calculation errors. This gate focuses on the assembled document.
 
 **Subagent checks:**
 
@@ -211,7 +211,7 @@ Spawn a final QA subagent (Sonnet) that reads the generated document, the valida
 
 ## Step 9: Verify Observability
 
-Spawn a verification subagent (Sonnet) that reads the invocation log entry and trace file, confirms they accurately reflect the run, and sets `"verified": true` in the trace.
+Spawn a verification subagent that reads the invocation log entry and trace file, confirms they accurately reflect the run, and sets `"verified": true` in the trace — inherit the orchestrator's model, pass no `model`.
 
 ## Step 10: Present for Review
 

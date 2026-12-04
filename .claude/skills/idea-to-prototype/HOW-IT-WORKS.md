@@ -385,11 +385,11 @@ Subagent prompt templates live in `references/`, loaded per stage. This is delib
                         Explore agents return findings; the orchestrator
                         writes them.
 
-  TIER BY VERIFIABILITY Cheaper models ONLY where a wrong answer surfaces
-                        deterministically: freshness check (sonnet),
-                        question synthesizer (haiku), trace author
-                        (sonnet). Everything else inherits the session
-                        model. Implementers and validators are NEVER
+  TIER BY VERIFIABILITY One tier-down only: question synthesizer (haiku).
+                        Freshness check and trace author inherit the session
+                        model. Everything else inherits too, and no subagent
+                        ever runs above the orchestrator's tier.
+                        Implementers and validators are NEVER
                         tiered — adversarial review is load-bearing.
                         🧊 Cold start inherits everywhere (no baseline).
 

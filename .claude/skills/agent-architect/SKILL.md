@@ -674,7 +674,7 @@ permissionMode: plan
 # Omit `tools:` — inherits every tool available to the host session (Cursor or Claude Code)
 ```
 
-- **`model: claude-sonnet-5-5`** for all reviewer agents — no exceptions.
+- **`model:` in frontmatter** — set the reviewer's tier explicitly, because an agent type carries its own model and the orchestrator cannot override it per call (AGENTS.md § Subagent Model & Cost Pinned). Omit the field to inherit the session model; set it only to a tier the orchestrator will actually run at or above, and never to Claude 5.5 Opus. `claude-sonnet-5-5` is the usual choice for a Care reviewer, but on a cheaper orchestrator it silently exceeds the ceiling — so a cheap orchestrator should run reviewers with the field omitted.
 - **`permissionMode: plan`** — reviewers are read-only; they return findings, not edits.
 - **Do not set `tools:`** — omit the field so the subagent inherits all built-ins and MCP servers. List **preferred** capabilities in a `<tool_access>` body section, not as a frontmatter allowlist.
 
@@ -722,7 +722,7 @@ The orchestrator fixes what they report, then spawns a fresh grader. It may run 
 - **Extracts and drafts:** subagents may return extracts the orchestrator writes from. Only when inputs exceed what one context can hold may subagents draft one batch each; the orchestrator merges them and owns the final version.
 - **Scripts:** a deterministic script's result counts as a grader verdict. The orchestrator runs the script and records its output unchanged.
 - **Evals advisor:** it may record in `evals.md` only the evals the user approves, one by one.
-- **Subagent type:** a grader or producer whose brief names only local files spawns as `local-grader` (`.claude/agents/local-grader.md`: Read, Grep, Glob, Bash, Write, on the same Sonnet model general-purpose uses). A brief that names any MCP source spawns as general-purpose. Care reviewer personas keep their own types (Step 2.5a). The evals advisor spawns as `evals-advisor` (`references/evals-advisor-step.md` Step 2).
+- **Subagent type:** a grader or producer whose brief names only local files spawns as `local-grader` (`.claude/agents/local-grader.md`: Read, Grep, Glob, Bash, Write; it inherits the session model unless its frontmatter sets one). A brief that names any MCP source spawns as general-purpose. Care reviewer personas keep their own types (Step 2.5a). The evals advisor spawns as `evals-advisor` (`references/evals-advisor-step.md` Step 2).
 - **Judge evals:** one grader per group of judge evals that share one input set, not one per eval. Its report must cover exactly its assigned eval IDs; the orchestrator checks that before recording results. Every judge eval still runs on every round (`references/evals-advisor-step.md` Step 1).
 - **Per-step evals:** a gate's QA grader also grades every judge eval assigned to that gate, in one report. Never spawn a second grader for the same gate and input set (`<evals_advisor>`, "The gate loop").
 - **Saved source reads in fix rounds:** the first grader saves its full read of each external source to a file with the read time. Later fresh graders read that file and reopen the source only for a missing field, a disputed verdict, or a saved read older than the artifact's last source fetch. Each fresh grader still re-grades the full artifact. This does not apply to dedup QA, blind re-extraction, second opinions, or any check whose brief requires an independent reread (`references/qa-subagent-pattern.md` principle 1).

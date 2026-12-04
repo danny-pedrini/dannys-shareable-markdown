@@ -93,15 +93,13 @@ ALWAYS:
 <model_tiering>
 Tier by **verifiability, not perceived difficulty.** A cheaper model is safe only where a wrong answer surfaces deterministically — a schema violation, a citation that fails a grep, a missing file. Where the output *is* the judgment, a wrong answer looks plausible and nothing catches it.
 
-Pass `model` on the Agent call. Omit it to inherit the session model (the default, and correct for most agents).
+Pass `model` on the Agent call. Omit it to inherit the session model (the default, and correct for almost every agent). The one rule: a subagent never runs on a model more expensive than the orchestrator's, so a cheap orchestrator must not spawn Sonnet subagents — the pins below are tier-downs only, and hold only when the orchestrator is at least that tier.
 
 | Agent | Model | Why it's safe to tier |
 |---|---|---|
-| Stage 1A freshness check | `sonnet` | Compares 8–12 known claims against production and returns MATCH/DIVERGED with citations. It has a baseline to diff against, and every citation is grep-verifiable. |
 | Stage 2 question synthesizer | `haiku` | Reads existing files and groups their open questions into one file. Pure consolidation — it originates no judgment. |
-| Stage 4.7 trace author | `sonnet` | Structured artifact inspection against a fixed schema, plus a JSONL cross-check. Its findings are all checkable against disk. |
 
-**Everything else inherits the session model.** Explicitly do NOT tier:
+**Everything else inherits the session model** — including the Stage 1A freshness check and the Stage 4.7 trace author. Both were previously pinned to `sonnet`, but both are judged by greppable checks, so they add nothing when the orchestrator is already Sonnet-or-better and violate the ceiling when it is cheaper. Explicitly do NOT tier:
 
 - **Implementers and validators** — validators are ~70% mechanical checks, which makes tiering them tempting, and the evals (G1/G5/G6) do double-cover the grep-able items. Resist it anyway. Adversarial validation defaulting to FAIL is the load-bearing quality mechanism, and "the evals will catch it" is precisely the reasoning that produced the v3.1 regression. If you ever want to test this, A/B it against the eval harness on a real feature — do not assume it.
 - **Fidelity reviewer and re-score** — holistic visual judgment, the single most important review in the pipeline.

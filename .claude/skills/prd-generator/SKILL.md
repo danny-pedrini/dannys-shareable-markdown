@@ -277,7 +277,7 @@ Run `<qa_loop_protocol>`, phase D, on the draft.
 </workflow>
 
 <eval_phase_map>
-Which evals each phase checks and what checks them. Judgment groups (Fidelity, Scope-Content) spawn one `prd-generator-qa-judge` each, pinned to Sonnet. Mechanical is `scripts/mechanical_check.py`, not an agent; Fidelity judges E38's manual row 7. Round check is `scripts/qa_round.py verify`. Full definitions in `evals.md`. `scripts/extract_briefs.py` parses this table, so keep its columns.
+Which evals each phase checks and what checks them. Judgment groups (Fidelity, Scope-Content) spawn one `prd-generator-qa-judge` each; that agent type carries its own model in `.claude/agents/prd-generator-qa-judge.md`, which the orchestrator does not override (AGENTS.md § Subagent Model & Cost Pinned). Mechanical is `scripts/mechanical_check.py`, not an agent; Fidelity judges E38's manual row 7. Round check is `scripts/qa_round.py verify`. Full definitions in `evals.md`. `scripts/extract_briefs.py` parses this table, so keep its columns.
 
 | Eval | Group | P | D | R |
 |---|---|:---:|:---:|:---:|

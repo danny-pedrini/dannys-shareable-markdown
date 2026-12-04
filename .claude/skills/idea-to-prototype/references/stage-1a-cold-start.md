@@ -295,7 +295,7 @@ On subsequent runs where the freshness check passes, this gate does not fire.
 
 ## Freshness check (warm path — not cold start)
 
-When `design-system.md` already exists, do **not** run this file. Dispatch one `Explore` subagent with **`model: claude-sonnet-5-5`** (read-only — it returns its table, it does not write). Tiering is safe here and only here in this file: the check diffs against a known baseline and every citation it returns is grep-verifiable.
+When `design-system.md` already exists, do **not** run this file. Dispatch one `Explore` subagent (read-only — it returns its table, it does not write) and **inherit the session model** — do not pin a model. The work is grep-verifiable, so it adds nothing to tier it up and would break the ceiling rule when the orchestrator is cheaper than Sonnet.
 
 ```
 Spot-check these design-system claims against current production code in <repo-name>.

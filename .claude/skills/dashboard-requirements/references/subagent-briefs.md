@@ -1,6 +1,6 @@
 # Subagent briefs
 
-Prompt-construction templates for every subagent the orchestrator spawns. Loop mechanics live in SKILL.md `<qa_loop_protocol>`; this file holds the prompts. Use the Agent tool with `run_in_background: false`, passed as a boolean. QA, lens, and trace subagents spawn as `subagent_type: dashboard-qa` (`.claude/agents/dashboard-qa.md`: Read, Grep, Glob, and Bash, on Sonnet). Reviewers spawn as their own types. Do not pass `model`.
+Prompt-construction templates for every subagent the orchestrator spawns. Loop mechanics live in SKILL.md `<qa_loop_protocol>`; this file holds the prompts. Use the Agent tool with `run_in_background: false`, passed as a boolean. QA, lens, and trace subagents spawn as `subagent_type: dashboard-qa` (a fixed agent type in `.claude/agents/dashboard-qa.md`; its model comes from that file's frontmatter, which the orchestrator does not override — AGENTS.md § Subagent Model & Cost Pinned). Reviewers spawn as their own types. Do not pass `model`.
 
 Contents:
 1. Inventory lens subagents (three, parallel)
