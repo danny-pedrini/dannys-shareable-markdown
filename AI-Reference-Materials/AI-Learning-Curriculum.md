@@ -85,7 +85,7 @@ Writing skills well, the meta-tooling for improving them, and the shelf of ready
 - 🔗 **The** `/no-ai-slop` **skill (Peter Yang, via Ravi Mehta)** — [LinkedIn](https://www.linkedin.com/posts/ravimehta_peter-open-sourced-his-no-ai-slop-skill-ugcPost-7485731983541825536-Hk3O/) — open-sourced skill stripping 20+ AI-writing tells (binary contrasts, throat-clearing openers); workflow: human draft → AI editing passes → human review. Caveat: slop-pattern lists decay as models develop new tics — needs periodic refresh.
 - 📌 **Skill design best practices** — including the skill-creator plugin.
 - 📌 **Document skills plugin** — for document-heavy workflows.
-- `!'cmd'` **syntax** — live shell output injected at skill-invocation time. ↔ Quick Reference
+- 🔗 **Dynamic context injection: the `` !`<command>` `` syntax** — [official Claude Code skills doc](https://code.claude.com/docs/en/skills) (local copy: `AI-Reference-Materials/Claude-Code-and-Skills/anthropic-skill-best-practices/03-claude-code-skills-guide.md`) — a skill line written as `` !`cmd` `` runs that command **before Claude sees anything** and is replaced by its output, so Claude receives a fully-rendered prompt instead of an instruction to go fetch data. Removes a tool round-trip from every load. Multi-line commands use a fenced block opened with ` ```! `. Governed by the skill's `allowed-tools` (e.g. `Bash(gh *)`); disable globally with `disableSkillShellExecution: true` in settings. Composes with `context: fork` + `agent: Explore` to inject live context *and* run the skill in an isolated subagent. Not in the authoring best-practices doc (file 02) — it is a Claude Code extension. Nothing in this workspace uses it today. ↔ Quick Reference (also §3 Skills) *(added 2026-12-08)*
 
 
 
@@ -357,7 +357,7 @@ Ergonomics and mechanics — look these up when you hit friction; nothing here n
 - 📌 **Permission ergonomics** — stop approving every bash command (allowlists in settings). Doc tip: `permissionMode: bypass` in skill frontmatter for validated, trusted skills (todo-manager, weekly-context-refresh, stakeholder-email-generator) — skips all prompts, so only where behavior is predictable.
 - 📌 **Git worktrees** — parallel isolated working copies for concurrent agent work.
 - 📌 `Claude.local.md` — personal, un-committed local instructions.
-- `!'cmd'` **syntax** — runs a shell command at skill-invocation time and injects live output into the skill's context. ↔ §3 Skills
+- 🔗 `!'cmd'` **syntax** — runs a shell command before the skill content reaches Claude and injects the live output in its place, so a skill can carry fresh data (git state, file listings, version, query results) instead of whatever was hardcoded. Multi-line form: a fenced block opened with ` ```! `. Gated by the skill's `allowed-tools`; disable with `disableSkillShellExecution: true`. See [`03-claude-code-skills-guide.md`](Claude-Code-and-Skills/anthropic-skill-best-practices/03-claude-code-skills-guide.md) under "Advanced patterns → Inject dynamic context" for the full spec. ↔ §3 Skills
 
 ---
 
