@@ -58,5 +58,5 @@ These were not in the approved prompt. Each one is open to Danny's review.
 ## Open
 
 - No run has happened yet. The G1, G2, G4 and G9 judge definitions have no examples. Add them from the first real run.
-- The voice guide is not local, so G5 can't check against it unless a run saves a copy.
+- G5 checks the voice guide's local mirror, `Quality-of-Care/Phase-3/Requirements/Persona-Doc-AI-Drafted-Messages.md` (v0.6). Danny pointed it out on 2026-12-14, after the build had said the guide was Confluence-only. On the same day the mirror matched the page word for word (both v0.6; only two link URLs were written differently). Danny's call: the mirror stays in sync, so G5 reads the local file and the skill adds no Confluence read.
 - `NAME_STOPLIST` in the script is a first guess. Tune it from the first run's G6 report.

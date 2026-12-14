@@ -106,14 +106,14 @@ Examples: Add from real runs. Do not invent.
 
 ```check
 Type: absence
-Source field: every Quality-of-Care/Phase-3/Requirements/Few-Shot-Exemplar-Library-AI-Drafted-Messages*.md, Quality-of-Care/Phase-3/Requirements/AI-Eng-Change-Requests-v4-Exemplars.md, and any voice guide copy in <run>/sources/
+Source field: every Quality-of-Care/Phase-3/Requirements/Few-Shot-Exemplar-Library-AI-Drafted-Messages*.md, Quality-of-Care/Phase-3/Requirements/AI-Eng-Change-Requests-v4-Exemplars.md, the voice guide at Quality-of-Care/Phase-3/Requirements/Persona-Doc-AI-Drafted-Messages.md, and any other voice guide copy in <run>/sources/
 Target field: the prose (Context, Draft excerpt, Why) of every "#### Example E<n>" block in examples.md and in the deliverable's Part 1
-Logic: Lowercase, normalize curly quotes, split into words ([a-z0-9']+). Build every 12-word sequence from the banned files. Fail on any example block that contains one, naming the sequence and the file. Fail (ambiguous) if no exemplar library file exists.
+Logic: Lowercase, normalize curly quotes, split into words ([a-z0-9']+). Build every 12-word sequence from the banned files. Fail on any example block that contains one, naming the sequence and the file. Fail (ambiguous) if no exemplar library file or no voice guide file exists.
 ```
 
 **Source:** Phase 1 D4, FM4; PRD live doc judge hygiene rule (line 573). Adopted 2026-12-14.
 **Added:** 2026-12-14
-**Notes:** The voice guide lives on Confluence, so it is checked only when a run saves a local copy. A stock line the system adds to every draft can trip this check if an exemplar also quotes it. Trim the excerpt, or take the case to Danny.
+**Notes:** The voice guide file is the local mirror of Confluence page 3415277655 (v0.6 as of Dec 14, 2026, when the two matched word for word). The mirror is kept in sync with the page, so the check reads the local file only. A stock line the system adds to every draft can trip this check if an exemplar also quotes it. Trim the excerpt, or take the case to Danny.
 
 ### G6: No real names
 

@@ -44,8 +44,10 @@ THREAD_GLOB = os.path.join(PHASE3, "Discovery", "**", "thread-blocks", "*.md")
 BANNED_GLOBS = [
     os.path.join(PHASE3, "Requirements", "Few-Shot-Exemplar-Library-AI-Drafted-Messages*.md"),
     os.path.join(PHASE3, "Requirements", "AI-Eng-Change-Requests-v4-Exemplars.md"),
+    # The voice guide: the local mirror of Confluence page 3415277655.
+    os.path.join(PHASE3, "Requirements", "Persona-Doc-AI-Drafted-Messages.md"),
 ]
-# A local copy of the voice guide, if a run ever saves one, is banned too.
+# Any other voice guide copy a run saves to sources/ is banned too.
 BANNED_RUN_GLOBS = ["sources/*voice*guide*", "sources/*Voice*Guide*"]
 CHECK_WRITING = os.path.join(ROOT, "tools", "check_writing.py")
 
@@ -313,6 +315,8 @@ def g5(run, ex, p1):
     files += sorted({f for g in BANNED_RUN_GLOBS for f in glob.glob(os.path.join(run, g))})
     if not any("Few-Shot-Exemplar-Library" in os.path.basename(f) for f in files):
         return FAIL, "banned sources", "ambiguous: no Few-Shot-Exemplar-Library file found, so the check can't run"
+    if not any(os.path.basename(f) == "Persona-Doc-AI-Drafted-Messages.md" for f in files):
+        return FAIL, "banned sources", "ambiguous: the voice guide (Persona-Doc-AI-Drafted-Messages.md) was not found"
     banned = {}
     for f in files:
         for g in ngrams(words(read(f))):
