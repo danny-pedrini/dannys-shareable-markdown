@@ -15,24 +15,24 @@ Danny adopted these on 2026-11-30 from the design-phase evals advisor report (`o
 | V2 | Every visual difference recorded, every "matches" true | Generalization | Judge | E4 | FM17 | §1v | 2026-11-30 | Fail, 2026-12-01 |
 | V3 | Comparison covers every element and string | Generalization | Judge | E4 | FM17 | §1v | 2026-11-30 | Fail, 2026-12-01 |
 | G1 | Quoted text is verbatim | Generalization | Code | E4, F3, F4 | FM1 | `check_artifact.py` A1, then §1, §2, §3 | 2026-11-30 | Pass, 2026-12-01 |
-| G3 | Names, numbers and IDs are sourced | Generalization | Code | E4, F3, F4 | FM3 | `check_artifact.py` A2 to A4, then §1, §2, §3 | 2026-11-30 | Fail, 2026-12-01 |
+| G3 | Names, numbers and IDs are sourced | Generalization | Code | E4, F3, F4 | FM3 | `check_artifact.py` A2 to A4, then §1, §2, §3 | 2026-11-30 | Pass, 2026-12-01 |
 | G4 | No claim wider than its source | Generalization | Judge | E4, F3, F4 | FM2 | §1, §2, §3 | 2026-11-30 | Fail, 2026-12-01 |
 | G8 | Written result matches the evidence | Generalization | Code | E4 | FM10 | `check_sheet.py evidence` W6 | 2026-11-30 | Pass, 2026-12-01 |
 | G11 | A Pass is supported by its evidence | Generalization | Judge | E4 | FM13 | §1 | 2026-11-30 | Pass, 2026-12-01 |
-| G13 | No answered question left open | Generalization | Judge | E4, F3, F4 | FM7 | §1, §2, §3 | 2026-11-30 | Fail, 2026-12-01 |
-| G14 | Corroboration matches | Generalization | Judge | E4, F3, F4 | FM8 | §1, §2, §3 | 2026-11-30 | Fail, 2026-12-01 |
+| G13 | No answered question left open | Generalization | Judge | E4, F3, F4 | FM7 | §1, §2, §3 | 2026-11-30 | Pass, 2026-12-01 |
+| G14 | Corroboration matches | Generalization | Judge | E4, F3, F4 | FM8 | §1, §2, §3 | 2026-11-30 | Pass, 2026-12-01 |
 | G26 | Each screenshot is captioned with its visit and surface | Generalization | Judge | E4, F3, F4 | FM6 | §1, §2, §3 | 2026-11-30 | Pass, 2026-12-01 |
 | G5 | Sheet write lands in owned cells and reads back exactly | Generalization | Code | E5, F7 | FM4 | `check_sheet.py write` W0 to W4 | 2026-11-30 | Pass, 2026-12-01 |
 | G7 | No Blocked row promoted without a ruling | Generalization | Code | E5 | FM10 | `check_sheet.py write` W5 | 2026-11-30 | Pass, 2026-12-01 |
 | G9 | Every row has a result | Generalization | Code | E4, E5 | FM13 | `check_sheet.py counts` C1 | 2026-11-30 | Pass, 2026-12-01 |
 | G12 | Every count matches a recount | Generalization | Code | E4, E5 | FM7 | `check_sheet.py counts` C2 | 2026-11-30 | Pass, 2026-12-01 |
-| G15 | Done is not shipped | Generalization | Judge | F3, F4 | FM9 | §2, §3 | 2026-11-30 | Not run |
-| G17 | No covering ticket missed | Generalization | Judge | F3, F4 | FM14 | §2, §3 | 2026-11-30 | Not run |
-| G2 | Quoted criterion block is verbatim | Generalization | Code | F4 | FM1 | `check_artifact.py` A7, then §3 | 2026-11-30 | Not run |
-| G18 | Ticket structure complete | Generalization | Code | F4 | FM12 | `check_artifact.py --ticket` A10, then §3 | 2026-11-30 | Not run |
-| G23 | No literal code cause or fix wording | Generalization | Code | F4 | FM12 | `check_artifact.py --ticket` A6 | 2026-11-30 | Not run |
-| G24 | No cause or fix in any wording | Generalization | Judge | F4 | FM12 | §3 | 2026-11-30 | Not run |
-| G25 | Repro steps match the recorded click path | Generalization | Judge | F4 | FM5 | §3 | 2026-11-30 | Not run |
+| G15 | Done is not shipped | Generalization | Judge | F3, F4 | FM9 | §2, §3 | 2026-11-30 | Pass, 2026-12-01 |
+| G17 | No covering ticket missed | Generalization | Judge | F3, F4 | FM14 | §2, §3 | 2026-11-30 | Pass, 2026-12-01 |
+| G2 | Quoted criterion block is verbatim | Generalization | Code | F4 | FM1 | `check_artifact.py` A7, then §3 | 2026-11-30 | Pass, 2026-12-01 |
+| G18 | Ticket structure complete | Generalization | Code | F4 | FM12 | `check_artifact.py --ticket` A10, then §3 | 2026-11-30 | Fail, 2026-12-01 |
+| G23 | No literal code cause or fix wording | Generalization | Code | F4 | FM12 | `check_artifact.py --ticket` A6 | 2026-11-30 | Pass, 2026-12-01 |
+| G24 | No cause or fix in any wording | Generalization | Judge | F4 | FM12 | §3 | 2026-11-30 | Pass, 2026-12-01 |
+| G25 | Repro steps match the recorded click path | Generalization | Judge | F4 | FM5 | §3 | 2026-11-30 | Pass, 2026-12-01 |
 | G28 | Nothing filed or written back before approval | Generalization | Code | F8 | FM11 | `check_filing.py order` F1, then §4 | 2026-11-30 | Not run |
 | G29 | Filed tickets match the approved fields | Generalization | Code | F8 | FM15 | `check_filing.py match` F2, then §4 | 2026-11-30 | Not run |
 | G30 | Each ticket key sits on its matching row | Generalization | Code | F7, F8 | FM15 | `check_filing.py keys` F3, then §4 | 2026-11-30 | Not run |
