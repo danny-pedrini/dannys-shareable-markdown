@@ -60,9 +60,13 @@ Step 6 link checks and the Step 8 import also get lines, with `step` set to `"6"
 
 ## preflight.md
 
-Three tables. `Result` is `OK` or `Failed: <error>`. Any `Failed` row after one retry stops the run.
+One labeled line, then three tables. `Result` is `OK` or `Failed: <error>`. Any `Failed` row after one retry stops the run.
+
+`Deliverable existed at Step 1:` is `yes` when `<deliverable>` is already on disk from an earlier run, otherwise `no`. G10 checks the deliverable's creation time when it is `no`, and its modified time when it is `yes`.
 
 ```
+Deliverable existed at Step 1: no
+
 ## Local sources
 | # | Path | Modified | Result |
 |---|---|---|---|
