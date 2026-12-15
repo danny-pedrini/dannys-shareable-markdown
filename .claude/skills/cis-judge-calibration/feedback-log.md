@@ -6,6 +6,26 @@ Record each issue Danny or a run surfaces, then the fix. Bump the version in `SK
 
 <!-- Copy this block for each issue. Newest first. -->
 
+### Issue #2
+**Date:** 2026-12-15
+**Reported by:** Danny, at Gate 2 of the Tone run
+**Input:** Tone, `Quality-of-Care/Phase-3/Evals/Judge-Calibration-for-CIS/tone/run-2026-12-14/`
+**Expected:** The excerpt shows every line the cited rule could rest on.
+**Actual:** A proposed Empathy Fail (tr-b2e9f) was trimmed to its opening sentence. The cut closing line ("feel ready to discuss starting your treatment") answered the patient's nervousness, and once Danny saw the whole draft he ruled it a Pass.
+**Root Cause:** Step 5.4 says to trim the excerpt "to the lines the rule needs," but nothing makes the orchestrator check the rest of the draft for a line that would flip the verdict. Rules that can be met anywhere in the draft, such as E1 and E3, are most exposed. G5 to G8 and Grader B S3 check that the excerpt is enough to decide; none checks that the cut text doesn't decide it the other way.
+**Fix:** Proposed, not applied: add to Step 5.4, "Before trimming, read the whole draft for any line that meets or breaks the cited rule. Keep such a line in the excerpt, with (...) for the gap." Add a matching Fail example to S3 in `evals.md`.
+**Status:** 🔴 Open
+
+### Issue #1
+**Date:** 2026-12-15
+**Reported by:** Danny, at Gate 2 of the Tone run
+**Input:** Tone, `Quality-of-Care/Phase-3/Evals/Judge-Calibration-for-CIS/tone/run-2026-12-14/`
+**Expected:** Every example, near-misses included, is clear once the written rule is applied.
+**Actual:** Two near-misses (E5 and tr-b2e9f) were coin flips. The blind relabeler and Danny both passed drafts the orchestrator labeled Fail, because E1's wording didn't decide them. Danny: "These coinflips are probably not good examples for training our judges."
+**Root Cause:** Step 5.3 defines a near-miss as a draft "close to the rule's line" but doesn't require the written rule to decide it. A draft that is hard for people (the rule is unclear) differs from one that is hard for the judge (a model gets it wrong but people agree), and only the second makes a good few-shot example. Coin flips also drop out of a golden set built on agreement among three labelers.
+**Fix:** In this run: E1 rewritten to decide both cases, tr-b2e9f dropped, E11 made the near-miss, and a clear synthetic recap Fail added. Proposed, not applied: add to Step 5.3, "A near-miss must be decidable from the written rule: a blind labeler would agree, and Danny wouldn't need to deliberate. If careful readers could split, bring it to Danny as a rule question, not as an example." Consider an eval that fails any near-miss Grader C disputes, in addition to G9.
+**Status:** 🔴 Open
+
 ### Issue #[N]
 **Date:** [Date]
 **Reported by:** [Who noticed the issue]
