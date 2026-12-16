@@ -224,7 +224,7 @@ Restate to Danny before generating:
 | Requirements received | Which IDs, which sections, how obtained |
 | Implementation sources | Which were retrieved, which failed, which Danny declined |
 | Target path | Where the document will be written |
-| Participants | Comprehensive: product lead, engineering leads, design lead, epic, and a clinical lead for a clinical launch. UAT: author, design reviewer, clinical reviewer, teams. Placeholder anything unknown |
+| Participants | Comprehensive: read from the PRD's doc status table into the product lead, engineering leads (each with a backend or frontend role), design lead, linked epic keys, and a clinical lead for a clinical launch, all written `@Name`. UAT: author, design reviewer, clinical reviewer, teams. Placeholder anything unknown |
 | Existing document | Whether this is a new document or a revision of an existing one |
 
 If this is a revision, `Read` the existing document first. If it has been shared with Design and Eng,

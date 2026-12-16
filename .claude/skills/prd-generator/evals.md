@@ -43,6 +43,8 @@ Phases: P is plan QA (Step 4), D is draft QA (Step 6), R is revision QA (Step 8)
 | E45 | Report Coverage | Generalization | Code | P, D, R, H0, H1, H2 | `scripts/qa_round.py verify` | 2026-11-06 | None yet (v3.8) |
 | E46 | QA Artifact Integrity | Generalization | Code | P, D, R, H0, H1, H2 | `scripts/qa_round.py verify` | 2026-11-06 | None yet (v3.8) |
 | E47 | First-Read Clarity | Generalization | Judge | P, D, R | Scope-Content judge | 2026-11-18 | None yet (v3.9) |
+| E48 | Duplicate Ask | Generalization | Judge | P, D, R | Scope-Content judge | 2026-12-15 | None yet (v3.11) |
+| E49 | Phantom Metric Reference | Generalization | Judge | P, D, R | Scope-Content judge | 2026-12-15 | None yet (v3.11) |
 
 **Suite design rules:** one eval = one failure mode (one remediation action type on one inspection target). A single artifact statement may legitimately co-fail two evals that test orthogonal properties (e.g., a goal that is both activity-phrased [E03] and a restatement of another goal [E22]). Examples in each definition are calibration anchors, not additional criteria. Examples use Care scenarios; they are illustrative, not facts about any real launch.
 
@@ -53,7 +55,7 @@ Phases: P is plan QA (Step 4), D is draft QA (Step 6), R is revision QA (Step 8)
 | 1. One PRD per launch | E35 (future phase in detail) |
 | 2. Cold-reader altitude, no word cap | E34 (testable detail kept out), E47 (plain on first read); no length check |
 | 3. What and why vs. the acceptance criteria doc | E33, E34, E43 |
-| 4. Say each fact once | E11 |
+| 4. Say each fact once | E11, E48 (asks in Risks, Dependencies, and Open questions) |
 | 5. Omit empty sections | E29 |
 | 6. Link, don't embed | E35 |
 | 7. Baseline and numeric target | E30 |
@@ -73,9 +75,9 @@ The step codes are the phases above. Each gate's mechanical script runs first, t
 
 | Step | What is checked | Scripts first | Then graders |
 |---|---|---|---|
-| P, plan QA (Step 4) | The plan | none | Fidelity judge: E01, E02, E05, E21, E43. Scope-Content judge: E03, E04, E09, E11, E22, E23, E24, E26, E31, E34, E35, E41, E42, E47. `qa_round.py verify`: E45, E46 |
-| D, draft QA (Step 6) | The draft PRD | `mechanical_check.py`: E13, E14, E15, E18, E28, E29, E30, E32, E33, E36, E37, E38 | Fidelity judge: E02, E10, E21, E38 (row 7), E43. Scope-Content judge: E04, E09, E11, E23, E24, E26, E31, E34, E35, E41, E42, E47. `qa_round.py verify`: E45, E46 |
-| R, revision QA (Step 8) | The revised PRD | `mechanical_check.py`: E13, E14, E15, E18, E28, E29, E30, E32, E33, E36, E37, E38 | Fidelity judge: E02, E10, E21, E38 (row 7), E39, E40, E43. Scope-Content judge: E04, E09, E11, E23, E24, E26, E31, E34, E35, E41, E42, E47. `qa_round.py verify`: E45, E46 |
+| P, plan QA (Step 4) | The plan | none | Fidelity judge: E01, E02, E05, E21, E43. Scope-Content judge: E03, E04, E09, E11, E22, E23, E24, E26, E31, E34, E35, E41, E42, E47, E48, E49. `qa_round.py verify`: E45, E46 |
+| D, draft QA (Step 6) | The draft PRD | `mechanical_check.py`: E13, E14, E15, E18, E28, E29, E30, E32, E33, E36, E37, E38 | Fidelity judge: E02, E10, E21, E38 (row 7), E43. Scope-Content judge: E04, E09, E11, E23, E24, E26, E31, E34, E35, E41, E42, E47, E48, E49. `qa_round.py verify`: E45, E46 |
+| R, revision QA (Step 8) | The revised PRD. Round 0 runs the same set once on the pre-revision copy as the baseline (SKILL.md `<qa_loop_protocol>` item 6) | `mechanical_check.py`: E13, E14, E15, E18, E28, E29, E30, E32, E33, E36, E37, E38 | Fidelity judge: E02, E10, E21, E38 (row 7), E39, E40, E43. Scope-Content judge: E04, E09, E11, E23, E24, E26, E31, E34, E35, E41, E42, E47, E48, E49. `qa_round.py verify`: E45, E46 |
 | H0, handoff after the intake gate | `intake-transcript.md` | none | Fidelity judge: E44. `qa_round.py verify`: E45, E46 |
 | H1, handoff at Gate 1 | `gate-1.md` | none | Fidelity judge: E44. `qa_round.py verify`: E45, E46 |
 | H2, handoff at Gate 2 | `gate-2.md` | none | Fidelity judge: E44. `qa_round.py verify`: E45, E46 |
@@ -916,6 +918,54 @@ Note: undefined acronyms are E37's check, and undefined internal labels at first
 
 **Source:** Danny, 2026-11-18: the AI-Recommended Next Actions PRD packed its content into dense, jargon-heavy sentences; his Feature X brief is the target. Patterns in `forbidden-writing-patterns.md`, Compression slop
 **Added:** 2026-11-18
+
+---
+
+### E48: Duplicate Ask
+
+**Pass:** Each decision or deliverable is asked for in one row across Risks, Dependencies, and Open questions.
+**Fail:** Two rows, in the same table or in different tables, ask for the same decision or deliverable, or a Risks row's whole mitigation is a pointer to another row's ask.
+**Check type:** LLM judge
+
+```judge
+Criterion: Does any decision or deliverable appear as an ask in more than one row of the Risks, Dependencies, and Open questions tables?
+Pass definition: Every decision someone has to make and every deliverable someone has to provide is asked for in exactly one row of the three tables. A Risks row may cite a dependency or open question as part of its mitigation when it also names its own action.
+Fail definition: At least one pair of rows asks for the same decision or deliverable, even when the rows word it differently or sit in different tables. This includes two open questions that would be settled by the same answer, an open question that repeats what a dependency already asks of the same owner, and a Risks row whose whole mitigation is a pointer to another row ("see Dependency 1"). Name both rows for each pair.
+Note: E11 checks a fact restated anywhere in the PRD. This eval checks only asks in these three tables, so a duplicate ask fails here and need not also fail E11. Whether a row belongs in its table at all is E23's (Risks) or E24's (Dependencies) check.
+```
+
+**Examples:**
+- Pass: A dependency asks Clinical Quality for audits of accepted recommendations. A risk about rubber-stamp acceptance cites the audit guardrail and adds coaching through the Clinical Quality Educators.
+- Fail: An open question asks which confidence threshold each action type uses, with the clinical lead picking the point, and a dependency asks the same clinical lead to sign each action type's bar and confidence threshold.
+- Fail: A risk that the AI rationale reads as the default decision has the mitigation "Copy and workflow follow Legal's review (see Dependency 1)," and Dependency 1 is Legal's review of copy and workflow.
+- Fail: One open question asks whether providers need a way to flag an unsafe recommendation, and another asks whether a Report path teaches the model anything. One answer settles both.
+
+**Source:** evals-advisor report `observability/evals-advisor/2026-12-15-mode1.md`, G1. In the AI Recommended Next Actions PRD v3, Danny cut or merged three such pairs on 2026-12-15 after E11 passed all three in the Nov 28 run
+**Added:** 2026-12-15
+
+---
+
+### E49: Phantom Metric Reference
+
+**Pass:** Every metric or guardrail that the PRD uses to judge, gate, or turn off the launch, named outside the metrics table, matches a row in the metrics table.
+**Fail:** A section outside the metrics table names a metric or guardrail used to judge, gate, or turn off the launch that has no row in the metrics table.
+**Check type:** LLM judge
+
+```judge
+Criterion: Does every metric or guardrail named outside the metrics table, as a way to judge, gate, or turn off the launch, match a row in the metrics table?
+Pass definition: First list the Metric cells of the table under "How will we know it worked?". Then find each sentence outside that table that names a metric, guardrail, rate, or score as evidence the launch is working or failing: in risk mitigations, rollout exit criteria, turn-off rules, dependencies, open questions, stories, and the TL;DR. Each one matches a listed row. The same metric under its abbreviation or a shorter name ("the CQS guardrail" for "Clinical Quality Score") matches.
+Fail definition: At least one such sentence names a metric or guardrail with no matching row. Quote the sentence and name the missing metric.
+Note: background figures that describe the problem or the sizing ("treatment decisions take 46% of provider time") are not launch metrics and pass. Whether a listed metric has a baseline and a numeric target is E30's check.
+```
+
+**Examples:**
+- Pass: The turn-off rule uses the audit-failure rate, and the metrics table has an audit-failure guardrail row.
+- Pass: The business problem says treatment decisions take 46% of provider time. That is background, not a launch metric.
+- Fail: A risk's mitigation says "Guardrail metrics for CQS and full chart review rate tell us if there is a problem with providers not reviewing the full chart," and the metrics table has no full chart review row.
+- Fail: A dependency asks Clinical Quality for "numeric targets for the audit-failure and full chart review guardrails," and only the audit-failure guardrail has a row.
+
+**Source:** evals-advisor report `observability/evals-advisor/2026-12-15-mode1.md`, G2. The AI Recommended Next Actions PRD cited a full chart review guardrail in v2 and in the Nov 28 v3 output without a metrics row; Danny cut both references on 2026-12-15. The report's code pre-pass is folded into the judge's procedure, so no script is added
+**Added:** 2026-12-15
 
 ---
 

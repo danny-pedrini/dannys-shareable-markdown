@@ -60,7 +60,7 @@ Written to `.claude/skills/prd-generator/observability/traces/YYYY-MM-DD_HHMM_<s
     "intake":   {"attempts": 1, "rounds": [[]]},
     "plan":     {"attempts": 1, "rounds": [[]], "persistent": []},
     "draft":    {"attempts": 2, "rounds": [["E13", "E34"], []], "persistent": []},
-    "revision": {"attempts": 1, "rounds": [[]], "persistent": []},
+    "revision": {"attempts": 1, "rounds": [[]], "persistent": [], "baseline": ["E14", "E30"]},
     "handoff":  {"H0": {"attempts": 1, "rounds": [[]], "persistent": []}}
   },
   "companion_docs": {"offered": ["acceptance-testing-generator"], "accepted": [], "evals_doc_reminder": false},
@@ -72,7 +72,8 @@ Written to `.claude/skills/prd-generator/observability/traces/YYYY-MM-DD_HHMM_<s
 
 - **Compiled fields:** `eval_results`, `qa_loops` (except `intake`), and the log line's `eval_results` come from `<run>/trace-compiled.json`. Copy them unchanged. The parent writes every other field.
 
-- **`eval_results`:** one entry per eval per phase it was active in, holding that phase's final-round verdict. A multi-phase eval like E02 appears up to three times (P, D, R), so `eval_results` can never silently disagree with `qa_loops.rounds`. A verdict from the default-to-Fail-on-ambiguity rule carries `"detail": "ambiguous: <one-line reason>"`.
+- **`eval_results`:** one entry per eval per phase it was active in, holding that phase's final-round verdict. A multi-phase eval like E02 appears up to three times (P, D, R), so `eval_results` can never silently disagree with `qa_loops.rounds`. A verdict from the default-to-Fail-on-ambiguity rule carries `"detail": "ambiguous: <one-line reason>"`. In phase R, a failure that matches the baseline has `"result": "Pre-existing"` and `"detail": "pre-existing: <evidence>"`; the log line records it as `"r": "PE"`.
+- **`qa_loops.revision.baseline`:** the eval IDs that failed in phase R round 0, the baseline run on the pre-revision copy. Round 0 is not counted in `rounds`, `attempts`, or `persistent`, and `Pre-existing` verdicts in later rounds don't count as failures there.
 - **`qa_loops.<phase>.rounds`:** one array per QA round, listing the eval IDs that failed that round (empty array = clean round). `attempts` = `rounds.length`, at most 3 per phase. `persistent` holds the phase's unresolved issues: evals failing in the final round and an earlier round, plus evals failing for the first time in the final round.
 - **`qa_loops.intake`:** produced by `<intake_gate>`, not `<qa_loop_protocol>`. `rounds` lists failed row letters (A through L) per round. No `persistent` key and no round cap.
 - **`qa_loops.handoff`:** one entry per handoff point (H0, H1, H2) whose E44 check ran. E44's `eval_results` entries carry the point as their `phase`.

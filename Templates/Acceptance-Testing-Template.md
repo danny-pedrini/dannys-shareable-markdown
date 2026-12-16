@@ -28,9 +28,10 @@
 | **Product Lead** | @Name |
 | **Engineering Leads** | @Name (backend lead), @Name (frontend lead) |
 | **Design Lead** | @Name |
-| **Epic** | [Jira epic link, or TBD] |
-| **Mocks** | [Figma link, or None yet] |
-| **Prototype** | [Deployed URL or repo path, or None yet] |
+| **Clinical Lead** | @Name (clinical launches only; delete the row otherwise) |
+| **Epic** | [Jira epic key and title, linked; list each epic when there are several, or TBD] |
+| **Mocks** | [Labeled Figma link, or None yet] |
+| **Prototype** | [Labeled deployed URL or repo path, or None yet] |
 
 <!-- UAT metadata. Delete for Comprehensive. -->
 

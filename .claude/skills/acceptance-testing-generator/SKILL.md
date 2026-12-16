@@ -237,10 +237,14 @@ I'll generate an acceptance testing document. I need:
 3. **Implementation sources** (optional). Figma mocks (paste screenshots or a link), prototype code
    (GitHub repo or local path), a deployed prototype URL.
 4. **Target path.** Default: `Project-Galen/Project-Docs/Acceptance-Testing/`
-5. **Participants.** Give me the real names for the metadata block. Comprehensive: product lead,
-   engineering leads, design lead, the epic, and a clinical lead for a clinical launch. UAT: engineering
-   team, design reviewer, who executes, who signs off, the Jira ticket. I'll write `TBD` for anything
-   you don't have yet.
+5. **Participants.** Default for Comprehensive: I read them from the PRD's doc status table and
+   fill the metadata block the way the Summary Card Expansion acceptance criteria does. Product Lead is
+   the PRD's PM. Engineering Leads are the PRD's tech leads, each followed by a role in parentheses
+   (backend lead, frontend lead). Design Lead is the PRD's design lead. Clinical Lead is the PRD's
+   clinical lead, and the row appears only for a clinical launch. Epic is one or more linked Jira keys
+   with titles. Mocks and Prototype are labeled links. Every name is written `@Name`. I write `TBD` for
+   anything the PRD doesn't give, and you correct what's wrong. UAT: engineering team, design reviewer,
+   who executes, who signs off, the Jira ticket.
 6. **Source precedence.** Requirements win (the default), or do the mocks win for this run because
    design has moved past the PRD?
 7. **Environment and launch stage.** Default: Staging, since Care has no dedicated UAT environment.

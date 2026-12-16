@@ -2,12 +2,15 @@
 
     python3 .claude/skills/prd-generator/scripts/mechanical_check.py --run <run> --phase D --round 1 \
         --artifact <PRD path> --intake <run>/intake-transcript.md \
-        [--pre-revision <run>/pre-revision-1.md --touch-list <run>/gate-3.md]
+        [--pre-revision <run>/pre-revision-1.md --touch-list <run>/gate-3.md] \
+        [--baseline <run>/qa-reports/R-round-0-mechanical.md]
 
 Runs E13, E14, E15, E18, E28, E29, E30, E32, E33, E36, E37 and E38 (every Hard verification row but
 row 7, which the Fidelity judge reads) exactly as each Logic block in evals.md states. Writes
 <run>/qa-reports/<phase>-round-<n>-mechanical.md and prints the verdict line plus failing rows.
 A Logic block that does not cleanly resolve reports `Fail (ambiguous)` with its reason.
+With --baseline (phase R rounds 1 and later), a failing row whose evidence is identical to the
+same eval's failing row in the round-0 baseline report is written as `Pre-existing`.
 Keep each check in step with its Logic block: when evals.md changes one, change it here too.
 """
 import argparse
@@ -612,7 +615,13 @@ def main():
     ap.add_argument("--intake", default=None)
     ap.add_argument("--pre-revision", default=None)
     ap.add_argument("--touch-list", default=None)
+    ap.add_argument("--baseline", default=None)
     a = ap.parse_args()
+    base = {}
+    if a.baseline:
+        if not os.path.exists(a.baseline):
+            raise SystemExit("baseline report not found: %s" % a.baseline)
+        base = {k: ev for k, r, ev in c.parse_report(a.baseline) if r.startswith("Fail")}
 
     assigned = c.assigned(a.phase).get("mechanical", [])
     doc = c.read(a.artifact)
@@ -630,14 +639,19 @@ def main():
             res, ev = fn(doc, ctx)
         except Exception as exc:  # a Logic block that cannot resolve on this artifact
             res, ev = AMBIG, "script error: %s" % exc
-        results.append((eid, res, ev.replace("|", "\\|")))
+        ev = ev.replace("|", "\\|")
+        if res != PASS and base.get(eid) == ev.strip():
+            res = "Pre-existing"
+        results.append((eid, res, ev))
     missing = [e for e in assigned if e not in dict((r[0], 1) for r in results)]
     for e in missing:
         results.append((e, AMBIG, "assigned to Mechanical but the script has no check for it"))
 
     passed = sum(1 for r in results if r[1] == PASS)
-    verdict = "**QA Results (Mechanical): phase %s, %d checked, %d passed, %d failed**" % (
-        a.phase, len(results), passed, len(results) - passed)
+    pre = sum(1 for r in results if r[1] == "Pre-existing")
+    verdict = "**QA Results (Mechanical): phase %s, %d checked, %d passed, %d failed%s**" % (
+        a.phase, len(results), passed, len(results) - passed - pre,
+        ", %d pre-existing" % pre if pre else "")
     lines = [verdict, "", "Run by `scripts/mechanical_check.py` on `%s` (sha256 %s)." % (a.artifact, c.sha256(a.artifact)), "",
              "| Eval | Result | Evidence |", "|---|---|---|"]
     lines += ["| %s | %s | %s |" % r for r in results]

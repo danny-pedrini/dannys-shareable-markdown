@@ -18,7 +18,8 @@ One template, instantiated once per judgment group with at least one active eval
 **Group ground-truth routing** (canonical source: SKILL.md `<input_routing>`). "All inputs" means local input files plus the saved copies in `<run>/sources/`:
 - **Fidelity:** all inputs, the intake transcript, the stakeholder directory, every gate snapshot so far, and the Step 0 shared-yet answer. In phase P, also `<run>/acceptance-criteria-handoff.md` (E01 counts it as coverage). In phase D, also `<run>/plan.md` (E10 compares the draft to it). In phases D and R, also `forbidden-writing-patterns.md` (E38 row 7). In phase R, also the pre-revision copy, the touch list, `gate-2.md`, `<run>/touch-list-amendments.md`, and `<run>/outside-edits.md` (E39, E40). Changes those two logs record count as approved for E39; outside edits count only once Danny keeps them.
 - **Scope-Content:** the cross-section ownership contract (carried in the brief file), the usage-block rules from `Templates/PRD-Template.md`, and the Step 0 AI-launch answer (E31).
-- **Handoff check (E44):** the snapshot and `<run>/danny-<point>.md`.
+- **Phase R baseline (both groups):** round 0 runs with `<run>/pre-revision-<n>.md` as the artifact and no baseline. In rounds 1 and later, each group also gets its own round-0 report, `<run>/qa-reports/R-round-0-<group>.md`.
+- **Handoff check (E44):** the snapshot and `<run>/danny-<point>.md`. In revise mode, also `<run>/change-plan.md`, the change plan as Danny saw it when he approved it.
 
 Each eval's definition in the brief file (criterion, Pass, Fail, examples) is the primary, self-contained rubric. Ground truth differs by group: for Fidelity it is the evidence the evals judge against; for Scope-Content it is a boundary reference.
 
@@ -48,12 +49,12 @@ Read [Insert `<run>/briefs/<phase>-<group>.md`, or `<run>/briefs/H-fidelity.md` 
 - Do NOT fix, edit, or rewrite the artifact or any input. Write only your report file.
 - Report exactly one row per eval in the brief file, in its order.
 - If an eval is ambiguous, default to Fail, report the Result as `Fail (ambiguous)`, and give a one-line reason in Evidence.
-
+- [Phase R, rounds 1 and later:] Read your group's baseline report. When an eval fails on the same quoted text that its baseline row failed on, report the Result as `Pre-existing` and start Evidence with "Same as baseline:". A failure on text the baseline row didn't quote is a `Fail`, even for the same eval.
 ## Report Format
 Write the full report to [Insert `<run>/qa-reports/<phase>-round-<n>-<group>.md`]. Then return only the verdict line and every failing row.
 
 **QA Results (Judgment, [Group]): phase [X], [N] checked, [P] passed, [F] failed**
-(Use `Fail (ambiguous)` in the Result column when the ambiguity rule fired.)
+(Use `Fail (ambiguous)` in the Result column when the ambiguity rule fired, and `Pre-existing` when a phase R failure matches the baseline. Count `Pre-existing` rows as neither passed nor failed, and add ", [N] pre-existing" to the verdict line when there are any.)
 
 | Eval | Result | Evidence |
 |---|---|---|
@@ -70,8 +71,11 @@ No agent. The orchestrator runs every Mechanical eval in phases D and R (E13, E1
 ```
 python3 .claude/skills/prd-generator/scripts/mechanical_check.py --run <run> --phase <D|R> --round <n> \
   --artifact <PRD path> --intake <run>/intake-transcript.md \
-  [--pre-revision <run>/pre-revision-<n>.md --touch-list <run>/gate-3.md]
+  [--pre-revision <run>/pre-revision-<n>.md --touch-list <run>/gate-3.md] \
+  [--baseline <run>/qa-reports/R-round-0-mechanical.md]
 ```
+
+In phase R, round 0 runs on the pre-revision copy with no `--baseline`. Rounds 1 and later pass `--baseline`, and the script writes a failing row as `Pre-existing` when its evidence is identical to that eval's failing row in the baseline.
 
 It writes `<run>/qa-reports/<phase>-round-<n>-mechanical.md` in the format below and prints the verdict line plus failing rows. It follows each eval's Logic block and quotes the matched text, count, or confirmed absence as evidence. Where a Logic block doesn't cleanly resolve, it reports `Fail (ambiguous)` with a one-line reason. When an eval's Logic block changes in evals.md, update the script in the same edit. E05 and E38 row 7 need a read of the inputs or the prose, so the Fidelity judge checks them.
 

@@ -7,6 +7,9 @@ Reads every <phase>-round-<n>-<group>.md report and writes <run>/trace-compiled.
   qa_loops          plan, draft, revision, and handoff: attempts, failed eval IDs per round, persistent
   log_eval_results  the invocation-log list: each eval's verdict from the last phase it ran in
 E38 combines the Mechanical row and the Fidelity `E38 (row 7)` row: either Fail fails it.
+Phase R round 0 is the baseline on the pre-revision copy: it is left out of eval_results and of
+the revision loop's rounds, and its failing eval IDs go to qa_loops.revision.baseline. A
+`Pre-existing` verdict counts as not failing in rounds and persistent.
 The parent writes every judgment field (decisions, gates, reviewers, observations, persistent
 classification) and qa_loops.intake itself, and copies these fields unchanged.
 """
@@ -20,7 +23,8 @@ import _common as c
 
 PHASE_KEYS = {"P": "plan", "D": "draft", "R": "revision"}
 REPORT = re.compile(r"^(P|D|R|H[0-2])-round-(\d+)-([a-z-]+)\.md$")
-RANK = {"Pass": 0, "Fail (ambiguous)": 1, "Fail": 2}
+RANK = {"Pass": 0, "Pre-existing": 1, "Fail (ambiguous)": 2, "Fail": 3}
+NOT_FAILING = ("Pass", "Pre-existing")
 
 
 def collect(folder):
@@ -42,7 +46,7 @@ def collect(folder):
 
 def loop(rounds):
     order = sorted(rounds)
-    failed = [[e for e, (r, _) in sorted(rounds[n].items()) if r != "Pass"] for n in order]
+    failed = [[e for e, (r, _) in sorted(rounds[n].items()) if r not in NOT_FAILING] for n in order]
     final = set(failed[-1]) if failed else set()
     earlier = set().union(*failed[:-1]) if len(failed) > 1 else set()
     persistent = sorted(final & earlier) + sorted(final - earlier) if len(failed) > 1 else sorted(final)
@@ -62,16 +66,24 @@ def main():
     for phase in ["P", "D", "R", "H0", "H1", "H2"]:
         if phase not in data:
             continue
-        rounds = data[phase]
+        rounds = dict(data[phase])
+        baseline = rounds.pop(0, None) if phase == "R" else None
+        if not rounds:
+            continue
         final = rounds[max(rounds)]
         for eid in sorted(final, key=lambda e: int(e[1:])):
             result, evidence = final[eid]
-            detail = "ambiguous: %s" % evidence if result == "Fail (ambiguous)" else None
+            detail = {"Fail (ambiguous)": "ambiguous: %s" % evidence,
+                      "Pre-existing": "pre-existing: %s" % evidence}.get(result)
+            shown = "Fail" if result.startswith("Fail") else result
             eval_results.append({"eval_id": eid, "name": names.get(eid, ""), "phase": phase,
-                                 "result": "Fail" if result.startswith("Fail") else "Pass", "detail": detail})
-            last[eid] = {"Pass": "P", "Fail": "F", "Fail (ambiguous)": "F-ambiguous"}[result]
+                                 "result": shown, "detail": detail})
+            last[eid] = {"Pass": "P", "Pre-existing": "PE", "Fail": "F", "Fail (ambiguous)": "F-ambiguous"}[result]
         if phase in PHASE_KEYS:
             qa_loops[PHASE_KEYS[phase]] = loop(rounds)
+            if baseline is not None:
+                qa_loops[PHASE_KEYS[phase]]["baseline"] = sorted(
+                    (e for e, (r, _) in baseline.items() if r not in NOT_FAILING), key=lambda e: int(e[1:]))
         else:
             qa_loops.setdefault("handoff", {})[phase] = loop(rounds)
 

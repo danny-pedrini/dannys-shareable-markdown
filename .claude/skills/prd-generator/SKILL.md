@@ -71,10 +71,10 @@ The parent opens the stakeholder directory or the glossary only when a fix needs
 | Recipient | Receives (paths) |
 |---|---|
 | Plan subagents A, B, C (Step 3) | All inputs, intake transcript, template, exemplars, exemplar-gold if present, `danny-voice-exemplar.md`, `Company-Context/Hims-Hers-Business-Terminology-Glossary.md`, their brief file `<run>/briefs/plan-<A, B, or C>.md` (their section plus the cross-section ownership contract); B also `<run>/prototype-captures.md`. They do not read SKILL.md |
-| QA Fidelity group | Artifact under test, the brief file `<run>/briefs/<phase>-fidelity.md`, all inputs, intake transcript, stakeholder directory, every gate snapshot so far, the Step 0 shared-yet answer; in P also `<run>/acceptance-criteria-handoff.md`; in D also `<run>/plan.md`; in D and R also `forbidden-writing-patterns.md` (E38 row 7); in R also the pre-revision copy, the touch list, `<run>/touch-list-amendments.md`, and `<run>/outside-edits.md` |
-| QA Scope-Content group | Artifact under test, the brief file `<run>/briefs/<phase>-scope-content.md` (it carries the cross-section ownership contract), the template's usage-block rules, the Step 0 AI-launch answer |
-| Mechanical script (`scripts/mechanical_check.py`, phases D and R) | Artifact under test plus only what its phase's Logic blocks need: intake transcript (E14, E32), `forbidden-writing-patterns.md` (E38), pre-revision copy and touch list (E36 and E32, phase R). The template's headers, columns, and metadata fields (E14, E28) are built into the script |
-| Handoff check (E44) | The snapshot, `<run>/danny-<point>.md`, the brief file `<run>/briefs/H-fidelity.md` |
+| QA Fidelity group | Artifact under test, the brief file `<run>/briefs/<phase>-fidelity.md`, all inputs, intake transcript, stakeholder directory, every gate snapshot so far, the Step 0 shared-yet answer; in P also `<run>/acceptance-criteria-handoff.md`; in D also `<run>/plan.md`; in D and R also `forbidden-writing-patterns.md` (E38 row 7); in R also the pre-revision copy, the touch list, `<run>/touch-list-amendments.md`, and `<run>/outside-edits.md`; in R rounds 1 and later also `<run>/qa-reports/R-round-0-fidelity.md` (the baseline) |
+| QA Scope-Content group | Artifact under test, the brief file `<run>/briefs/<phase>-scope-content.md` (it carries the cross-section ownership contract), the template's usage-block rules, the Step 0 AI-launch answer; in R rounds 1 and later also `<run>/qa-reports/R-round-0-scope-content.md` (the baseline) |
+| Mechanical script (`scripts/mechanical_check.py`, phases D and R) | Artifact under test plus only what its phase's Logic blocks need: intake transcript (E14, E32), `forbidden-writing-patterns.md` (E38), pre-revision copy and touch list (E36 and E32, phase R), and in R rounds 1 and later `--baseline <run>/qa-reports/R-round-0-mechanical.md`. The template's headers, columns, and metadata fields (E14, E28) are built into the script |
+| Handoff check (E44) | The snapshot, `<run>/danny-<point>.md`, the brief file `<run>/briefs/H-fidelity.md`; in revise mode also `<run>/change-plan.md`, the change plan as Danny saw it |
 | Draft subagent (Step 5) | gate-1 snapshot, plan, intake transcript, template, exemplars, exemplar-gold if present, `danny-voice-exemplar.md`, `forbidden-writing-patterns.md`, all inputs, output path |
 | Reviewers (Step 7) | Draft, all inputs, gate-1 snapshot, the reviewer wrapper |
 
@@ -99,6 +99,7 @@ Phases P (Step 4), D (Step 6), and R (Step 8) each run this loop.
 3. Any fail: apply targeted fixes to the artifact based on all reports, then respawn the full set as new subagents and rerun every script. Full re-runs catch regressions your fixes introduce. QA subagents never edit the artifact; each writes only its own report file. List every `Fail (ambiguous)` from a script for Danny at the end of the phase; a script never guesses. In phase R, log each fix in `<run>/touch-list-amendments.md` (item, change, eval that prompted it). A fix never deletes detail the approved text carries; when clearing an eval would need a cut, flag it for Danny instead.
 4. A phase runs at most 3 rounds: the initial round plus 2 fix rounds. An eval failing in the final round and at least one earlier round is persistent. Flag it `⚠️ Persistent Issue: [Eval ID], [Description]. [Same failure recurred verbatim | Failure mutated across rounds.]` and proceed. To classify, compare each round's Evidence with the prior round's. The same defect at the same location is verbatim: the bar can't be met with current inputs, or the rubric needs tightening. A different defect each round is mutated: fixes are thrashing. An eval failing for the first time in the final round gets `⚠️ New Issue in Final Round: [Eval ID], [Description].` with no classification.
 5. Run-level ceiling, checked once at first crossing: the first time unresolved issues (persistent plus new-in-final-round) reach 3, pause at the end of the current phase and ask Danny whether to continue, adjust inputs, or accept the flags. Do not re-prompt at later phases if he chooses to continue.
+6. **Phase R baseline.** Before round 1 of phase R, run round 0: the same `qa_round.py start` and `verify`, the mechanical script, and both judgment groups, with `<run>/pre-revision-<n>.md` as the artifact. Round 0 is not a fix round, so nothing is fixed after it and it doesn't count toward the 3-round cap. In rounds 1 and later, route each group its round-0 report per `<input_routing>`. A failure whose evidence matches its baseline row (the same eval failing on the same quoted text) is reported as `Pre-existing`, not `Fail`. `Pre-existing` rows don't trigger fixes, don't count as persistent or new-in-final-round, and don't count toward the ceiling in item 5. A failure the revision introduced, or one in text the touch list rewrote, is still a `Fail`.
 </qa_loop_protocol>
 
 <handoff_protocol>
@@ -251,15 +252,15 @@ Run `<qa_loop_protocol>`, phase D, on the draft.
 1. Build the touch list from gate-2 adoptions (or, in revise mode, from the change instructions): item, section, story IDs, exact change. A deferred finding becomes an Open questions row only when it blocks a decision and needs an answer from a named person; otherwise it goes in the Step 9 delivery as a note.
 2. **GATE 3.** Present the touch list. Wait for approval. Write `<run>/gate-3.md`.
 3. Copy the PRD to `<run>/pre-revision-<n>.md`.
-4. Apply with Edit only, one touch-list item at a time. Update Last updated. Never renumber or reuse a story ID; a new story takes the next number in its prefix. Once the PRD has been shared with Engineering and Design (Step 0), mark each changed requirement with a revision marker and add one Change log row at the bottom (Date, What changed, Where, Why) unless Danny declines it. Before then, edit in place with no markers or change log. If Edit reports the file changed on disk, stop. Re-read it, diff against the pre-revision copy, and log every change you didn't make in `<run>/outside-edits.md`. Ask Danny whether to keep each before continuing. After any deletion, search the PRD for references to the deleted item (story IDs, "see" pointers, open question numbers) and fix each, logged as an amendment. List any the companion acceptance criteria doc makes, for Danny.
-5. Run `<qa_loop_protocol>`, phase R.
+4. Apply with Edit only, one touch-list item at a time. Update Last updated. Never renumber or reuse a story ID; a new story takes the next number in its prefix. Once the PRD has been shared with Engineering and Design (Step 0), mark each changed requirement with a revision marker and add one Change log row at the bottom (Date, What changed, Where, Why) unless Danny declines it. Before then, edit in place with no markers or change log. If Edit reports the file changed on disk, stop. Re-read it, diff against the pre-revision copy, and log every change you didn't make in `<run>/outside-edits.md`. Ask Danny whether to keep each before continuing. After any deletion, search the PRD for references to the deleted item (story IDs, "see" pointers, open question numbers) and fix each, logged as an amendment. List any the companion acceptance criteria doc makes, for Danny. After the last touch-list item, check every open question, risk, and dependency against the decisions the touch list made. Delete or reword any row a decision answered, fix references to it the same way, and log each as an amendment.
+5. Run `<qa_loop_protocol>`, phase R, starting with the round-0 baseline (item 6).
 6. Persistent issues after the loop are flagged in the delivery, not silently carried.
 
 ## STEP 9: Trace and deliver
 
 1. Run `python3 .claude/skills/prd-generator/scripts/compile_trace.py --run <run>`. It compiles each eval's final-round verdict per phase, plus `qa_loops`, from `<run>/qa-reports/` into `<run>/trace-compiled.json`. No re-run.
 2. Read `references/trace-schema.md`. Write the trace to `.claude/skills/prd-generator/observability/traces/YYYY-MM-DD_HHMM_<slug>.json`, copying the compiled fields unchanged and writing only the judgment fields yourself. Append one line to `.claude/skills/prd-generator/observability/invocation-log.jsonl`, using the compiled `log_eval_results`. Use Write and Edit only.
-3. Present: the PRD path; the QA summary per phase (rounds, persistent and new-in-final-round flags); every `[TBD: ...]` and `[Assumption: ...]`; open questions; deferred-finding notes; the hand-off file path and item count; the trace path.
+3. Present: the PRD path; the QA summary per phase (rounds, persistent and new-in-final-round flags); in phase R, the baseline failures once, as text already in the PRD that the run did not fix; every `[TBD: ...]` and `[Assumption: ...]`; open questions; deferred-finding notes; the hand-off file path and item count; the trace path.
 4. Offer the companion docs, once each. Never run one without a yes.
    - "Want the acceptance criteria doc?" If yes, invoke `acceptance-testing-generator` in Comprehensive mode. Its Requirements input is one requirements set: the PRD, with the content of `<run>/acceptance-criteria-handoff.md` appended as a labeled addendum ("Detail from the same inputs, deliberately kept out of the PRD, keyed to story IDs"). Its Implementation sources are the prototype and Figma links from the inputs.
    - When the metrics need a dashboard that doesn't exist yet: "Want the dashboard requirements doc?" If yes, invoke `dashboard-requirements` with the PRD path.
@@ -269,7 +270,7 @@ Run `<qa_loop_protocol>`, phase D, on the draft.
 
 1. **Step 0** with the revise inputs. **Step 1** reads the PRD in full, plus anything the instructions point to.
 2. **Step 2** only where an instruction is ambiguous; one batch.
-3. **Step 3** becomes the change plan: each instruction mapped to sections, story IDs, and lines. Present it. On approval write `<run>/gate-3.md` (the touch list) and, when the change plan includes anything beyond the instructions, `<run>/gate-1.md`. Then run `<handoff_protocol>` at H1, with `gate-3.md` (and `gate-1.md` when written) as the snapshot.
+3. **Step 3** becomes the change plan: each instruction mapped to sections, story IDs, and lines. Save it to `<run>/change-plan.md` exactly as you present it, then present it. On approval write `<run>/gate-3.md` (the touch list) and, when the change plan includes anything beyond the instructions, `<run>/gate-1.md`. Then run `<handoff_protocol>` at H1, with `gate-3.md` (and `gate-1.md` when written) as the snapshot.
 4. **Step 8** from item 3: apply the touch list (markers and the Change log row follow Step 8 item 4), and run phase R.
 5. **Step 7** only if Danny asks for reviewers, with its H2 handoff; then Step 8 again for adopted findings.
 6. **Step 9.**
@@ -304,6 +305,8 @@ Which evals each phase checks and what checks them. Judgment groups (Fidelity, S
 | E35 Embedded Sub-Document | Scope-Content | ✅ | ✅ | ✅ |
 | E41 Undefined Internal Label | Scope-Content | ✅ | ✅ | ✅ |
 | E47 First-Read Clarity | Scope-Content | ✅ | ✅ | ✅ |
+| E48 Duplicate Ask | Scope-Content | ✅ | ✅ | ✅ |
+| E49 Phantom Metric Reference | Scope-Content | ✅ | ✅ | ✅ |
 | E13 TL;DR Bloat | Mechanical | | ✅ | ✅ |
 | E14 Metadata Bloat | Mechanical | | ✅ | ✅ |
 | E15 Mermaid Usage | Mechanical | | ✅ | ✅ |
@@ -348,7 +351,7 @@ Ambiguous verdicts (`Fail (ambiguous)`) are rubric feedback, not model failures.
 </observability>
 
 <iteration>
-**Version:** 3.10 | **Rewired:** 2026-10-13 | **Updated:** 2026-11-30
+**Version:** 3.11 | **Rewired:** 2026-10-13 | **Updated:** 2026-12-15
 
 | Version | Date | Change | Reason |
 |---|---|---|---|
@@ -364,6 +367,7 @@ Ambiguous verdicts (`Fail (ambiguous)`) are rubric feedback, not model failures.
 | 3.8 | 2026-11-06 | Token-efficiency changes, no check removed. Handoff with STATUS.md at H0, H1, and H2 so Danny can resume in a fresh session (new E44). QA judges run as `prd-generator-qa-judge` (Sonnet, local tools only) from per-group brief files, and write their own reports (new E45, E46). Scope and Content merge into one judge. Mechanical evals run as `scripts/mechanical_check.py`; E05 and E38 row 7 move to Fidelity. Parent loads only what it uses. MCP sources saved to `<run>/sources/`. Trace fields compiled by `scripts/compile_trace.py` | `AI-Reference-Materials/Claude-Code-and-Skills/Token-Spend/skill-plans/prd-generator.md` section 3 |
 | 3.9 | 2026-11-18 | Voice exemplar routed to the plan and draft subagents, no longer advisory. Contract: "Cite, don't restate" becomes "Say each fact once, where the reader first needs it"; new "Plain on first read" rule; a point that doesn't fit a sentence cap moves to the hand-off list instead of being squeezed in. New E47 First-Read Clarity (Scope-Content, P, D, R). Paths to `forbidden-writing-patterns.md` and `danny-voice-exemplar.md` fixed to the repo root, including `mechanical_check.py`, so E38 can find its rules file | Danny, comparing the AI-Recommended Next Actions PRD with his Feature X brief: shortening rules made the AI pack the same content into dense, jargon-heavy sentences |
 | 3.10 | 2026-11-30 | E38 row 8b in `mechanical_check.py` follows AGENTS.md: it fails vague durations ("several weeks") and no longer fails a loose count ("a few different scenarios") | Danny loosened the workspace checks to match his own writing (`danny-voice-exemplar.md`) and asked the skills to follow AGENTS.md |
+| 3.11 | 2026-12-15 | Phase R runs a round-0 baseline on the pre-revision copy, and later rounds report a failure already in the baseline as `Pre-existing`, which triggers no fix and no persistence flag (`<qa_loop_protocol>` item 6; `mechanical_check.py --baseline`; `_common.py` and `compile_trace.py` read the new result). Step 8's sweep also closes open questions, risks, and dependencies the touch list decided. Revise mode saves the change plan to `change-plan.md` and routes it to the handoff check. New E48 Duplicate Ask and E49 Phantom Metric Reference (Scope-Content, P, D, R) | Evals-advisor report `observability/evals-advisor/2026-12-15-mode1.md` (S3, S6, S8, G1, G2), from Danny's hand edits to the AI Recommended Next Actions PRD v3: both revise runs ended with 10 persistent flags on text he had approved |
 </iteration>
 
 <final_reminder>
