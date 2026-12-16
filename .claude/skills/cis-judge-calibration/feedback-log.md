@@ -6,6 +6,16 @@ Record each issue Danny or a run surfaces, then the fix. Bump the version in `SK
 
 <!-- Copy this block for each issue. Newest first. -->
 
+### Issue #3
+**Date:** 2026-12-16
+**Reported by:** Danny, at the Tone revision in the Coherence run
+**Input:** Tone, `Quality-of-Care/Phase-3/Evals/Judge-Calibration-for-CIS/tone/run-2026-12-14/`, round 4
+**Expected:** Grader C's concerns point at real rubric gaps, and a changed rule doesn't leave a stale excerpt.
+**Actual:** Grader C listed concerns on 12 of 36 examples. Five named conditions from other sub-judges, four were flaws in real drafts that don't bear on the rubric, and three were second conditions in the same sub-judge. One of those, E15 under V2, was real: the excerpt had been trimmed to what the old V4 rule needed, so it ended on a line that read as a hedge, and the full draft states a plan plainly. Danny ruled E15 a Pass and asked for the whole draft in the excerpt.
+**Root Cause:** The Concerns instruction in §3 didn't limit conditions to the example's own sub-judge, and its second clause caught any contradiction with the Context. Separately, relabeling E15 after a rule change reused an excerpt cut for the old rule (Issue #2's cause, in a new form): nothing made Grader B re-read the full draft against every condition of the example's sub-judge.
+**Fix:** Applied in v1.2 (2026-12-16): §3's Concerns lists only conditions of the example's own sub-judge and Context contradictions that bear on one. §2's S3 now checks every Pass against all of its sub-judge's conditions and every Fail for breaking only its cited condition, reading the whole draft. Step 5.4 says to re-read the full draft of any trimmed example whose rule changes.
+**Status:** 🟢 Fixed
+
 ### Issue #2
 **Date:** 2026-12-15
 **Reported by:** Danny, at Gate 2 of the Tone run
