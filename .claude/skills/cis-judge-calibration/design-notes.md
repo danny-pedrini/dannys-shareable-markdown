@@ -20,9 +20,9 @@ Danny approved Phases 1 and 2 (Discover and Design) on 2026-12-14. The approved 
 
 **Workflow.** A gated sequential pipeline: intake, preflight, read, evidence, recommendation (Gate 1), examples, deliverable (Gate 2), evals and observability, and the Google Doc on request. The orchestrator writes every artifact, and subagents only grade.
 
-**Eval timing.** Per-step, at Gate 1 and Gate 2, with at most 2 rounds per gate and fresh graders each round.
+**Eval timing.** Per-step, at Gate 1 and Gate 2, with at most 2 QA-driven rounds per gate and fresh graders each round. A round after Danny's own edits doesn't count (revised in v1.1, row 19 below).
 
-**Subagents.** At most 8 per run: Grader A, B and C twice each, plus the trace author and the verifier, all as `local-grader`.
+**Subagents.** A full run needs 8: Grader A, B and C twice each, plus the trace author and the verifier, all as `local-grader`. The cap of 8 counts per session, not per run (revised in v1.1, row 19 below).
 
 **Fix scope and boundary.** The orchestrator fixes citations and locators, wording, anonymization misses, example counts and balance, missing source IDs, and template drift. Danny decides the split, the sub-judges, the roll-up, any change that adds or drops a criterion, the PRD mapping, and any label Grader C disputes.
 
@@ -54,6 +54,8 @@ These were not in the approved prompt. Each one is open to Danny's review.
 | 16 | Label graduation is tracked in a table in `feedback-log.md`, with a row added after Gate 2. | The log line is written before Danny reviews the labels, so it can't record his changes. |
 | 17 | Judge code reads are saved into the run folder in the repo. | The approved run folder is in the repo. Phase 3's CLAUDE.md says not to mirror `your-org/ai`. A pinned per-run read of a few judge files is an audit copy, not a mirror, which matches the Provider-Pay UAT run folder. |
 | 18 | Example verdicts may be n/a for judges that allow it. n/a examples don't count toward the target. | The labeler rubric has to teach when to mark n/a. |
+| 19 | v1.1 (Dec 15, 2026): the 2-round and 8-subagent limits above are revised. A round after Danny's own edits doesn't count toward the 2, and the 8 is per session, with the count kept in `RESUME.md`. | The Tone run used 11 subagents and 3 Gate 2 rounds because Danny kept changing the rubric after the graders ran. The hook counts per session, not per run. |
+| 20 | v1.1: the default split grain is the PRD dimension, and a sub-judge may be a checklist of conditions. | Danny rejected 8 sub-judges as too much overhead for labelers and the Evals team, and approved 3 checklist sub-judges. |
 
 ## Open
 

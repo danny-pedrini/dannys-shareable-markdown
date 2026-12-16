@@ -4,7 +4,7 @@ Every subagent the skill spawns, with its exact prompt. Each one reports and edi
 
 All five briefs in §1 to §5 name only local files: the run folder, the deliverable, the skill folder and the writing-rule files. So every spawn in §1 to §5 uses `subagent_type: local-grader`, with `run_in_background: false` passed as a boolean. The evals advisor in §6 uses `subagent_type: evals-advisor`.
 
-**Subagent budget.** A run spawns at most 8: Grader A twice, Grader B twice, Grader C twice, the trace author once and the verifier once. A hook blocks the 9th subagent in a session. A re-spawn for a missing row uses up that gate's second round.
+**Subagent budget.** A hook blocks the 9th subagent in a session, so the budget is 8 per session. A run needs 8 at minimum: Grader A twice, Grader B twice, Grader C twice, the trace author once and the verifier once. A round after Danny's edits and any extra pass he asks for add to that, and the Tone run used 11. Keep a running count in `<run>/RESUME.md`. Before a spawn that would be the 9th in this session, write RESUME.md (what changed, which checks must re-run, the count so far) and tell Danny to resume in a fresh session. Start Step 7 only when 2 spawns remain. Once the run's total passes 8, say the total in the invocation-log line's `notes`. A re-spawn for a missing row uses up that gate's second QA-driven round.
 
 ## §1 Grader A (Gate 1, each round)
 
@@ -28,7 +28,7 @@ Source reads: in round 1, for each saved source you check a claim against, write
 Grade four checks, each Pass or Fail:
 - G1, every rule sourced: every claim about current behavior, every rule and every change traces to the saved judge code, the saved PRD, or an evidence.md row whose saved copy says the same thing. The reviewer rubric is never enough on its own: where it disagrees with the code, the code must win and the gap must be listed in section 3. Check every claim, not a sample.
 - G2, no silent scope change: every criterion the recommended rubric adds or drops, compared with section 1's current definition, has a row in the section 6 changes table with Kind "add" or "drop" and a reason.
-- G4, one question per sub-judge: when Split is yes, each sub-judge asks exactly one binary question, and no two sub-judges can fail on the same draft line for the same reason. When Split is no, Pass with the note "no split".
+- G4, one question per sub-judge: when Split is yes, each sub-judge asks exactly one binary question, answered by conditions that each test one failure mode. Each condition is an observable test: it says what to look for and what it is compared with, and it uses no "in proportion", "appropriate" or "reasonable" without a named reference. No two conditions in different sub-judges can fail on the same draft line for the same reason. When Split is no, Pass with the note "no split".
 - S1, structure and mapping: the seven sections are present in order; section 2 maps the judge to PRD dimensions by number with a locator in the saved PRD, and says which mapped dimensions the judge covers today; section 4 has at least one likely false pass and one likely false fail, each citing an evidence row, or says plainly that no evidence was found for one side.
 
 For each Fail, quote the recommendation and the source side by side. Say whether the fix is inside the orchestrator's fix scope (citations and locators, wording, structure) or on Danny's fix boundary (the split decision, the sub-judges, the roll-up, a change that adds or drops a criterion, the PRD mapping). Mark each Fail "persistent" if the same check failed in round 1 on the same text, otherwise "new".
@@ -56,6 +56,7 @@ Read:
 - The recommendation he approved: <run>/recommendation.md
 - The evidence table: <run>/evidence.md
 - The labeled examples: <run>/examples.md
+- The candidate locators: <run>/candidates.md, and the example pools it names (Pilot-Data CSVs and Discovery thread blocks), read in place for S3 only and never copied
 - Danny's answers: <run>/intake.md
 - The pinned SHAs and file paths: <run>/preflight.md
 - The saved sources: <run>/sources/
@@ -68,9 +69,9 @@ Source reads: in round 1, for each saved source you check a claim against, write
 Grade eight checks, each Pass or Fail:
 - G1, every rule sourced: every rule in Part 1, every change in Part 2 and every claim about current behavior traces to the saved code, the saved PRD, a ruling in gate-1.md, or an evidence.md row, and every [S#] tag resolves to a Sources row that supports it. Check every rule, not a sample.
 - G2, no silent scope change: every criterion the new rubric measures that the current judge (recommendation.md section 1) doesn't, and every one it drops, appears in Part 2's changes table with a reason.
-- G4, one question per sub-judge: when split, each sub-judge in Part 1 and Part 2 asks exactly one binary question and no two overlap. When not split, Pass with the note "no split".
+- G4, one question per sub-judge: when split, each sub-judge in Part 1 and Part 2 asks exactly one binary question, answered by conditions that each test one failure mode. Each condition is an observable test: it says what to look for and what it is compared with, and it uses no "in proportion", "appropriate" or "reasonable" without a named reference. No two conditions in different sub-judges can fail on the same draft line for the same reason. When not split, Pass with the note "no split".
 - S2, template structure: the H2 headers match the doc template in order; Part 1 has the six labeled blocks (per sub-judge when split); Part 2 has the seven H3 sections, a full prompt block for each judge or sub-judge, and an output schema with verdict and a quoted evidence field.
-- S3, examples decidable: for every example, the Context and Draft excerpt hold everything the cited rule needs to reach the verdict (the patient's words, the chart fact, the action). Name each example that needs a fact it doesn't show.
+- S3, examples decidable: for every example, the Context and Draft excerpt hold everything the cited rule needs to reach the verdict (the patient's words, the chart fact, the action). Name each example that needs a fact it doesn't show. Also, for every example whose excerpt has a (...) gap or starts or ends mid-draft, open its row in the pool file that <run>/candidates.md names (read in place) and read the whole draft. Fail the example when a cut line meets or breaks the cited rule, so that the full draft would get the other verdict. Do not quote or copy pool text into your report: name a cut line by its first three words.
 - S4, target line: the "Target:" line in examples.md matches Danny's answer to intake Q3 (or its default when he kept the default). This confirms script check G8.
 - S5, Gate 1 carried: the split, the sub-judges, the roll-up, the PRD mapping and every approved change in gate-1.md appear in the deliverable with the same meaning, every "changed" status is applied, and no "dropped" change appears.
 - S6, pinned links: every GitHub link in Part 2 uses a pinned SHA from preflight.md, and every judge file preflight.md lists is linked.
@@ -160,7 +161,7 @@ Only modify the trace's verified field.
 
 ## §6 Evals advisor (after Gate 2, only if Danny says yes)
 
-Spawn one subagent with `subagent_type: evals-advisor` in the foreground, `run_in_background: false` as a boolean, only when the run has spawned fewer than 8 subagents. Description: "Evals advisor for cis-judge-calibration".
+Spawn one subagent with `subagent_type: evals-advisor` in the foreground, `run_in_background: false` as a boolean, only when this session has spawned fewer than 8 subagents. Description: "Evals advisor for cis-judge-calibration".
 
 ```
 You are an evals advisor for Claude Code skills. Read your full instructions at .claude/skills/evals-advisor/SKILL.md, then analyze this run in post-run mode (Mode 2):

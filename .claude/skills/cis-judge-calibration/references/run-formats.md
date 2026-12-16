@@ -26,7 +26,8 @@ Every file the skill writes during a run, and the exact format the script and gr
 ├── doc-version.md         # Step 8 only: the stripped Google Doc content
 ├── trace.json             # Step 7, written by the trace author
 ├── verify.md              # Step 7 verifier report, saved verbatim
-└── evals-advisor-mode2.md # Optional, after Gate 2
+├── evals-advisor-mode2.md # Optional, after Gate 2
+└── RESUME.md              # Only when a run pauses: subagent count so far, what changed, which checks must re-run
 ```
 
 ## intake.md
@@ -140,10 +141,11 @@ Split: yes
 Sub-judges:
 - <Name>: <one binary question ending in "?">
 Roll-up: <the rule>
+Example count: <sub-judges> x (<Pass> + <Fail>) = <total>
 
 ## 6. Rubric changes
-| # | Change | Kind | Why | Evidence | Expected effect |
-|---|---|---|---|---|---|
+| # | Change | Kind | Judgment | Why | Evidence | Expected effect |
+|---|---|---|---|---|---|---|
 
 ## 7. Questions for Danny
 1. <question> Default: <default>
@@ -151,8 +153,9 @@ Roll-up: <the rule>
 
 - `Split:` is `yes` or `no`. When it is `no`, write `Sub-judges: none` and `Roll-up: n/a`.
 - `Kind` is `add` (adds a criterion), `drop` (drops one), `reword`, `split` or `example`.
+- `Judgment` is `low`, `needs a reference` or `high`: how much a labeler must decide beyond what the draft and thread show. Every `high` row goes to Danny at Gate 1.
 - `Expected effect` names fewer false passes, fewer false fails, or both.
-- Every claim carries a locator: `[E<n>]` for an evidence row, or `[sources/<file>:<line>]`.
+- Every claim carries a locator: `[E<n>]` for an evidence row, `[sources/<file>:<line>]`, or the words "Danny's ruling" when he made the call in chat. The script (G13) fails any paragraph, bullet or table row in sections 1 through 5 with none of these, and any `[E<n>]` that names no row in `evidence.md`. The Sub-judges bullets, the `Split:`, `Roll-up:` and `Example count:` lines and headings are exempt.
 
 ## gate-1.md
 
@@ -282,7 +285,7 @@ The schema in `.claude/skills/agent-architect/references/observability-templates
 | `intake` | `intake.md` opens with a Q0 block, then has a block for each of the three intake questions with its question text, default and answer |
 | `preflight` | `preflight.md` has a pinned 40-character SHA for both repos, a row for the base and overlay files, every row `OK`, and every file in `sources/` names one of those SHAs or a local path on line 1 |
 | `gate_1` | `gate-1.md` has the labeled lines (`# Gate 1:`, `Approved:`, `Split:`, `Sub-judges:`, `Roll-up:`, `PRD mapping:`), a non-empty "Danny's decisions, verbatim" section, and an `Approved:` time earlier than the creation time of `examples.md` and the deliverable; `qa-reports/` has a Grader A report for every Gate 1 round |
-| `gate_2` | `qa-reports/` has a mechanical, Grader B, Grader C and relabel report for every Gate 2 round, no gate has more than 2 rounds, and the final round's open items match what the log line's `notes` says |
+| `gate_2` | `qa-reports/` has a mechanical, Grader B, Grader C and relabel report for every Gate 2 round, no gate has more than 2 QA-driven rounds (a round after Danny's own edits is allowed and named in `decisions`), and the final round's open items match what the log line's `notes` says |
 | `blind_relabel` | `blind-examples.md` has a Rubric and an Examples section, no `Verdict`, `Near-miss`, `Rule`, `Why` or `Source` line and no "Pass examples" or "Fail examples" header, its example IDs match `examples.md`, and the final relabel report covers every example |
 
 The trace's `ts` equals the log line's `ts`. `output_summary` names the deliverable's workspace-relative path.

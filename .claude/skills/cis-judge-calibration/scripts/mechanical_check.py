@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Mechanical checks for cis-judge-calibration (the code evals in evals.md).
 
-    # Gate 1: G3 on recommendation.md
+    # Gate 1: G3 and G13 on recommendation.md
     python3 .claude/skills/cis-judge-calibration/scripts/mechanical_check.py \
         --run <run> --gate 1 --round <n>
 
@@ -77,6 +77,7 @@ SOURCE_ID = re.compile(r"^(?:tr-[0-9a-f]{5,}|synthetic-\d+)$")
 
 FIXES = {
     "G3": "Add the sub-judges and the roll-up rule as approved, or set Split: no. The split itself is Danny's call.",
+    "G13": "Add an [E<n>] tag, a [sources/<file>:<line>] locator or \"Danny's ruling\" to each flagged block, or add the missing evidence.md row. Never tag a claim the row doesn't support.",
     "G5": "Drop or replace the example; never keep text that overlaps a banned source.",
     "G6": "Replace each name with [Patient] or [Provider] in examples.md and Part 1.",
     "G7": "Give each example a valid source ID that matches the pool it came from, the same in examples.md and Part 1, and list it in Part 2.",
@@ -263,6 +264,80 @@ def g3_gate1(run):
     if fails:
         return FAIL, "section 5", "; ".join(fails)
     return PASS, "section 5", "Split: yes with %d sub-judges and a roll-up: \"%s\"" % (len(subs), short(roll, 60))
+
+
+# ---------- G13: every recommendation claim carries a locator ----------
+
+LOCATOR = re.compile(r"\[E\d+|\[sources/|Danny's ruling", re.I)
+EXEMPT_LABEL = re.compile(r"^(?:Repos|Split|Roll-up|Example count):")
+BULLET = re.compile(r"^(?:[-*]|\d+\.)\s+")
+TABLE_SEP = re.compile(r"^\|[\s:\-|]+\|?$")
+
+
+def g13(run):
+    rec = os.path.join(run, "recommendation.md")
+    evid = os.path.join(run, "evidence.md")
+    for p in (rec, evid):
+        if not os.path.exists(p):
+            return FAIL, os.path.basename(p), "%s not found" % os.path.basename(p)
+    sec = section(norm(strip_fences(read(rec))), r"^## 1\.", r"^## 6\.")
+    if sec is None:
+        return FAIL, "recommendation.md", "section 1 header `## 1.` not found"
+    blocks, cur, cur_sec, skip, last_row = [], [], "1", False, None
+
+    def flush():
+        t = " ".join(cur).strip()
+        del cur[:]
+        if len(t.split()) >= 3:
+            blocks.append((cur_sec, t))
+
+    for line in sec.splitlines():
+        s = line.strip()
+        m = re.match(r"^##\s+(\d+)\.", s)
+        if m:
+            flush()
+            cur_sec, skip = m.group(1), False
+        elif s.startswith("#") or not s or EXEMPT_LABEL.match(s):
+            flush()
+            skip = False
+        elif s.startswith("Sub-judges:"):
+            flush()
+            skip = True
+        elif s.startswith("|"):
+            flush()
+            if TABLE_SEP.match(s):
+                if last_row is not None and blocks and blocks[-1] is last_row:
+                    blocks.pop()
+                last_row = None
+            else:
+                last_row = (cur_sec, s)
+                blocks.append(last_row)
+        elif skip:
+            continue
+        elif BULLET.match(s):
+            flush()
+            cur.append(s)
+        else:
+            cur.append(s)
+    flush()
+    ids = set(re.findall(r"^\|\s*(E\d+)\s*\|", read(evid), re.M))
+    untagged = [b for b in blocks if not LOCATOR.search(b[1])]
+    unknown = set()
+    for grp in re.findall(r"\[([^\]]*)\]", sec):
+        if re.fullmatch(r"E\d+(?:\s*,\s*E?\d+)*", grp.strip()):
+            for tok in re.split(r"\s*,\s*", grp.strip()):
+                eid = "E" + tok.lstrip("E")
+                if eid not in ids:
+                    unknown.add(eid)
+    fails = []
+    if untagged:
+        shown = "; ".join("section %s: \"%s\"" % (b[0], short(b[1], 60)) for b in untagged[:5])
+        fails.append("%d block(s) with no locator: %s%s" % (len(untagged), shown, " ..." if len(untagged) > 5 else ""))
+    if unknown:
+        fails.append("tag(s) with no evidence.md row: %s" % ", ".join(sorted(unknown, key=lambda x: int(x[1:]))))
+    if fails:
+        return FAIL, "sections 1-5", "; ".join(fails)
+    return PASS, "sections 1-5", "%d blocks checked, each with a locator, and every [E<n>] has an evidence row" % len(blocks)
 
 
 def g3_gate2(run, doc):
@@ -746,7 +821,7 @@ def main():
         print(json.dumps({"error": "pass --round"}))
         return 2
     if a.gate == "1":
-        rows = [safe("G3", g3_gate1, a.run)]
+        rows = [safe("G3", g3_gate1, a.run), safe("G13", g13, a.run)]
         return write_report(a.run, "gate-1-round-%d-mechanical.md" % a.round,
                             "Mechanical check, Gate 1, round %d" % a.round, rows,
                             previous_fails(a.run, "1", a.round), None)

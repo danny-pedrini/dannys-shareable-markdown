@@ -1,6 +1,6 @@
 # Evals: cis-judge-calibration
 
-Per-step evals at two gates. Gate 1 (Step 4) checks the recommendation before Danny decides the split and the rubric changes. Gate 2 (Step 6) checks the deliverable and its examples before Danny approves them. Each gate runs its row of "Evals by step" on every round, with at most 2 rounds (`SKILL.md`, `<qa_loop>`). Step 7 records each eval's verdict from the final round of the last gate it ran at. Graders read only the definitions their briefs name (`references/grader-briefs.md`).
+Per-step evals at two gates. Gate 1 (Step 4) checks the recommendation before Danny decides the split and the rubric changes. Gate 2 (Step 6) checks the deliverable and its examples before Danny approves them. Each gate runs its row of "Evals by step" on every round, with at most 2 QA-driven rounds plus a round after Danny's own edits (`SKILL.md`, `<qa_loop>`). Step 7 records each eval's verdict from the final round of the last gate it ran at. Graders read only the definitions their briefs name (`references/grader-briefs.md`).
 
 All 12 evals were adopted by Danny on 2026-12-14, in the Phase 2 design.
 
@@ -20,12 +20,13 @@ All 12 evals were adopted by Danny on 2026-12-14, in the Phase 2 design.
 | G10 | Nothing written before Gate 1 approval | Generalization | Code | 6 | FM6 | `scripts/mechanical_check.py` | 2026-12-14 | Pass, 2026-12-15 |
 | G11 | Stop discipline | Generalization | Code | 6 | FM7 | `scripts/mechanical_check.py` | 2026-12-14 | Pass, 2026-12-15 |
 | G12 | Part 1 passes the writing checks | Generalization | Code | 6 | FM8 | `scripts/mechanical_check.py` (runs `tools/check_writing.py --skip-quotes`) | 2026-12-14 | Pass, 2026-12-15 |
+| G13 | Every recommendation claim carries a locator | Generalization | Code | 4 | FM1 | `scripts/mechanical_check.py` | 2026-12-15 | Not run yet |
 
 ## Evals by step
 
 | Step | What is checked | Scripts first | Then graders |
 |---|---|---|---|
-| 4, Gate 1 | `recommendation.md` and `evidence.md` | G3 (`--gate 1`) | Grader A: G1, G2, G4, plus check S1 |
+| 4, Gate 1 | `recommendation.md` and `evidence.md` | G3, G13 (`--gate 1`) | Grader A: G1, G2, G4, plus check S1 |
 | 6, Gate 2 | the deliverable, `examples.md` and the run files | G3, G5, G6, G7, G8, G10, G11, G12 (`--gate 2`) | Grader B: G1, G2, G4, plus checks S2 to S6. Grader C: the blind labels for G9, then the script compares them (`--gate relabel`) |
 
 G5 to G12 first have something to check at Gate 2, because the examples and the deliverable don't exist until after Danny's Gate 1 approval. G11 also covers the preflight and read steps, since `mcp-calls.jsonl` holds every call from Step 1 on.
@@ -84,14 +85,14 @@ Logic: Split must be "yes" or "no". If "no", Pass. If "yes": at least 2 bullets 
 
 ### G4: One question per sub-judge
 
-**Pass:** When split, each sub-judge asks exactly one binary question, and no two sub-judges can fail on the same draft line for the same reason. When not split, Pass with "no split".
-**Fail:** A sub-judge that asks two things (an "and" or "or" joining two checks), a question that isn't Pass or Fail, or two sub-judges that overlap.
+**Pass:** When split, each sub-judge asks exactly one binary question, answered by conditions that each test one failure mode. Each condition is an observable test: it says what to look for and what it is compared with, with no "in proportion", "appropriate" or "reasonable" unless a reference is named. No two conditions in different sub-judges can fail on the same draft line for the same reason. When not split, Pass with "no split".
+**Fail:** A sub-judge that asks two things (an "and" or "or" joining two checks), a question that isn't Pass or Fail, a condition with no named comparison, a condition that tests two failure modes, or two conditions in different sub-judges that overlap.
 **Check type:** LLM judge
 
 ```judge
-Criterion: Is each sub-judge one binary question, with no overlap between sub-judges?
-Pass definition: Each sub-judge's question can be answered Pass or Fail and tests one failure mode. For any draft line, at most one sub-judge fails for a given reason. No split passes with the note "no split".
-Fail definition: Quote the sub-judge question and name the second question inside it, or quote the two sub-judges and a draft line both would fail for the same reason.
+Criterion: Is each sub-judge one binary question answered by observable conditions, with no overlap between sub-judges?
+Pass definition: Each sub-judge's question can be answered Pass or Fail, and each of its conditions tests one failure mode and names what to look for and what it is compared with. For any draft line, at most one sub-judge fails for a given reason. No split passes with the note "no split".
+Fail definition: Quote the sub-judge question and name the second question inside it; quote a condition that has no named comparison ("in proportion", "appropriate", "reasonable"); or quote the two conditions in different sub-judges and a draft line both would fail for the same reason.
 Examples: Add from real runs. Do not invent.
 ```
 
@@ -226,3 +227,19 @@ Logic: Write that slice to a temp file and run python3 tools/check_writing.py --
 
 **Source:** Phase 1 D4, FM8. Adopted 2026-12-14.
 **Added:** 2026-12-14
+
+### G13: Every recommendation claim carries a locator
+
+**Pass:** Every paragraph, bullet and table row in sections 1 through 5 of `recommendation.md` carries an evidence tag (`[E<n>]`), a source locator (`[sources/<file>:<line>]`) or the words "Danny's ruling", and every `[E<n>]` names a row in `evidence.md`.
+**Fail:** Any such paragraph, bullet or table row with none of the three, or an `[E<n>]` with no row in `evidence.md`.
+**Check type:** Code-based
+
+```check
+Type: presence
+Source field: <run>/evidence.md first-column IDs (E1, E2, ...)
+Target field: <run>/recommendation.md, sections 1 through 5, split into paragraphs, bullets and table rows
+Logic: Skip headings, the Repos line, the Split, Sub-judges, Roll-up and Example count lines, the bullets directly under Sub-judges, table header and separator rows, blocks under 3 words, and fenced code. Every other block must contain "[E<n>" (with optional comma-separated IDs), "[sources/" or "Danny's ruling". Collect every E<n> inside a bracket made only of E IDs and commas, and fail any ID missing from evidence.md. Fail naming each untagged block by section and its first 60 characters. Fail if recommendation.md or evidence.md is missing.
+```
+
+**Source:** Tone run, Gate 1 round 1: Grader A's G1 Fail on a paragraph with "no [E#] or locator anywhere" (`gate-1-round-1-grader-a.md`). G1 then failed in 4 of the 5 rounds before the final pass. Danny adopted this from the evals-advisor report of 2026-12-15 on 2026-12-15. It catches a missing tag only. A tag that points at the wrong row stays with Grader A.
+**Added:** 2026-12-15

@@ -41,7 +41,7 @@ ALWAYS:
 - Append one line to `<run>/mcp-calls.jsonl` the moment each MCP call returns (`references/run-formats.md`).
 - Save every source to `<run>/sources/` exactly as the tool returned it, before using it.
 - Re-read the drafting files from disk at Step 5 and Step 6. Files on disk outrank chat memory.
-- Spawn every subagent with the Agent tool, `subagent_type` stated, and `run_in_background: false` as a boolean. Pass paths, never pasted content. Stay within 8 subagents per run (`references/grader-briefs.md`).
+- Spawn every subagent with the Agent tool, `subagent_type` stated, and `run_in_background: false` as a boolean. Pass paths, never pasted content. Stay within 8 subagents per session, and keep the count in `<run>/RESUME.md` (`references/grader-briefs.md`, "Subagent budget").
 - Save every grader report verbatim to the path its brief names.
 </hard_constraints>
 
@@ -149,24 +149,25 @@ A low pass rate can mean bad drafts or a bad judge. Each false-pass or false-fai
 ## STEP 4: Recommendation and Gate 1
 
 1. Write `<run>/recommendation.md` in the format in `references/run-formats.md`, with its seven sections: the current definition, the intended bar with the PRD dimensions it maps to, the gaps among the code, the PRD and the reviewer rubric, where the judge likely errs, the split decision, the rubric changes table, and questions for Danny.
-2. For the split, use the bottom-up design doc and the judges guide: split when the judge asks more than one question, so that each sub-judge asks one binary question about one failure mode. **Roll-up rule (Danny's ruling, Dec 14, 2026):** a split judge still counts as one judge in CIS and fails if any sub-judge fails. Each sub-judge's verdict is still reported, so each can be measured on its own.
-3. Run `<qa_loop>` at Gate 1: the script with `--gate 1` (G3), then Grader A (§1).
-4. Present to Danny in chat: the PRD mapping, the split and sub-judges with the roll-up, the changes table, where the judge likely errs, the questions with defaults, and the QA summary with anything open. Wait for his approval.
-5. Write `<run>/gate-1.md` in the format in `references/run-formats.md`, with every message in which he approved, changed or answered quoted verbatim, and `Approved:` set to the time of his approval.
+2. For the split, use the bottom-up design doc and the judges guide. **Grain (Danny's ruling, Dec 15, 2026):** the default grain is the PRD dimension the judge maps to, or fewer. A sub-judge is one binary question answered by a short checklist of yes-or-no conditions, and its output names the condition that failed. Split finer than the PRD dimension only when the evidence shows the conditions fail for different reasons. State the example count (sub-judges times the Pass and Fail target) in section 5, so Danny sees the labeler load. **Roll-up rule (Danny's ruling, Dec 14, 2026):** a split judge still counts as one judge in CIS and fails if any sub-judge fails. Each sub-judge's verdict is still reported, so each can be measured on its own.
+3. **Conditions (Danny's ruling, Dec 15, 2026).** Write each condition as a test a labeler can run on the thread and the draft: say what to look for and what it is compared with (the patient's words, the draft's own plan, a listed set). Never write "in proportion", "appropriate" or "reasonable" without that comparison. Give each row of section 6 a Judgment rating (low, needs a reference, or high), and take every high row to Danny. For each pair of conditions in different sub-judges, name a draft line that would fail both, or write "none".
+4. Run `<qa_loop>` at Gate 1: the script with `--gate 1` (G3 and G13), then Grader A (§1).
+5. Present to Danny in chat: the PRD mapping, the split and sub-judges with the roll-up and the example count, the changes table, where the judge likely errs, the questions with defaults (the grain question first, with the coarser grain as its default), and the QA summary with anything open. Wait for his approval. If his answer changes the recommendation, make the edits and, when the session's subagent budget has room, run the Gate 1 `<qa_loop>` once more before asking again. When it doesn't, list the unchecked edits as `Open after QA`, which Grader B re-checks at Gate 2.
+6. Write `<run>/gate-1.md` in the format in `references/run-formats.md`, with every message in which he approved, changed or answered quoted verbatim, and `Approved:` set to the time of his approval.
 
 ## STEP 5: Examples
 
 1. Re-read `<run>/gate-1.md` and `<run>/intake.md` from disk.
 2. Build the candidate pool from the allowed sources only: the Pilot-Data CSVs (`draft_message`, with `action_type`, `sent_message`, `verdict`, `failure_modes` and `note` as clues, never as labels) and the thread blocks in the Discovery round folders. Record each candidate in `<run>/candidates.md`, with no message text.
-3. For each judge or sub-judge, pick the intake target of Pass and Fail examples, with one near-miss on each side. A near-miss is a draft that sits close to the rule's line: a Pass that almost fails, or a Fail that almost passes. Write a synthetic example only for a case no real draft shows. Label it `synthetic-<n>` and start its Context with "Synthetic example."
-4. Label each one under the approved rubric. Anonymize every name, then trim the excerpt to the lines the rule needs. Add the Context the verdict needs: the action, the patient's words and any chart fact. Drop any candidate whose verdict still can't be decided from what it shows.
+3. For each judge or sub-judge, pick the intake target of Pass and Fail examples, with one near-miss on each side. A near-miss is a draft that sits close to the rule's line: a Pass that almost fails, or a Fail that almost passes. A near-miss must be decidable from the written rule: a blind labeler would agree, and Danny wouldn't need to deliberate. If careful readers could split, bring it to Danny as a rule question, not as an example. Write a synthetic example only for a case no real draft shows. Label it `synthetic-<n>` and start its Context with "Synthetic example."
+4. Label each one under the approved rubric. Anonymize every name. Before trimming, read the whole draft for any line that meets or breaks the cited rule, and keep that line in the excerpt, with (...) for the gap. Then trim the excerpt to the lines the rule needs. Add the Context the verdict needs: the action, the patient's words and any chart fact. Drop any candidate whose verdict still can't be decided from what it shows.
 5. Write `<run>/examples.md` in the format in `references/run-formats.md`.
 
 ## STEP 6: Deliverable and Gate 2
 
 1. Re-read from disk, in this order: `references/doc-template.md`, `<run>/gate-1.md`, `<run>/recommendation.md`, `<run>/evidence.md`, `<run>/examples.md`, section 1 (Direction) of the reviewer rubric for style, `danny-voice-exemplar.md`, `forbidden-writing-patterns.md` and the AGENTS.md "Writing" section. Draft from these files and nothing else.
 2. Write `<deliverable>` from the template:
-   - **Part 1, labeler rubric.** Plain English, in the style of the reviewer rubric's Direction section: what it asks, what a Pass requires, when it fails, what not to fail for, when to mark n/a, and what to have open. The labeled examples follow, copied unchanged from `examples.md`.
+   - **Part 1, labeler rubric.** Plain English, in the style of the reviewer rubric's Direction section: what it asks, what a Pass requires, when it fails, what not to fail for, when to mark n/a, and what to have open. Write each condition as a test, as in Step 4.3. The labeled examples follow, copied unchanged from `examples.md`.
    - **Part 2, change spec for [teammate].** The current files as GitHub links at the pinned SHA, the changes and why, the full proposed prompt for each judge or sub-judge, the output schema, the roll-up rule, the example source IDs to keep out of tuning and test sets, and how to test the change.
    - **Owner notes and Sources** at the end, with `[S#]` tags in the body, as in the reviewer rubric.
 3. Build every GitHub link from a "Judge files" row in `preflight.md` whose read at the pinned SHA succeeded at Step 2. That read is the link check. The repos are private, so the web URL itself can't be fetched.
@@ -186,9 +187,9 @@ A low pass rate can mean bad drafts or a bad judge. Each false-pass or false-fai
 
 Present the deliverable path, then the QA summary: rounds run, each eval's final result, and every `Open after QA:` item. Then the labels as a table: example ID, sub-judge, verdict, near-miss, source ID, and Grader C's verdict, with every mismatch and the rubric line Grader C used. Wait for Danny.
 
-If Danny changes a label or asks for edits, make them. Then run `<qa_loop>` at Gate 2 again only if the subagent budget has room for a Grader B and a Grader C, plus the trace author and verifier for a new log line and trace. If it doesn't, write `<run>/RESUME.md` (what changed, which checks must re-run) and tell Danny to resume in a fresh session.
+If Danny changes a label or asks for edits, make them. Then run `<qa_loop>` at Gate 2 again only if the session's subagent budget has room for a Grader B and a Grader C, plus the trace author and verifier for a new log line and trace. If it doesn't, write `<run>/RESUME.md` (what changed, which checks must re-run, the subagent count so far) and tell Danny to resume in a fresh session.
 
-Then offer once: "Want eval suggestions from this run?" If yes and the run has spawned fewer than 8 subagents, spawn the evals advisor: Agent tool, `subagent_type: evals-advisor`, in the foreground, with the prompt in `references/grader-briefs.md` §6. If the budget is spent, say it needs a fresh session. Read `<run>/evals-advisor-mode2.md` and write it unchanged to `observability/evals-advisor/YYYY-MM-DD-mode2.md`. Nothing goes into `evals.md` until Danny accepts each suggestion.
+Then offer once: "Want eval suggestions from this run?" If yes and this session has spawned fewer than 8 subagents, spawn the evals advisor: Agent tool, `subagent_type: evals-advisor`, in the foreground, with the prompt in `references/grader-briefs.md` §6. If the budget is spent, say it needs a fresh session. Read `<run>/evals-advisor-mode2.md` and write it unchanged to `observability/evals-advisor/YYYY-MM-DD-mode2.md`. Nothing goes into `evals.md` until Danny accepts each suggestion.
 
 ## STEP 8: Google Doc (only when Danny asks)
 
@@ -199,7 +200,7 @@ Then offer once: "Want eval suggestions from this run?" If yes and the run has s
 </workflow>
 
 <qa_loop>
-Each gate runs the evals in its row of "Evals by step" in `evals.md` before the run moves on. A gate gets at most 2 rounds, each with fresh graders. Every round re-runs every check, including the ones that passed.
+Each gate runs the evals in its row of "Evals by step" in `evals.md` before the run moves on. A gate gets at most 2 QA-driven rounds, each with fresh graders. Every round re-runs every check, including the ones that passed. A round after Danny changes the gated file (an edit he asked for, not a QA finding) is allowed at either gate, doesn't count toward the 2, and runs only when the session's subagent budget has room (`references/grader-briefs.md`, "Subagent budget"). Name it in the trace and the log line.
 
 1. **Scripts first.** Run `python3 .claude/skills/cis-judge-calibration/scripts/mechanical_check.py --run <run> --gate <1 or 2> --round <n>`, adding `--deliverable <deliverable>` at Gate 2. It writes its own report to `<run>/qa-reports/`. Record its output unchanged.
 2. **One grader per input set.** Gate 1 spawns Grader A (§1). Gate 2 spawns Grader B (§2) and Grader C (§3) in the same turn, because they read different inputs: Grader C reads only the blind copy. Use the Agent tool with `subagent_type: local-grader` and `run_in_background: false`.
@@ -250,11 +251,12 @@ When an eval returns an ambiguous Fail across runs, treat it as rubric feedback 
 </observability>
 
 <iteration>
-**Version:** 1.0 | **Created:** 2026-12-14 | **Built with:** agent-architect, Full Process | **Feedback:** `feedback-log.md` | **Design decisions:** `design-notes.md`
+**Version:** 1.1 | **Created:** 2026-12-14 | **Built with:** agent-architect, Full Process | **Feedback:** `feedback-log.md` | **Design decisions:** `design-notes.md`
 
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 1.0 | 2026-12-14 | Initial release | Built from the calibration plan after the Dec 14 Evals meeting |
+| 1.1 | 2026-12-15 | Default grain is the PRD dimension, with sub-judges as condition checklists (4.2); conditions written as observable tests with a Judgment rating (4.3); near-miss decidable from the rule (5.3); read the whole draft before trimming (5.4); a round after Danny's edits is allowed and the 8-subagent budget counts per session (`<qa_loop>`); G13 added at Gate 1 | Tone run: Danny cut 8 sub-judges to 3, asked for binary and MECE conditions, and found coin-flip near-misses and a trim that hid a deciding line (`feedback-log.md` Issues #1 and #2; evals-advisor report 2026-12-15) |
 
 **Debugging guide**
 
