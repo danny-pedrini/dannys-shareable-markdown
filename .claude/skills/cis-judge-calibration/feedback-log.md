@@ -53,6 +53,7 @@ One row per run, added after Danny responds at Gate 2 (`SKILL.md`, `<human_in_th
 | Date | Judge | Run folder | Labels Danny changed | Final G9 | Status after this run |
 |---|---|---|---|---|---|
 | 2026-12-15 | Tone | `Quality-of-Care/Phase-3/Evals/Judge-Calibration-for-CIS/tone/run-2026-12-14/` | 2 (E5 and tr-b2e9f) | Pass (round 3, 30 of 30) | Flagged. Danny changed labels, so no graduation. |
+| 2026-12-16 | Coherence | `Quality-of-Care/Phase-3/Evals/Judge-Calibration-for-CIS/coherence/run-2026-12-15/` | 0 so far (he ruled on two examples and two rules in earlier rounds; E7 and E16 were swapped, E5 kept a Fail) | Pass (round 4, 20 of 20) | Flagged. Waiting on his review of the final round. If he changes no label, this is the first of the 3 clean rows graduation needs. |
 
 ## Performance Tracking
 
