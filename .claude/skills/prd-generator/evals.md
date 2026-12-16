@@ -45,6 +45,8 @@ Phases: P is plan QA (Step 4), D is draft QA (Step 6), R is revision QA (Step 8)
 | E47 | First-Read Clarity | Generalization | Judge | P, D, R | Scope-Content judge | 2026-11-18 | None yet (v3.9) |
 | E48 | Duplicate Ask | Generalization | Judge | P, D, R | Scope-Content judge | 2026-12-15 | None yet (v3.11) |
 | E49 | Phantom Metric Reference | Generalization | Judge | P, D, R | Scope-Content judge | 2026-12-15 | None yet (v3.11) |
+| E50 | Delegated Addition Adopted | Generalization | Code | H2 | Gate-2 check in `scripts/qa_round.py` (not yet written) | 2026-12-15 | None yet (v3.12) |
+| E51 | Dangling Open Question Reference | Generalization | Code | D, R | `scripts/mechanical_check.py` (check not yet written) | 2026-12-15 | None yet (v3.12) |
 
 **Suite design rules:** one eval = one failure mode (one remediation action type on one inspection target). A single artifact statement may legitimately co-fail two evals that test orthogonal properties (e.g., a goal that is both activity-phrased [E03] and a restatement of another goal [E22]). Examples in each definition are calibration anchors, not additional criteria. Examples use Care scenarios; they are illustrative, not facts about any real launch.
 
@@ -76,11 +78,11 @@ The step codes are the phases above. Each gate's mechanical script runs first, t
 | Step | What is checked | Scripts first | Then graders |
 |---|---|---|---|
 | P, plan QA (Step 4) | The plan | none | Fidelity judge: E01, E02, E05, E21, E43. Scope-Content judge: E03, E04, E09, E11, E22, E23, E24, E26, E31, E34, E35, E41, E42, E47, E48, E49. `qa_round.py verify`: E45, E46 |
-| D, draft QA (Step 6) | The draft PRD | `mechanical_check.py`: E13, E14, E15, E18, E28, E29, E30, E32, E33, E36, E37, E38 | Fidelity judge: E02, E10, E21, E38 (row 7), E43. Scope-Content judge: E04, E09, E11, E23, E24, E26, E31, E34, E35, E41, E42, E47, E48, E49. `qa_round.py verify`: E45, E46 |
-| R, revision QA (Step 8) | The revised PRD. Round 0 runs the same set once on the pre-revision copy as the baseline (SKILL.md `<qa_loop_protocol>` item 6) | `mechanical_check.py`: E13, E14, E15, E18, E28, E29, E30, E32, E33, E36, E37, E38 | Fidelity judge: E02, E10, E21, E38 (row 7), E39, E40, E43. Scope-Content judge: E04, E09, E11, E23, E24, E26, E31, E34, E35, E41, E42, E47, E48, E49. `qa_round.py verify`: E45, E46 |
+| D, draft QA (Step 6) | The draft PRD | `mechanical_check.py`: E13, E14, E15, E18, E28, E29, E30, E32, E33, E36, E37, E38, E51 | Fidelity judge: E02, E10, E21, E38 (row 7), E43. Scope-Content judge: E04, E09, E11, E23, E24, E26, E31, E34, E35, E41, E42, E47, E48, E49. `qa_round.py verify`: E45, E46 |
+| R, revision QA (Step 8) | The revised PRD. Round 0 runs the same set once on the pre-revision copy as the baseline (SKILL.md `<qa_loop_protocol>` item 6) | `mechanical_check.py`: E13, E14, E15, E18, E28, E29, E30, E32, E33, E36, E37, E38, E51 | Fidelity judge: E02, E10, E21, E38 (row 7), E39, E40, E43. Scope-Content judge: E04, E09, E11, E23, E24, E26, E31, E34, E35, E41, E42, E47, E48, E49. `qa_round.py verify`: E45, E46 |
 | H0, handoff after the intake gate | `intake-transcript.md` | none | Fidelity judge: E44. `qa_round.py verify`: E45, E46 |
 | H1, handoff at Gate 1 | `gate-1.md` | none | Fidelity judge: E44. `qa_round.py verify`: E45, E46 |
-| H2, handoff at Gate 2 | `gate-2.md` | none | Fidelity judge: E44. `qa_round.py verify`: E45, E46 |
+| H2, handoff at Gate 2 | `gate-2.md` | Gate-2 check in `qa_round.py` (not yet written): E50 | Fidelity judge: E44. `qa_round.py verify`: E45, E46 |
 
 ## Definitions
 
@@ -965,6 +967,52 @@ Note: background figures that describe the problem or the sizing ("treatment dec
 - Fail: A dependency asks Clinical Quality for "numeric targets for the audit-failure and full chart review guardrails," and only the audit-failure guardrail has a row.
 
 **Source:** evals-advisor report `observability/evals-advisor/2026-12-15-mode1.md`, G2. The AI Recommended Next Actions PRD cited a full chart review guardrail in v2 and in the Nov 28 v3 output without a metrics row; Danny cut both references on 2026-12-15. The report's code pre-pass is folded into the judge's procedure, so no script is added
+**Added:** 2026-12-15
+
+---
+
+### E50: Delegated Addition Adopted
+
+**Pass:** Every gate-2 row typed Addition that is marked adopted cites Danny's own words naming that row with an adopt instruction.
+**Fail:** An Addition row is marked adopted on a delegated answer, or on no instruction from Danny for that row.
+**Check type:** Code
+
+```check
+Type: pattern and comparison
+Source field: `<run>/danny-H2.md` (Danny's verbatim messages at Gate 2)
+Target field: The decision table in `<run>/gate-2.md`, rows whose Type cell is Addition and whose decision text starts with Adopt. The skill writes each decision and who made it (SKILL.md Step 7 item 4), and the column layout is not fixed, so the script reads the whole row text
+Logic: (1) FAIL on any such row whose text contains "delegated" (case-insensitive). (2) For each remaining such row, find the row number or finding number in danny-H2.md next to an adopt word (adopt, yes, accept, include, add). FAIL (ambiguous) when the number is absent or appears only in a blanket instruction ("accept the rest," "whatever you think"); a script never guesses. Defect rows are never checked here: delegated adoption covers Defects only.
+```
+
+**Examples:**
+- Pass: Danny writes "adopt 6, 7 and 13." Findings 6 and 13 are Additions marked Adopt, and finding 7 is a Defect.
+- Fail: Row 26 is an Addition and gate-2.md records "Adopt (delegated)" after Danny answered "I don't know what this is asking; whatever you think."
+- Fail (ambiguous): Row 9 is an Addition marked Adopt, and danny-H2.md says "do the rest" with no row number.
+
+**Source:** Evals-advisor report `observability/evals-advisor/2026-12-15-mode1-2.md`, G1. In the Dec 2 Summary Card Expansion run, gate-2 row 26 (an Addition) was recorded as "Adopt (delegated)", and T15 wrote its line into the PRD. E40 caught it only in phase R, as ambiguous, and the run kept the text. This check moves the catch to the H2 handoff. CLAUDE.md: "Reviewer findings are candidates, not edits." The check script is not written yet, so the eval does not run until it is wired into `qa_round.py` and SKILL.md's `<eval_phase_map>`
+**Added:** 2026-12-15
+
+---
+
+### E51: Dangling Open Question Reference
+
+**Pass:** Every "open question N" reference in the PRD names a number that has a row in the Open questions table.
+**Fail:** A reference names an open question number with no row in the table.
+**Check type:** Code
+
+```check
+Type: pattern and comparison
+Source field: The first column of the table under "What's still open?"
+Target field: The full PRD body outside that table's first column
+Logic: (1) Collect the integers in the table's first column. In a shared PRD, a struck row (~~text~~) does not count as present. (2) Find every match of the case-insensitive pattern `open questions?\s+(\d+(?:\s*(?:,|and|&)\s*\d+)*)` and split each match into its numbers. (3) FAIL on any number not collected in step 1, and name the reference and the nearest story ID or section header. A reference inside the Change log passes, because it records history. A reference in a table row of the Open questions table itself is checked the same way.
+```
+
+**Examples:**
+- Pass: PLT-05 says "(open question 13)," and the table has a row numbered 13.
+- Fail: SH-08 says "It depends on open questions 1 and 15," and the table has rows 2, 6, 10, and 15 through 20.
+- Fail: A PRD names "open question 3" in a risk mitigation, and a revision deleted row 3 without fixing the pointer.
+
+**Source:** Evals-advisor report `observability/evals-advisor/2026-12-15-mode1-2.md`, G2. The live Summary Card Expansion PRD had two pointers (PLT-05 to open question 13, SH-08 to open questions 1 and 15) at rows removed in Danny's Dec 15 hand edit. They were fixed on the live page on 2026-12-15. E36 checks story IDs only, so nothing caught this, and the next revise run starts from that text. The check is not written yet, so the eval does not run until it is added to `scripts/mechanical_check.py` and SKILL.md's `<eval_phase_map>`
 **Added:** 2026-12-15
 
 ---
