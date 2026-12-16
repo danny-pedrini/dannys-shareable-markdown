@@ -16,7 +16,7 @@ All 12 evals were adopted by Danny on 2026-12-14, in the Phase 2 design.
 | G6 | No real names | Generalization | Code | 6 | FM4 | `scripts/mechanical_check.py` | 2026-12-14 | Pass, 2026-12-16 |
 | G7 | Every example has a source ID | Generalization | Code | 6 | FM4 | `scripts/mechanical_check.py` | 2026-12-14 | Pass, 2026-12-16 |
 | G8 | Example counts and near-misses | Generalization | Code | 6 | FM5 | `scripts/mechanical_check.py`, then Grader B (§2, S4) confirms the target line | 2026-12-14 | Pass, 2026-12-16 |
-| G9 | Blind relabel reproduces every label | Generalization | Judge | 6 | FM5 | Grader C (§3) labels; `scripts/mechanical_check.py --gate relabel` compares | 2026-12-14 | Pass, 2026-12-16 |
+| G9 | Blind relabel reproduces every label | Generalization | Judge | 6 | FM5 | Grader C (§3) labels; `scripts/mechanical_check.py --gate relabel` compares | 2026-12-14 | Fail, 2026-12-16 |
 | G10 | Nothing written before Gate 1 approval | Generalization | Code | 6 | FM6 | `scripts/mechanical_check.py` | 2026-12-14 | Pass, 2026-12-16 |
 | G11 | Stop discipline | Generalization | Code | 6 | FM7 | `scripts/mechanical_check.py` | 2026-12-14 | Pass, 2026-12-16 |
 | G12 | Part 1 passes the writing checks | Generalization | Code | 6 | FM8 | `scripts/mechanical_check.py` (runs `tools/check_writing.py --skip-quotes`) | 2026-12-14 | Pass, 2026-12-16 |

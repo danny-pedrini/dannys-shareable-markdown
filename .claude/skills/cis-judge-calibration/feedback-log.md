@@ -6,6 +6,16 @@ Record each issue Danny or a run surfaces, then the fix. Bump the version in `SK
 
 <!-- Copy this block for each issue. Newest first. -->
 
+### Issue #4
+**Date:** 2026-12-16
+**Reported by:** Orchestrator, at Gate 2 round 8 of the Coherence run (logged at Danny's go-ahead)
+**Input:** Coherence, `Quality-of-Care/Phase-3/Evals/Judge-Calibration-for-CIS/coherence/run-2026-12-15/`, round 8
+**Expected:** The relabel compare (G9) reads Grader C's verdict for each example.
+**Actual:** Grader C agreed with all 20 labels in substance, but wrote verdict cells like "Fail (C4)". The script compares the Verdict cell as an exact string, so G9 failed on all 10 Fails. Grader C had to be re-spawned, which used up the gate's second QA round, and the fresh labeler then missed two Passes that six earlier labelers had agreed on.
+**Root Cause:** §3 says "Decide Pass, Fail or n/a" but never says the Verdict cell holds that one word only. `g9()` in `scripts/mechanical_check.py` doesn't normalize the cell.
+**Fix:** Not applied. Options: add to §3 "The Verdict cell holds exactly one word, Pass, Fail or n/a; name the condition in the Rubric line cell," or have `g9()` read only the cell's first word. The round 9 re-spawn used the first wording, and it worked.
+**Status:** 🔴 Open
+
 ### Issue #3
 **Date:** 2026-12-16
 **Reported by:** Danny, at the Tone revision in the Coherence run
@@ -53,7 +63,7 @@ One row per run, added after Danny responds at Gate 2 (`SKILL.md`, `<human_in_th
 | Date | Judge | Run folder | Labels Danny changed | Final G9 | Status after this run |
 |---|---|---|---|---|---|
 | 2026-12-15 | Tone | `Quality-of-Care/Phase-3/Evals/Judge-Calibration-for-CIS/tone/run-2026-12-14/` | 2 (E5 and tr-b2e9f) | Pass (round 3, 30 of 30) | Flagged. Danny changed labels, so no graduation. |
-| 2026-12-16 | Coherence | `Quality-of-Care/Phase-3/Evals/Judge-Calibration-for-CIS/coherence/run-2026-12-15/` | 0 so far (he ruled on two examples and two rules in earlier rounds; E7 and E16 were swapped, E5 kept a Fail) | Pass (round 4, 20 of 20) | Flagged. Waiting on his review of the final round. If he changes no label, this is the first of the 3 clean rows graduation needs. |
+| 2026-12-16 | Coherence | `Quality-of-Care/Phase-3/Evals/Judge-Calibration-for-CIS/coherence/run-2026-12-15/` | 0 (he ruled on examples and rules across rounds; E7 and E16 were swapped, E5 kept a Fail and was reworked in round 8, E12 and E14 kept Pass) | Fail (round 9, 18 of 20: E12 and E14 missed; Danny accepted G9 as open). Round 8 agreed 20 of 20 in substance but failed the script on verdict-cell format (Issue #4) | Flagged. G9 didn't pass, so this isn't a clean row toward graduation. |
 | 2026-12-16 | Groundedness | `Quality-of-Care/Phase-3/Evals/Judge-Calibration-for-CIS/groundedness/run-2026-12-15/` | 0 (E9 kept a Fail after Grader C's mismatch; E10 was swapped from tr-dc600 to synthetic-3, a replacement rather than a relabel) | Pass (round 2, 10 of 10) | Flagged. Clean on labels, but Grader C disagreed on E9 in round 1, so graduation still waits for 3 clean rows and Danny's agreement. |
 | 2026-12-16 | Direction | `Quality-of-Care/Phase-3/Evals/Judge-Calibration-for-CIS/direction/run-2026-12-15/` | 0 (he ruled on E1, E4, E5, E6 and E12 after round 1: E1 stayed Fail with a dose-change sentence added to D1, E4, E5 and E12 stayed Pass, E6 unchanged; E14 was swapped to tr-ca63b before the Gate 2 grading, after G5 caught shared text, a replacement rather than a relabel) | Pass (round 2, 16 of 16) | Flagged. Clean on labels, but Grader C disagreed on E1 in round 1, so graduation still waits for 3 clean rows across 3 different judges and Danny's agreement. |
 
