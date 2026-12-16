@@ -166,7 +166,7 @@ Logic: Groups are the gate-1.md sub-judge names when Split is yes, else "none". 
 
 ### G9: Blind relabel reproduces every label
 
-**Pass:** Grader C, reading only the rubric and the examples with labels stripped, gives the same verdict as `examples.md` for every example.
+**Pass:** Grader C, reading only the rubric and the examples with labels stripped and neutral IDs, gives the same verdict as `examples.md` for every example (the script matches each blind ID to its example through `blind-map.json`).
 **Fail:** Any example where Grader C's verdict differs, or that Grader C didn't label. Each mismatch names the rubric line Grader C used and the rule `examples.md` cites.
 **Check type:** LLM judge (Grader C labels), compared by the script
 

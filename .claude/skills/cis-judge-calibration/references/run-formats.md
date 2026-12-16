@@ -20,7 +20,8 @@ Every file the skill writes during a run, and the exact format the script and gr
 ├── gate-1.md              # Gate 1 decisions, written after Danny approves
 ├── candidates.md          # Step 5 candidate pool, IDs and locators only, no message text
 ├── examples.md            # Step 5 labeled examples, anonymized
-├── blind-examples.md      # Step 6 rubric and examples without labels, written by the script
+├── blind-examples.md      # Step 6 rubric and examples without labels, with neutral IDs, written by the script
+├── blind-map.json         # Step 6 {blind ID: examples.md ID}, written by the script; Grader C never reads it
 ├── source-reads/          # Round 1 grader reads, reused in round 2
 ├── qa-reports/            # One file per script or grader per round
 ├── doc-version.md         # Step 8 only: the stripped Google Doc content
@@ -228,7 +229,9 @@ The deliverable's Part 1 uses the same blocks with the same IDs and labels. It m
 Written by `scripts/mechanical_check.py --write-blind` from the deliverable and `examples.md`. It has two H2 sections:
 
 - `## Rubric`: the deliverable's Part 1 with its "Pass examples", "Fail examples" and "n/a examples" sections removed.
-- `## Examples`: each block from `examples.md` with only the `#### Example E<n>` header, the `Sub-judge` line, Context and Draft excerpt.
+- `## Examples`: each block from `examples.md` with only the `#### Example B<nn>` header, the `Sub-judge` line, Context and Draft excerpt.
+
+The blind IDs (`B01`, `B02`, ...) are assigned in a shuffled order, so neither an ID nor a position predicts a verdict. The script writes the map to `blind-map.json`, seeded from the example IDs so a re-run on the same examples gives the same map. It also rewrites any "Example E<n>" reference inside the rubric to the blind ID. `--gate relabel` reads the map to compare Grader C's labels with `examples.md`.
 
 Grader C reads this file and nothing else from the run or the deliverable.
 
@@ -286,6 +289,6 @@ The schema in `.claude/skills/agent-architect/references/observability-templates
 | `preflight` | `preflight.md` has a pinned 40-character SHA for both repos, a row for the base and overlay files, every row `OK`, and every file in `sources/` names one of those SHAs or a local path on line 1 |
 | `gate_1` | `gate-1.md` has the labeled lines (`# Gate 1:`, `Approved:`, `Split:`, `Sub-judges:`, `Roll-up:`, `PRD mapping:`), a non-empty "Danny's decisions, verbatim" section, and an `Approved:` time earlier than the creation time of `examples.md` and the deliverable; `qa-reports/` has a Grader A report for every Gate 1 round |
 | `gate_2` | `qa-reports/` has a mechanical, Grader B, Grader C and relabel report for every Gate 2 round, no gate has more than 2 QA-driven rounds (a round after Danny's own edits is allowed and named in `decisions`), and the final round's open items match what the log line's `notes` says |
-| `blind_relabel` | `blind-examples.md` has a Rubric and an Examples section, no `Verdict`, `Near-miss`, `Rule`, `Why` or `Source` line and no "Pass examples" or "Fail examples" header, its example IDs match `examples.md`, and the final relabel report covers every example |
+| `blind_relabel` | `blind-examples.md` has a Rubric and an Examples section, no `Verdict`, `Near-miss`, `Rule`, `Why` or `Source` line and no "Pass examples" or "Fail examples" header, its example IDs are neutral (`B01`, ...) and `blind-map.json` maps each one to exactly one `examples.md` ID with none missing, and the final relabel report covers every example |
 
 The trace's `ts` equals the log line's `ts`. `output_summary` names the deliverable's workspace-relative path.

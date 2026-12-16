@@ -111,7 +111,11 @@ Write your report to <run>/qa-reports/gate-2-round-<n>-grader-c.md:
 | Example | Sub-judge | Verdict | Rubric line used | Draft line it rests on |
 |---|---|---|---|---|
 
-One row per example, in file order. Return the same report as your final message.
+One row per example, in file order.
+
+Under the table, add a "Concerns" section as a bullet list. For each example, list any rubric condition other than the one your verdict rests on that the example would also fail, and any draft line that contradicts its Context or the patient's words. Name the example, the condition or line, and one reason. Write "Concerns: none" if there are none. A concern doesn't change your verdict.
+
+Return the same report as your final message.
 ```
 
 ## §4 Trace author (Step 7)

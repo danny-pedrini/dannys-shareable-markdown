@@ -29,8 +29,10 @@ import argparse
 import csv
 import datetime as dt
 import glob
+import hashlib
 import json
 import os
+import random
 import re
 import subprocess
 import sys
@@ -676,7 +678,10 @@ def g9(run, rnd):
         return FAIL, "examples.md", "examples.md not found"
     ex = {b["id"]: b["meta"] for b in parse_examples(read(ex_path))}
     rows = table_rows(read(rep), "Example") or []
-    got = {r.get("Example", "").strip(): r for r in rows}
+    # Grader C labeled neutral blind IDs (B01, B02, ...). Map them back to the E IDs.
+    # A run with no blind-map.json (written before v1.1) used the E IDs directly.
+    blind_to_real = read_blind_map(run)
+    got = {blind_to_real.get(r.get("Example", "").strip(), r.get("Example", "").strip()): r for r in rows}
     fails = []
     for k, meta in ex.items():
         r = got.get(k)
@@ -697,6 +702,34 @@ def g9(run, rnd):
 
 # ---------- blind copy ----------
 
+BLIND_MAP = "blind-map.json"
+
+
+def read_blind_map(run):
+    """{blind ID: real example ID}, or {} when the run has no map."""
+    path = os.path.join(run, BLIND_MAP)
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def make_blind_map(ids):
+    """Neutral IDs B01, B02, ... in a shuffled order, so neither an ID nor its position predicts a verdict.
+    The shuffle is seeded from the example IDs, so re-running on the same examples gives the same map."""
+    rng = random.Random(int(hashlib.sha256("|".join(sorted(ids)).encode()).hexdigest(), 16))
+    order = list(ids)
+    rng.shuffle(order)
+    return {"B%02d" % (i + 1): real for i, real in enumerate(order)}
+
+
+def blind_rubric_refs(text, real_to_blind):
+    """Rewrite "Example E2" and "Examples E2, E14 and E26" in the rubric to the blind IDs."""
+    def fix(m):
+        return re.sub(r"\bE\d+\b", lambda e: real_to_blind.get(e.group(0), e.group(0)), m.group(0))
+    return re.sub(r"\bExamples?\s+E\d+(?:(?:,|,? and)\s+E\d+)*", fix, text)
+
+
 def write_blind(run, deliverable):
     ex_path = os.path.join(run, "examples.md")
     if not os.path.exists(ex_path) or not deliverable or not os.path.exists(deliverable):
@@ -715,16 +748,23 @@ def write_blind(run, deliverable):
             skipping = False
         if not skipping:
             keep.append(line)
-    out = ["# Blind copy for Grader C", "", "## Rubric", ""] + keep + ["", "## Examples", ""]
-    for b in parse_examples(read(ex_path)):
-        out.append("#### Example %s" % b["id"])
+    blocks = {b["id"]: b for b in parse_examples(read(ex_path))}
+    blind_to_real = make_blind_map(list(blocks))
+    real_to_blind = {v: k for k, v in blind_to_real.items()}
+    rubric = blind_rubric_refs("\n".join(keep), real_to_blind)
+    out = ["# Blind copy for Grader C", "", "## Rubric", "", rubric, "", "## Examples", ""]
+    for bid in sorted(blind_to_real):
+        b = blocks[blind_to_real[bid]]
+        out.append("#### Example %s" % bid)
         out.append("- Sub-judge: %s" % b["meta"].get("Sub-judge", "none"))
         prose = re.split(r"^\*\*Why:\*\*", b["prose"], flags=re.M)[0].rstrip()
         out += [prose, ""]
     path = os.path.join(run, "blind-examples.md")
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(out).rstrip() + "\n")
-    print("blind copy written:", path)
+    with open(os.path.join(run, BLIND_MAP), "w", encoding="utf-8") as f:
+        json.dump(blind_to_real, f, indent=1)
+    print("blind copy written:", path, "and", BLIND_MAP)
     return 0
 
 
