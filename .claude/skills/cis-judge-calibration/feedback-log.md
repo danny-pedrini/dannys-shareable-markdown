@@ -11,7 +11,7 @@ Record each issue Danny or a run surfaces, then the fix. Bump the version in `SK
 **Reported by:** Orchestrator, at Gate 2 round 8 of the Coherence run (logged at Danny's go-ahead)
 **Input:** Coherence, `Quality-of-Care/Phase-3/Evals/Judge-Calibration-for-CIS/coherence/run-2026-12-15/`, round 8
 **Expected:** The relabel compare (G9) reads Grader C's verdict for each example.
-**Actual:** Grader C agreed with all 20 labels in substance, but wrote verdict cells like "Fail (C4)". The script compares the Verdict cell as an exact string, so G9 failed on all 10 Fails. Grader C had to be re-spawned, which used up the gate's second QA round, and the fresh labeler then missed two Passes that six earlier labelers had agreed on.
+**Actual:** Grader C agreed with all 20 labels in substance, but wrote verdict cells like "Fail (C4)". The script compares the Verdict cell as an exact string, so G9 failed on all 10 Fails. Grader C had to be re-spawned, which used up the gate's second QA round, and the fresh labeler then missed two Passes that all five earlier labelers had agreed on.
 **Root Cause:** §3 says "Decide Pass, Fail or n/a" but never says the Verdict cell holds that one word only. `g9()` in `scripts/mechanical_check.py` doesn't normalize the cell.
 **Fix:** Not applied. Options: add to §3 "The Verdict cell holds exactly one word, Pass, Fail or n/a; name the condition in the Rubric line cell," or have `g9()` read only the cell's first word. The round 9 re-spawn used the first wording, and it worked.
 **Status:** 🔴 Open
