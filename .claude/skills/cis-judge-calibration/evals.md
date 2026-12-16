@@ -8,7 +8,7 @@ All 12 evals were adopted by Danny on 2026-12-14, in the Phase 2 design.
 
 | ID | Name | Type | Check | Step | Covers | Grader | Added | Last Result |
 |----|------|------|-------|------|--------|--------|-------|-------------|
-| G1 | Every rule sourced | Generalization | Judge | 4, 6 | FM1 | Grader A at Gate 1 (§1), Grader B at Gate 2 (§2) | 2026-12-14 | Fail, 2026-12-16 |
+| G1 | Every rule sourced | Generalization | Judge | 4, 6 | FM1 | Grader A at Gate 1 (§1), Grader B at Gate 2 (§2) | 2026-12-14 | Pass, 2026-12-16 |
 | G2 | No silent scope change | Generalization | Judge | 4, 6 | FM2 | Grader A (§1), Grader B (§2) | 2026-12-14 | Pass, 2026-12-16 |
 | G3 | Split has a roll-up | Generalization | Code | 4, 6 | FM3 | `scripts/mechanical_check.py` | 2026-12-14 | Pass, 2026-12-16 |
 | G4 | One question per sub-judge | Generalization | Judge | 4, 6 | FM3 | Grader A (§1), Grader B (§2) | 2026-12-14 | Pass, 2026-12-16 |
