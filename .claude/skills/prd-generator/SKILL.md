@@ -22,7 +22,7 @@ NEVER:
 - Infer the PRD subject from ambient context (git branch names, prior logs or traces, recently edited files, loaded workspace context). The subject comes only from Danny's invocation or his Step 0 answer.
 - Infer, reconstruct, or summarize a source MCP failed to read. Stop per CLAUDE.md § MCP sources.
 - Use AskUserQuestion or any fixed-choice format for a question to Danny. Ask in open conversational form.
-- Proceed past a gate without Danny's explicit approval in chat.
+- Proceed past a gate without Danny's explicit approval in chat. Gates hold even when a standing preference says local edits need no permission. Sole exception: in revise mode, Gate 3 may pass without a separate approval when every touch-list item does only what one of Danny's instructions or answers says (Revise mode item 3).
 - Proceed past Step 2 while `<intake_gate>` shows any Fail row.
 - Call an MCP tool that creates, updates, comments, posts, or deletes.
 - Evaluate your own output. QA subagents and the `scripts/` checks judge; you fix.
@@ -270,7 +270,7 @@ Run `<qa_loop_protocol>`, phase D, on the draft.
 
 1. **Step 0** with the revise inputs. **Step 1** reads the PRD in full, plus anything the instructions point to.
 2. **Step 2** only where an instruction is ambiguous; one batch.
-3. **Step 3** becomes the change plan: each instruction mapped to sections, story IDs, and lines. Save it to `<run>/change-plan.md` exactly as you present it, then present it. On approval write `<run>/gate-3.md` (the touch list) and, when the change plan includes anything beyond the instructions, `<run>/gate-1.md`. Then run `<handoff_protocol>` at H1, with `gate-3.md` (and `gate-1.md` when written) as the snapshot.
+3. **Step 3** becomes the change plan: each instruction mapped to sections, story IDs, and lines. Save it to `<run>/change-plan.md` exactly as you present it, then present it. When every touch-list item does only what one of Danny's instructions or answers says, you may apply it without waiting for a separate approval, and `gate-3.md` records that Gate 3 passed under this rule. Anything the change plan adds on its own (a row, a clause, a name, an open question, a priority Danny didn't set) is listed separately as a proposed addition and waits for his yes; the items he did ask for may go ahead meanwhile. On approval write `<run>/gate-3.md` (the touch list) and, when the change plan includes anything beyond the instructions, `<run>/gate-1.md`. Then run `<handoff_protocol>` at H1, with `gate-3.md` (and `gate-1.md` when written) as the snapshot.
 4. **Step 8** from item 3: apply the touch list (markers and the Change log row follow Step 8 item 4), and run phase R.
 5. **Step 7** only if Danny asks for reviewers, with its H2 handoff; then Step 8 again for adopted findings.
 6. **Step 9.**
@@ -333,7 +333,7 @@ E44 runs at each handoff point (`<handoff_protocol>`), not in P, D, or R. E45 an
 | Draft wording within the approved plan | Agent, QA-checked | Steps 5 and 6 |
 | Names | Agent, from inputs, intake, and the directory only; `[TBD: owner]` otherwise | Steps 3 and 5 |
 | Reviewer finding adoption | Danny; delegated adoption covers Defect rows only | Gate 2 |
-| Touch list | Danny | Gate 3 |
+| Touch list | Danny; in revise mode, items that do only what his instructions or answers say may apply without a separate approval, and additions wait for his yes | Gate 3 |
 | Change-log row and revision markers | Agent, only once the PRD is shared; Danny may decline the row | Step 8 |
 | Whether the PRD has been shared | Danny | Step 0 |
 | Persistent QA issue or run-level ceiling | Danny | End of the affected phase |
@@ -351,7 +351,7 @@ Ambiguous verdicts (`Fail (ambiguous)`) are rubric feedback, not model failures.
 </observability>
 
 <iteration>
-**Version:** 3.11 | **Rewired:** 2026-10-13 | **Updated:** 2026-12-15
+**Version:** 3.12 | **Rewired:** 2026-10-13 | **Updated:** 2026-12-15
 
 | Version | Date | Change | Reason |
 |---|---|---|---|
@@ -368,6 +368,7 @@ Ambiguous verdicts (`Fail (ambiguous)`) are rubric feedback, not model failures.
 | 3.9 | 2026-11-18 | Voice exemplar routed to the plan and draft subagents, no longer advisory. Contract: "Cite, don't restate" becomes "Say each fact once, where the reader first needs it"; new "Plain on first read" rule; a point that doesn't fit a sentence cap moves to the hand-off list instead of being squeezed in. New E47 First-Read Clarity (Scope-Content, P, D, R). Paths to `forbidden-writing-patterns.md` and `danny-voice-exemplar.md` fixed to the repo root, including `mechanical_check.py`, so E38 can find its rules file | Danny, comparing the AI-Recommended Next Actions PRD with his Feature X brief: shortening rules made the AI pack the same content into dense, jargon-heavy sentences |
 | 3.10 | 2026-11-30 | E38 row 8b in `mechanical_check.py` follows AGENTS.md: it fails vague durations ("several weeks") and no longer fails a loose count ("a few different scenarios") | Danny loosened the workspace checks to match his own writing (`danny-voice-exemplar.md`) and asked the skills to follow AGENTS.md |
 | 3.11 | 2026-12-15 | Phase R runs a round-0 baseline on the pre-revision copy, and later rounds report a failure already in the baseline as `Pre-existing`, which triggers no fix and no persistence flag (`<qa_loop_protocol>` item 6; `mechanical_check.py --baseline`; `_common.py` and `compile_trace.py` read the new result). Step 8's sweep also closes open questions, risks, and dependencies the touch list decided. Revise mode saves the change plan to `change-plan.md` and routes it to the handoff check. New E48 Duplicate Ask and E49 Phantom Metric Reference (Scope-Content, P, D, R) | Evals-advisor report `observability/evals-advisor/2026-12-15-mode1.md` (S3, S6, S8, G1, G2), from Danny's hand edits to the AI Recommended Next Actions PRD v3: both revise runs ended with 10 persistent flags on text he had approved |
+| 3.12 | 2026-12-15 | Gates hold even under a standing "local edits need no permission" preference. In revise mode, touch-list items that do only what Danny's instructions or answers say may apply without a separate Gate 3 approval; additions wait for his yes. `qa_round.py start` refuses phase R until `gate-3.md` exists. `_common.REPORT_ROW` accepts an Eval cell with the eval's name after a colon, so E45 and E46 no longer fail on that format | Evals-advisor report `observability/evals-advisor/2026-12-15-mode1.md` (S5, S7): the Dec 14 run skipped Gate 3 citing that preference, and Danny cut its additions the same day; judges wrote "E04: Scope Misplacement" in two runs |
 </iteration>
 
 <final_reminder>

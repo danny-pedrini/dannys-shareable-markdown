@@ -23,7 +23,8 @@ GROUP_SLUGS = {
 ROW7_KEY = "E38 (row 7)"
 MAP_ROW = re.compile(r"^\| (E\d+) (.+?) \| (.+?) \|(.*)\|\s*$")
 # Pre-existing: phase R only, a failure that matches the round-0 baseline (SKILL.md <qa_loop_protocol> item 6).
-REPORT_ROW = re.compile(r"^\|\s*(E\d+(?: \(row 7\))?)\s*\|\s*(Pass|Pre-existing|Fail \(ambiguous\)|Fail)\s*\|(.*)\|\s*$")
+# The Eval cell may carry the eval's name after a colon ("E04: Scope Misplacement"); only the ID is captured.
+REPORT_ROW = re.compile(r"^\|\s*(E\d+(?: \(row 7\))?)(?::[^|]*)?\s*\|\s*(Pass|Pre-existing|Fail \(ambiguous\)|Fail)\s*\|(.*)\|\s*$")
 
 
 def read(path):

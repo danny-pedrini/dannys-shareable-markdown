@@ -69,6 +69,9 @@ def main():
         rounds = dict(data[phase])
         baseline = rounds.pop(0, None) if phase == "R" else None
         if not rounds:
+            if baseline is not None:
+                qa_loops[PHASE_KEYS[phase]] = {"attempts": 0, "rounds": [], "persistent": [], "baseline": sorted(
+                    (e for e, (r, _) in baseline.items() if r not in NOT_FAILING), key=lambda e: int(e[1:]))}
             continue
         final = rounds[max(rounds)]
         for eid in sorted(final, key=lambda e: int(e[1:])):

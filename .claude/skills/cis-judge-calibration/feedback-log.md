@@ -42,6 +42,7 @@ One row per run, added after Danny responds at Gate 2 (`SKILL.md`, `<human_in_th
 
 | Date | Judge | Run folder | Labels Danny changed | Final G9 | Status after this run |
 |---|---|---|---|---|---|
+| 2026-12-15 | Tone | `Quality-of-Care/Phase-3/Evals/Judge-Calibration-for-CIS/tone/run-2026-12-14/` | 2 (E5 and tr-b2e9f) | Pass (round 3, 30 of 30) | Flagged. Danny changed labels, so no graduation. |
 
 ## Performance Tracking
 

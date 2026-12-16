@@ -4,7 +4,8 @@
     python3 .claude/skills/prd-generator/scripts/qa_round.py verify --run <run> --phase <P|D|R|H0|H1|H2> --round <n> --artifact <path>
 
 start   records the artifact's sha256 in <run>/qa-reports/<phase>-round-<n>-checksum.txt and prints
-        the report path each group must write.
+        the report path each group must write. In phase R it refuses to start (exit 1) until
+        <run>/gate-3.md exists.
 verify  E45 Report Coverage: each report lists exactly the eval IDs <eval_phase_map> assigns its group.
         E46 QA Artifact Integrity: one report per launched group, a row per assigned eval, and an
         unchanged artifact checksum across the round.
@@ -32,6 +33,10 @@ def groups(phase):
 
 
 def start(a):
+    if a.phase == "R" and not os.path.exists(os.path.join(a.run, "gate-3.md")):
+        print("No %s: phase R starts only after Gate 3 is recorded (SKILL.md Step 8, Revise mode item 3)."
+              % os.path.join(a.run, "gate-3.md"), file=sys.stderr)
+        return 1
     os.makedirs(os.path.join(a.run, "qa-reports"), exist_ok=True)
     with open(checksum_path(a.run, a.phase, a.round), "w", encoding="utf-8") as f:
         f.write("%s  %s\n" % (c.sha256(a.artifact), os.path.abspath(a.artifact)))

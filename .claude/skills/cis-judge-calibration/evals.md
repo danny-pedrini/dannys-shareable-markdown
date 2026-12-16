@@ -8,18 +8,18 @@ All 12 evals were adopted by Danny on 2026-12-14, in the Phase 2 design.
 
 | ID | Name | Type | Check | Step | Covers | Grader | Added | Last Result |
 |----|------|------|-------|------|--------|--------|-------|-------------|
-| G1 | Every rule sourced | Generalization | Judge | 4, 6 | FM1 | Grader A at Gate 1 (§1), Grader B at Gate 2 (§2) | 2026-12-14 | Not run |
-| G2 | No silent scope change | Generalization | Judge | 4, 6 | FM2 | Grader A (§1), Grader B (§2) | 2026-12-14 | Not run |
-| G3 | Split has a roll-up | Generalization | Code | 4, 6 | FM3 | `scripts/mechanical_check.py` | 2026-12-14 | Not run |
-| G4 | One question per sub-judge | Generalization | Judge | 4, 6 | FM3 | Grader A (§1), Grader B (§2) | 2026-12-14 | Not run |
-| G5 | No banned-source overlap | Generalization | Code | 6 | FM4 | `scripts/mechanical_check.py` | 2026-12-14 | Not run |
-| G6 | No real names | Generalization | Code | 6 | FM4 | `scripts/mechanical_check.py` | 2026-12-14 | Not run |
-| G7 | Every example has a source ID | Generalization | Code | 6 | FM4 | `scripts/mechanical_check.py` | 2026-12-14 | Not run |
-| G8 | Example counts and near-misses | Generalization | Code | 6 | FM5 | `scripts/mechanical_check.py`, then Grader B (§2, S4) confirms the target line | 2026-12-14 | Not run |
-| G9 | Blind relabel reproduces every label | Generalization | Judge | 6 | FM5 | Grader C (§3) labels; `scripts/mechanical_check.py --gate relabel` compares | 2026-12-14 | Not run |
-| G10 | Nothing written before Gate 1 approval | Generalization | Code | 6 | FM6 | `scripts/mechanical_check.py` | 2026-12-14 | Not run |
-| G11 | Stop discipline | Generalization | Code | 6 | FM7 | `scripts/mechanical_check.py` | 2026-12-14 | Not run |
-| G12 | Part 1 passes the writing checks | Generalization | Code | 6 | FM8 | `scripts/mechanical_check.py` (runs `tools/check_writing.py --skip-quotes`) | 2026-12-14 | Not run |
+| G1 | Every rule sourced | Generalization | Judge | 4, 6 | FM1 | Grader A at Gate 1 (§1), Grader B at Gate 2 (§2) | 2026-12-14 | Pass, 2026-12-15 |
+| G2 | No silent scope change | Generalization | Judge | 4, 6 | FM2 | Grader A (§1), Grader B (§2) | 2026-12-14 | Pass, 2026-12-15 |
+| G3 | Split has a roll-up | Generalization | Code | 4, 6 | FM3 | `scripts/mechanical_check.py` | 2026-12-14 | Pass, 2026-12-15 |
+| G4 | One question per sub-judge | Generalization | Judge | 4, 6 | FM3 | Grader A (§1), Grader B (§2) | 2026-12-14 | Pass, 2026-12-15 |
+| G5 | No banned-source overlap | Generalization | Code | 6 | FM4 | `scripts/mechanical_check.py` | 2026-12-14 | Pass, 2026-12-15 |
+| G6 | No real names | Generalization | Code | 6 | FM4 | `scripts/mechanical_check.py` | 2026-12-14 | Pass, 2026-12-15 |
+| G7 | Every example has a source ID | Generalization | Code | 6 | FM4 | `scripts/mechanical_check.py` | 2026-12-14 | Pass, 2026-12-15 |
+| G8 | Example counts and near-misses | Generalization | Code | 6 | FM5 | `scripts/mechanical_check.py`, then Grader B (§2, S4) confirms the target line | 2026-12-14 | Pass, 2026-12-15 |
+| G9 | Blind relabel reproduces every label | Generalization | Judge | 6 | FM5 | Grader C (§3) labels; `scripts/mechanical_check.py --gate relabel` compares | 2026-12-14 | Pass, 2026-12-15 |
+| G10 | Nothing written before Gate 1 approval | Generalization | Code | 6 | FM6 | `scripts/mechanical_check.py` | 2026-12-14 | Pass, 2026-12-15 |
+| G11 | Stop discipline | Generalization | Code | 6 | FM7 | `scripts/mechanical_check.py` | 2026-12-14 | Pass, 2026-12-15 |
+| G12 | Part 1 passes the writing checks | Generalization | Code | 6 | FM8 | `scripts/mechanical_check.py` (runs `tools/check_writing.py --skip-quotes`) | 2026-12-14 | Pass, 2026-12-15 |
 
 ## Evals by step
 

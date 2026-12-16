@@ -9,8 +9,9 @@ Runs E13, E14, E15, E18, E28, E29, E30, E32, E33, E36, E37 and E38 (every Hard v
 row 7, which the Fidelity judge reads) exactly as each Logic block in evals.md states. Writes
 <run>/qa-reports/<phase>-round-<n>-mechanical.md and prints the verdict line plus failing rows.
 A Logic block that does not cleanly resolve reports `Fail (ambiguous)` with its reason.
-With --baseline (phase R rounds 1 and later), a failing row whose evidence is identical to the
-same eval's failing row in the round-0 baseline report is written as `Pre-existing`.
+With --baseline (phase R rounds 1 and later), evidence is split into items on "; ". A failing row
+whose items all appear in the same eval's failing row in the round-0 baseline report is written as
+`Pre-existing`. A row with some new items stays `Fail`, and its evidence names only the new items.
 Keep each check in step with its Logic block: when evals.md changes one, change it here too.
 """
 import argparse
@@ -640,8 +641,14 @@ def main():
         except Exception as exc:  # a Logic block that cannot resolve on this artifact
             res, ev = AMBIG, "script error: %s" % exc
         ev = ev.replace("|", "\\|")
-        if res != PASS and base.get(eid) == ev.strip():
-            res = "Pre-existing"
+        if res != PASS and eid in base:
+            parts, old = ev.strip().split("; "), base[eid].split("; ")
+            new = [p for p in parts if p not in old]
+            if not new:
+                res, ev = "Pre-existing", "Same as baseline: " + ev.strip()
+            elif len(new) < len(parts):
+                ev = "New since baseline: %s (%d more item(s) also in the baseline, not to fix)" % (
+                    "; ".join(new), len(parts) - len(new))
         results.append((eid, res, ev))
     missing = [e for e in assigned if e not in dict((r[0], 1) for r in results)]
     for e in missing:

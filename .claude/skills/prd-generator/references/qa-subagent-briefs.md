@@ -75,7 +75,7 @@ python3 .claude/skills/prd-generator/scripts/mechanical_check.py --run <run> --p
   [--baseline <run>/qa-reports/R-round-0-mechanical.md]
 ```
 
-In phase R, round 0 runs on the pre-revision copy with no `--baseline`. Rounds 1 and later pass `--baseline`, and the script writes a failing row as `Pre-existing` when its evidence is identical to that eval's failing row in the baseline.
+In phase R, round 0 runs on the pre-revision copy with no `--baseline`. Rounds 1 and later pass `--baseline`. The script writes a failing row as `Pre-existing` when every item in its evidence also appears in that eval's baseline row. When only some items are new, the row stays `Fail` and its evidence names only the new items, so the fix touches only those.
 
 It writes `<run>/qa-reports/<phase>-round-<n>-mechanical.md` in the format below and prints the verdict line plus failing rows. It follows each eval's Logic block and quotes the matched text, count, or confirmed absence as evidence. Where a Logic block doesn't cleanly resolve, it reports `Fail (ambiguous)` with a one-line reason. When an eval's Logic block changes in evals.md, update the script in the same edit. E05 and E38 row 7 need a read of the inputs or the prose, so the Fidelity judge checks them.
 
