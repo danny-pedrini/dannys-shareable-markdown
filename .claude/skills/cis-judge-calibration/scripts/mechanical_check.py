@@ -66,7 +66,7 @@ NAME_STOPLIST = {
     "Patient", "Provider", "Doctor", "Nurse", "Care", "Coach", "Morning", "Afternoon",
     "Evening", "Again", "Friend", "Sir", "Madam", "Ma", "Mr", "Mrs", "Ms", "Miss", "Dr",
     "Topiramate", "Metformin", "Wegovy", "Ozempic", "Zepbound", "Mounjaro", "Semaglutide",
-    "Tirzepatide", "Bupropion", "Naltrexone", "Gifthealth", "Hims", "Hers",
+    "Tirzepatide", "Bupropion", "Naltrexone", "Gifthealth", "Hims", "Hers", "Ginger",
 }
 GREETING_STOP = {"There", "Team", "All", "Everyone", "Again", "Friend"}
 
