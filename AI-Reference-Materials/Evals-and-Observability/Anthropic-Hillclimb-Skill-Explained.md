@@ -46,7 +46,8 @@ The guide uses its own words for ideas you already have names for in this folder
  │              │ plan before anything is edited.                                 │
  ├──────────────┼─────────────────────────────────────────────────────────────────┤
  │ ORCHESTRATOR │ The main Claude Code session. Applies changes, launches runs,   │
- │              │ keeps the experiment log. Sees SCORES ONLY, never traces.       │
+ │              │ keeps the experiment log. Sees SCORES ONLY while choosing       │
+ │              │ changes; reads traces only for the final report.                │
  ├──────────────┼─────────────────────────────────────────────────────────────────┤
  │ ANALYZER     │ A fresh subagent every round. Does error analysis on TRAIN      │
  │              │ traces only, then proposes exactly one change.                  │
@@ -122,14 +123,17 @@ The guide uses its own words for ideas you already have names for in this folder
 
    SCOPE TABLE
    ┌───────────────────────────────┬─────────────────────────────────────────┐
-   │ WILL CHANGE                   │ WON'T TOUCH                             │
+   │ WILL CHANGE (what you allow)  │ WON'T TOUCH                             │
    ├───────────────────────────────┼─────────────────────────────────────────┤
-   │ System prompt or SKILL.md     │ The grader and answer key               │
-   │ Reference files the skill     │ The runner (frozen; any edit stops the  │
-   │   reads                       │   loop until you approve the diff)      │
-   │ Tool descriptions             │ Anything you put on the off-limits list │
-   │ Model, effort, max tokens     │   (a required disclaimer, a tone rule)  │
+   │ System prompt or SKILL.md     │ The answer key, which lives in the      │
+   │ Reference files the skill     │   grader only                           │
+   │   reads                       │ Anything you put on the off-limits list │
+   │ Tool descriptions             │   (a required disclaimer, a tone rule)  │
+   │ Model, effort, max tokens     │                                         │
+   │ Harness code, if you allow it │                                         │
    └───────────────────────────────┴─────────────────────────────────────────┘
+   Frozen files: you name the runner and grader files up front. Any edit to
+   one stops the loop until you've seen the diff and approved it.
 
    WHO APPLIES CHANGES
      ▸ Default: Claude applies each change, you review the results
@@ -298,10 +302,13 @@ This table is why the final number means anything. The guide calls the train/tes
                          TRAIN traces   TEST traces   Scores        Answer key
                          ────────────   ───────────   ──────        ──────────
    ANALYZER                  ✔              ✘         train only        ✘
-   ORCHESTRATOR              ✘              ✘         all               ✘
+   ORCHESTRATOR              ✘*             ✘*        all               ✘
    GRADER                    ✔              ✔         writes them       ✔
    THE SKILL UNDER TEST    (it produces the outputs)    ✘               ✘
    YOU                       ✔              ✔         all               ✔
+
+   * While choosing changes. After the loop ends, it reads a few baseline and
+     winner traces to build the report's before-and-after pairs.
 ```
 
 You can look at test traces to build trust in the result. Writing a fix based on what you saw in one breaks the wall, because test content has then informed a change.
@@ -397,7 +404,7 @@ Same core loop (change, score, keep or revert), more guard rails.
 
 ### Use it as-is
 
-Claude Code already includes the `claude-api` skill. It shows up in this workspace's skill list with the same description as the one in Anthropic's repo. Type:
+On 2026-12-16, Claude Code's skill list in this workspace included a built-in `claude-api` skill with the same description as the one in Anthropic's repo. I didn't confirm that the built-in copy has the hill-climb subcommands. Try typing:
 
 ```
 /claude-api build-eval      ← if you don't have an eval yet
