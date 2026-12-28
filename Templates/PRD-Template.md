@@ -9,7 +9,7 @@
 > 3. The PRD is comprehensive and high level. Comprehensive: every outcome the launch delivers has a requirement here (a story, rollout stage, the fallback, or a metric). High level: each states the outcome, not the mechanism, so a non-technical stakeholder can approve it without knowing how it works; link the mocks or prototype once they exist. The acceptance criteria doc is the detailed contract with Engineering and Design, and every test there traces to a requirement here. A decision a stakeholder would want a say in is a requirement and belongs here; how an agreed requirement works belongs there. No Given/When/Then, edge-case lists, or data-capture specs here.
 > 4. Say each fact once. Cross-reference it after that.
 > 5. Omit empty sections, subsections, and rows, except Related docs rows, which stay as slots with an empty link until the doc exists. No "N/A" placeholders. A new metric with no baseline reads "None (new metric)."
-> 6. Link, don't embed. Sizing, the eval bar, sub-team requirements, and dashboards each get their own doc, listed in Related docs.
+> 6. Link, don't embed. Sizing, the launch criteria, sub-team requirements, and dashboards each get their own doc, listed in Related docs.
 > 7. Every metric has a baseline and a numeric target. `[TBD: needs data]` is allowed. "Up" and "down" are not targets.
 > 8. Every AI launch states a clinical quality guardrail, rollout stages with exit criteria, who makes the final clinical decision, and the fallback when there is no AI output.
 > 9. No engineering implementation detail.
@@ -27,15 +27,20 @@
 | **Status** | Draft / In review / Approved |
 | **PM** | @Name |
 | **Tech lead** | @Name (BE); @Name (FE) |
+| **Engineering manager** | @Name |
 | **Design lead** | @Name |
+| **Analytics lead** | @Name |
+| **Program/Project management lead** | @Name (TPM); @Name (Care Ops) |
 | **Clinical lead** | @Name |
+| **Care Delivery lead** | @Name |
+| **Other stakeholders** | @Name @Name |
 | **Last updated** | <Date> |
 
-<!-- Tech lead: one name, or a backend and a frontend lead. Clinical lead: clinical launches only; delete the row otherwise. -->
+<!-- Tech lead: one name, or a backend and a frontend lead. Clinical lead and Care Delivery lead: clinical launches only; delete the row otherwise. Delete any row with no named owner; never fill it with a placeholder. A launch that covers several categories names one lead per category in parentheses. Status can be free text, such as "Kicked off w/ Eng". There is no Approvals section: the leads above are the sign-off list. -->
 
 **Related docs**
 
-<!-- Keep every row as a slot. A doc that doesn't exist yet keeps its row with a blank link cell: no placeholder text. Eval bar: AI launches only. -->
+<!-- Keep every row as a slot. A doc that doesn't exist yet keeps its row with a blank link cell: no placeholder text. Launch criteria: AI launches only. -->
 
 | Doc | Link |
 | --- | --- |
@@ -45,20 +50,7 @@
 | **Prototype** | <Link> |
 | **Mocks** | <Link> |
 | **Dashboard requirements** | <Link> |
-| **Eval bar** | <Link> |
-
-## Approvals
-
-<!-- Delete rows that don't apply to this launch. -->
-
-| Name | Function | Sign-off + date |
-| --- | --- | --- |
-| @Name | Product | |
-| @Name | Engineering | |
-| @Name | Design | |
-| @Name | Clinical | |
-| @Name | Legal | |
-| @Name | Care Ops | |
+| **Launch criteria** | <Link> |
 
 ## TL;DR
 

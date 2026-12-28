@@ -156,8 +156,11 @@ def e13(doc, ctx):
     return PASS, "TL;DR is one paragraph of %d sentences" % len(sents)
 
 
-DOC_STATUS = {"Status", "PM", "Tech lead", "Design lead", "Clinical lead", "Last updated"}
-RELATED = {"Background docs", "Sizing", "Acceptance criteria", "Prototype", "Mocks", "Dashboard requirements", "Eval bar"}
+DOC_STATUS = {"Status", "PM", "Tech lead", "Engineering manager", "Design lead", "Analytics lead",
+              "Program/Project management lead", "Clinical lead", "Care Delivery lead", "Other stakeholders",
+              "Last updated"}
+RELATED = {"Background docs", "Sizing", "Acceptance criteria", "Prototype", "Mocks", "Dashboard requirements",
+           "Launch criteria"}
 
 
 def table_after(doc, label):
@@ -229,7 +232,7 @@ def e18(doc, ctx):
 H2_ORDER = ["Approvals", "TL;DR", "What problem are we solving?", "How will we know it worked?",
             "What are we not doing?", "What are we building?", "How does it roll out?", "What could go wrong?",
             "What do we need from others?", "What's still open?", "Appendix", "Revision markers", "Change log"]
-H2_REQUIRED = {"Approvals", "TL;DR", "What problem are we solving?", "How will we know it worked?",
+H2_REQUIRED = {"TL;DR", "What problem are we solving?", "How will we know it worked?",
                "What are we building?", "How does it roll out?", "What could go wrong?"}
 H3_ALLOWED = {"How will we know it worked?": ["Goals", "Metrics"],
               "What are we not doing?": ["Non-goals", "Out of scope"],
@@ -603,8 +606,90 @@ def e38(doc, ctx):
     return PASS, "Zero matches across every search but row 7 (Fidelity reads row 7)"
 
 
+OQ_REF = re.compile(r"open questions?\s+(\d+(?:\s*(?:,|and|&)\s*\d+)*)", re.I)
+
+
+def e51(doc, ctx):
+    block = section(doc, "What's still open?")
+    present = set()
+    for head, rows in tables(block or "")[:1]:
+        for r in rows:
+            cell = r[0] if r else ""
+            if cell.startswith("~~"):
+                continue
+            m = re.match(r"^\W*(\d+)\W*$", cell)
+            if m:
+                present.add(int(m.group(1)))
+    body = strip_fences(doc)
+    log = section(body, "Change log")
+    if log:
+        body = body.replace(log, "")
+    fails = []
+    lines = body.splitlines()
+    for n, line in enumerate(lines):
+        for m in OQ_REF.finditer(line):
+            for num in [int(x) for x in re.findall(r"\d+", m.group(1))]:
+                if num in present:
+                    continue
+                where = ""
+                if line.lstrip().startswith("|"):
+                    first = split_row(line)[0] if split_row(line) else ""
+                    found = ID_ONLY.search(first)
+                    where = found.group(0) if found else ""
+                if not where:
+                    for j in range(n, -1, -1):
+                        h = re.match(r"^#{1,6} (.+?)\s*$", lines[j])
+                        if h:
+                            where = "under `%s`" % h.group(1)
+                            break
+                fails.append("\"%s\" %s points at open question %d, which has no row" % (m.group(0), where, num))
+    if fails:
+        return FAIL, "; ".join(dict.fromkeys(fails))
+    return PASS, "Every open question reference names a row in the Open questions table"
+
+
+ADOPT_WORD = re.compile(r"\b(adopt\w*|yes|accept\w*|include|add)\b", re.I)
+DELEGATE = re.compile(r"whatever you think|your call|up to you|you decide|you choose|don't know|do not know|the rest|everything else", re.I)
+
+
+def e50(doc, ctx):
+    """doc is gate-2.md. ctx['danny_text'] is danny-H2.md."""
+    danny_lines = [l for l in ctx["danny_text"].splitlines() if l.strip()]
+    fails, ambig, checked, rows_seen = [], [], 0, 0
+    for head, rows in tables(doc):
+        for r in rows:
+            cells = [re.sub(r"[*_`]", "", x).strip() for x in r]
+            text = " | ".join(cells)
+            if not any(re.match(r"^addition$", x, re.I) for x in cells):
+                continue
+            rows_seen += 1
+            decision = next((x for x in cells if re.match(r"^(adopt|decline|defer)", x, re.I)), "")
+            if not re.match(r"^adopt", decision, re.I):
+                continue
+            checked += 1
+            num = cells[0] if re.match(r"^\d+$", cells[0]) else None
+            label = "row %s" % num if num else "`%s`" % short(text, 60)
+            if re.search(r"delegated", text, re.I):
+                fails.append("%s is an Addition marked adopted as delegated" % label)
+                continue
+            if not num:
+                ambig.append("%s: no row number to look up in danny-H2.md" % label)
+                continue
+            lines = [l for l in danny_lines if re.search(r"(?<![\w.-])%s(?![\w.-])" % num, l)]
+            named = [l for l in lines if ADOPT_WORD.search(l) and not DELEGATE.search(l)]
+            if not named:
+                ambig.append("%s is an Addition marked adopted, and danny-H2.md has no line naming %s with an adopt word" % (label, num))
+    if fails:
+        return FAIL, "; ".join(fails + ambig)
+    if ambig:
+        return AMBIG, "; ".join(ambig)
+    if not rows_seen:
+        return AMBIG, "No decision table with an Addition row found in gate-2.md"
+    return PASS, "%d Addition row(s) marked adopted, each named by Danny with an adopt word" % checked if checked else "No Addition row is marked adopted"
+
+
 CHECKS = [("E13", e13), ("E14", e14), ("E15", e15), ("E18", e18), ("E28", e28), ("E29", e29), ("E30", e30),
-          ("E32", e32), ("E33", e33), ("E36", e36), ("E37", e37), ("E38", e38)]
+          ("E32", e32), ("E33", e33), ("E36", e36), ("E37", e37), ("E38", e38), ("E50", e50), ("E51", e51)]
 
 
 def main():
