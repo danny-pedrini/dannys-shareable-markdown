@@ -686,7 +686,7 @@ Logic: (1) Each cell matches ^[A-Z]{2,6}-\d{2,}[a-z]? · P[012]$ (the "·" is th
 Type: pattern and comparison
 Source field: None
 Target field: Full document, excluding the H1 title line, code spans, link targets, and the ID · P column
-Logic: Extract tokens matching \b[A-Z][A-Z0-9&]{1,}\b (2 or more capitals, e.g., EMR, CDS, S2S). Exclude story ID prefixes, P0, P1, P2, the TBD inside `[TBD: ...]` tags, and the allowlist PRD, TL, DR, AI, GA, ID, PM (the regex splits "TL;DR" into TL and DR, so both are listed). For each remaining token, PASS if its first occurrence is immediately preceded or followed by a parenthetical expansion ("Clinical Decision Support (CDS)" or "CDS (Clinical Decision Support)"). FAIL on any token that is not.
+Logic: Extract tokens matching \b[A-Z][A-Z0-9&]{1,}\b (2 or more capitals, e.g., EMR, CDS, S2S). Exclude story ID prefixes, P0, P1, P2, the TBD inside `[TBD: ...]` tags, and the allowlist PRD, TL, DR, AI, GA, ID, PM, BMI, HPI, LLM (the regex splits "TL;DR" into TL and DR, so both are listed). BMI, HPI, and LLM are terms Danny's readers know; Danny kept expansions for rarer terms such as EMR and ED, so don't widen the list without his word. For each remaining token, PASS if its first occurrence is immediately preceded or followed by a parenthetical expansion ("Clinical Decision Support (CDS)" or "CDS (Clinical Decision Support)"). FAIL on any token that is not.
 ```
 
 **Examples:**

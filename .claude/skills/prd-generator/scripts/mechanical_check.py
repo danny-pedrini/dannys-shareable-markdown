@@ -505,7 +505,7 @@ def e36(doc, ctx):
     return PASS, "%d story IDs, well formed and unique" % len(ids)
 
 
-ALLOW = {"PRD", "TL", "DR", "AI", "GA", "ID", "PM", "P0", "P1", "P2"}
+ALLOW = {"PRD", "TL", "DR", "AI", "GA", "ID", "PM", "P0", "P1", "P2", "BMI", "HPI", "LLM"}
 
 
 def e37(doc, ctx):
