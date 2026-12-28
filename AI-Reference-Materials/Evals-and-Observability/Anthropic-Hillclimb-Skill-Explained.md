@@ -23,7 +23,7 @@ The guide uses its own words for ideas you already have names for in this folder
 | Eval set, cases | Golden dataset | AI Evals guide, curriculum |
 | Transcripts | Traces | Observability guide, Aparna loop |
 | Grader | Code-based eval or LLM-as-judge | LLM Judges guide |
-| Train split | Dev set, the "practice exam" | LLM Judges guide, Step 3 |
+| Train split | Dev set, the "practice exam." Not the Judges guide's Training Set, which is the few-shot "cheat sheet." | LLM Judges guide, Step 3 |
 | Test split | Test set or holdout, the "final, proctored exam" | LLM Judges guide, Step 3 |
 | Analyzer reads failures and names the one behavior costing the most | Error analysis: open coding, then picking the top failure mode | AI Evals guide, Analyze step |
 | Step 4.5 categorization | Axial coding: clustering failures by root cause | AI Evals guide |
@@ -178,6 +178,10 @@ The guide uses its own words for ideas you already have names for in this folder
 
    Small golden dataset? Don't split. Score everything every round, add reps,
    and label results "directional," not proof.
+
+   Large one (about 150+ cases)? You can carve out a third slice. A
+   validation slice picks each round's winner, and the test slice stays
+   untouched until the very end. The guide says most evals don't need this.
                         │
                         ▼
 ═════════════════════════════════════════════════════════════════════════════════════
@@ -188,7 +192,8 @@ The guide uses its own words for ideas you already have names for in this folder
   │ A. ANALYZE   fresh ANALYZER subagent, error analysis on TRAIN only          │
   │                                                                             │
   │   Gets:    train traces, train scores, each train case's score history,     │
-  │            the current skill, scope and off-limits list, this round's target│
+  │            the current skill, scope and off-limits list, this round's       │
+  │            target, and the guardrail metrics it must not make worse         │
   │   Does:    sorts by the target metric, reads the worst traces plus a few    │
   │            of the best, names the ONE failure mode that costs the most      │
   │   Returns: one change as a diff, plus                                       │

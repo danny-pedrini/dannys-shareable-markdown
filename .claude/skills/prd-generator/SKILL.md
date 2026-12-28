@@ -16,9 +16,9 @@ NEVER:
 - Write PRD content directly. All generation goes through subagents. Sole exceptions: targeted fixes during `<qa_loop_protocol>` and approved touch-list edits in Step 8.
 - Include a "Triage" or "Determine if a PRD is needed" step. Danny decides before invoking.
 - Include a "Pre-mortem" step.
-- Fabricate requirements, metrics, numbers, stakeholder names, or technical details not in the inputs or intake answers. Write `[TBD: needs data]` for an unknown number and `[TBD: owner]` for an unknown person.
+- Fabricate requirements, metrics, numbers, stakeholder names, or technical details not in the inputs or intake answers. Write `[TBD: needs data]` for an unknown number and `[TBD: owner]` for an unknown person, only when this PRD's reader needs that number or name to act. Leave out a number another document owns, such as significance thresholds, ramp step sizes, and control group size, which belong in the dashboard requirements.
 - Include provider pay rates, labor rates, or other inputs behind a sizing figure. State the aggregate (e.g., "$1.8M annualized") and link the sizing doc.
-- Put engineering implementation detail anywhere in the PRD: infrastructure, architecture, database tables, schemas, API paths, algorithms, field or identifier choices, code, or timeline and capacity.
+- Put engineering implementation detail anywhere in the PRD: infrastructure, architecture, database tables, schemas, API paths, algorithms, field or identifier choices, code, or build estimates and staffing. Target ramp-start dates and decide-by dates are product content, not engineering timeline. They come only from Danny's intake answers.
 - Infer the PRD subject from ambient context (git branch names, prior logs or traces, recently edited files, loaded workspace context). The subject comes only from Danny's invocation or his Step 0 answer.
 - Infer, reconstruct, or summarize a source MCP failed to read. Stop per CLAUDE.md § MCP sources.
 - Use AskUserQuestion or any fixed-choice format for a question to Danny. Ask in open conversational form.
@@ -75,6 +75,7 @@ The parent opens the stakeholder directory or the glossary only when a fix needs
 | QA Scope-Content group | Artifact under test, the brief file `<run>/briefs/<phase>-scope-content.md` (it carries the cross-section ownership contract), the template's usage-block rules, the Step 0 AI-launch answer; in R rounds 1 and later also `<run>/qa-reports/R-round-0-scope-content.md` (the baseline) |
 | Mechanical script (`scripts/mechanical_check.py`, phases D and R) | Artifact under test plus only what its phase's Logic blocks need: intake transcript (E14, E32), `forbidden-writing-patterns.md` (E38), pre-revision copy and touch list (E36 and E32, phase R), and in R rounds 1 and later `--baseline <run>/qa-reports/R-round-0-mechanical.md`. The template's headers, columns, and metadata fields (E14, E28) are built into the script |
 | Handoff check (E44) | The snapshot, `<run>/danny-<point>.md`, the brief file `<run>/briefs/H-fidelity.md`; in revise mode also `<run>/change-plan.md`, the change plan as Danny saw it |
+| Mechanical script at H2 (E50) | `<run>/gate-2.md` as the artifact and `<run>/danny-H2.md` (`--danny`) |
 | Draft subagent (Step 5) | gate-1 snapshot, plan, intake transcript, template, exemplars, exemplar-gold if present, `danny-voice-exemplar.md`, `forbidden-writing-patterns.md`, all inputs, output path |
 | Reviewers (Step 7) | Draft, all inputs, gate-1 snapshot, the reviewer wrapper |
 
@@ -106,7 +107,7 @@ Phases P (Step 4), D (Step 6), and R (Step 8) each run this loop.
 Runs at three points: H0 after the intake gate passes, H1 after Gate 1, and H2 after Gate 2. The run folder holds every decision by then, so the next block can start from files instead of chat history.
 
 1. Save Danny's messages for this point to `<run>/danny-<point>.md`, verbatim. At H0 that is every intake answer message. At H1 and H2 it is the gate approval message and every modification message.
-2. Run E44 on the snapshot: `intake-transcript.md` at H0, `gate-1.md` at H1, `gate-2.md` at H2. Spawn one `prd-generator-qa-judge` with the inputs `<input_routing>` lists for the handoff check. It writes `<run>/qa-reports/<point>-round-<n>-fidelity.md`. Wrap each round in `qa_round.py start` and `verify`, with `--phase <point>` and the snapshot as the artifact. On a Fail, fix the snapshot from Danny's message and rerun the check, per `<qa_loop_protocol>` items 3 and 4. If E44 still fails in the final round, show Danny the missing items and wait.
+2. Run E44 on the snapshot: `intake-transcript.md` at H0, `gate-1.md` at H1, `gate-2.md` at H2. Spawn one `prd-generator-qa-judge` with the inputs `<input_routing>` lists for the handoff check. It writes `<run>/qa-reports/<point>-round-<n>-fidelity.md`. Wrap each round in `qa_round.py start` and `verify`, with `--phase <point>` and the snapshot as the artifact. On a Fail, fix the snapshot from Danny's message and rerun the check, per `<qa_loop_protocol>` items 3 and 4. If E44 still fails in the final round, show Danny the missing items and wait. At H2 also run `python3 .claude/skills/prd-generator/scripts/mechanical_check.py --run <run> --phase H2 --round <n> --artifact <run>/gate-2.md --danny <run>/danny-H2.md` (E50), inside the same `qa_round.py start` and `verify` wrap. A Fail means a gate-2 row adopted an Addition on a delegated answer: change that row to Declined unless Danny named it, then rerun. A `Fail (ambiguous)` goes to Danny at the end of the gate.
 3. Write `<run>/STATUS.md`: the run folder's absolute path, the mode, the Step 0 answers, the snapshot path, every file written so far, unresolved QA issues and whether the run-level ceiling has fired, the next step, and the resume command `/prd-generator resume <absolute path to STATUS.md>`.
 4. Offer Danny a fresh session, once: "Resume in a new session with `/prd-generator resume <path>`, or keep going here?" He may also run `/handoff` and point it at STATUS.md. If he keeps going here, continue at the next step.
 </handoff_protocol>
@@ -179,13 +180,13 @@ Spawn three subagents in parallel, routing per `<input_routing>`. Each reads its
 **Brief:**
 - **TL;DR:** 5 sentences max, one idea each: how it works today, the change's impact on cost and on quality, what we're building, and this launch's expected impact. Do not stitch ideas together with stacked semicolons. The cost and quality sentence uses the figure from Feature impact. When the PRD is part of a larger initiative, the first sentence names that change.
 - **User problem:** one POV sentence, "<Persona> needs a way to <job> because <biggest discovery insight>." It is the user problem; nothing restates it. Follow it with evidence links.
-- **Business problem:** State the problem with the baseline it's measured against (current spend, volume, or rate), then every business motivation the inputs give for the change, one plain-language line each.
+- **Business problem:** State the problem with the baseline it's measured against (current spend, volume, or rate). One baseline is enough: when the inputs give one baseline (a rate, a volume, or a spend), don't add a `[TBD: needs data]` for a second. Then give every business motivation the inputs give for the change, one plain-language line each.
 - **Feature impact:** its own bolded `**Feature impact:**` line after the business problem. The impact is the change the launch or its parent initiative is sized to cause: savings, cost avoided, revenue, or a metric's movement. It is never the baseline spend or volume. Take the figure from the Sizing doc or Danny's intake answer (question C1). When the inputs size no impact, write `[TBD: needs data]`.
 - **Note:** only when this PRD is one team's part of a larger initiative. A bolded `**Note:**` paragraph after Feature impact on what that initiative changes, who drives it, and why it needs this team's part. Evidence links follow the problem section. A claim with no evidence carries `[Assumption: X (needs validation)]`.
 - **Goals:** 3 max, in priority order, each an outcome (the "why"), not an activity. No two goals restate the same outcome, and no goal is a delivery constraint. Together, the goals cover every part of the user and business problems that this launch can address.
 - **Metrics:** columns Type, Metric, Baseline, Target, Source. Types are Primary, Guardrail, and Leading. Primary is usually cost. An AI launch carries a clinical quality guardrail. A metric never measured before has the baseline "None (new metric)," never "N/A." An unknown baseline or target is `[TBD: needs data]`. "Up," "down," and "hold" are not targets.
 - **Non-goals and Out of scope:** one line of why each. Out of scope says where the work lands if it is planned. A future phase appears here as one line, never as detail.
-- **Risks:** columns Risk, Mitigation, Owner. Only material risks: if it happened, a story, metric, or rollout decision would change, and it is specific to this launch. When a design decision rests on a belief a stakeholder disputes in the inputs, or one that would change a story, metric, or rollout decision if false, that belief gets a Risks row. A claim the inputs leave unconfirmed is an intake question, not a risk. Team capacity and staffing belong in the program plan, not here.
+- **Risks:** columns Risk, Mitigation, Owner. Only material risks: if it happened, a story, metric, or rollout decision would change, and it is specific to this launch. When a design decision rests on a belief a stakeholder disputes in the inputs, or one that would change a story, metric, or rollout decision if false, that belief gets a Risks row. A claim the inputs leave unconfirmed is an intake question, not a risk. Team capacity and staffing belong in the program plan, not here. A risk whose only mitigation is a rollout exit criterion, a guardrail metric, or a Dependencies row gets no Risks row, because that mitigation is already stated there. Keep a risk only when its mitigation adds an action nobody else's row owns.
 - **Open questions:** columns #, Question, Why it matters, Owner, Needed by. State each open item once, here.
 
 ### Subagent B: What we're building
@@ -194,7 +195,7 @@ Spawn three subagents in parallel, routing per `<input_routing>`. Each reads its
 
 **Brief:**
 - **Hypothesis:** "If we <change>, then <metric moves>, because <insight>." The metric is one the inputs or intake name.
-- **Surface table:** only when the launch changes screens. Columns Surface, Today, With this launch, built from `<run>/prototype-captures.md`, with the screenshots referenced.
+- **Surface table:** only when the launch changes screens. Columns Surface, Today, With this launch, built from `<run>/prototype-captures.md`, with the screenshots referenced. The With-this-launch cell says where the new surface sits and points to the stories; it never lists sections or fields, because the stories own them. Write no placeholder for a screenshot of today's screen.
 - **User stories:** the template's columns exactly: `ID · P`, User story, Today, What good looks like.
   - ID: a short prefix per surface or subsystem, unique within the initiative, plus a number (e.g., `MSG-04`). Use the prefix Danny or the inputs give.
   - P: P0 is a launch blocker; P1 is targeted for launch, not blocking; P2 is after launch.
@@ -202,16 +203,15 @@ Spawn three subagents in parallel, routing per `<input_routing>`. Each reads its
   - User story: "As a <persona>, I want <action>, so that <outcome>," using only the persona(s) Danny named. Report any other persona to the orchestrator instead of using it.
   - Today: how it works now, for a reader with no context.
   - What good looks like: 2 sentences max, at the outcome level. No Given/When/Then, edge-case lists, state matrices, data-capture specs, or per-field rules; those go on the hand-off list.
-- **Rollout:** columns Stage, Audience, Exit criteria. AI launches use Back data, Shadow, Phased ramp, and GA; non-AI launches drop the first two. Exit criteria are numeric or `[TBD: needs data]`. Then one Fallback line: what the user sees when there is no AI output. For an AI launch, state who makes the final clinical decision, in a story or the rollout.
+- **Rollout:** columns Stage, Audience, Exit criteria. AI launches use Back data, Shadow, Phased ramp, and GA; non-AI launches drop the first two. Exit criteria are numeric, a plain statement that points at a Metrics target ("time per task is lower than in the control group and no guardrail gets worse"), or `[TBD: needs data]` when only a number the reader needs is missing. Put each category's target ramp-start date from the intake answer in the Phased ramp audience cell. Then one Fallback line: what the user sees when there is no AI output. For an AI launch, state who makes the final clinical decision, in a story or the rollout.
 
 ### Subagent C: Metadata and coordination
 
-**Generates:** Doc status, Related docs, Approvals, What do we need from others?, Alternatives considered.
+**Generates:** Doc status, Related docs, What do we need from others?, Alternatives considered.
 
 **Brief:**
-- **Doc status:** the template's fields only. Tech lead may name a backend and a frontend lead. Clinical lead only for a clinical launch. Names come from the inputs, intake, or the stakeholder directory, otherwise `[TBD: owner]`.
-- **Related docs:** every standard row (Background docs, Sizing, Acceptance criteria, Prototype, Mocks, Dashboard requirements; Eval bar for AI launches only), as hosted links. A doc that doesn't exist yet keeps its row with a blank link cell, no placeholder text. A local path is not a link; report it as needing a hosted copy. For an AI launch with no evals doc, keep the Eval bar row blank and report it.
-- **Approvals:** the template's default rows, deleting functions that don't apply to this launch.
+- **Doc status:** the template's fields only: Status, PM, Tech lead, Engineering manager, Design lead, Analytics lead, Program/Project management lead, Clinical lead, Care Delivery lead, Other stakeholders, Last updated. Tech lead may name a backend and a frontend lead. Clinical lead only for a clinical launch. Names come from the inputs, intake, or the stakeholder directory. A role with no named owner is left out, never filled with a placeholder. There is no Approvals section; the people named here are the sign-off group.
+- **Related docs:** every standard row (Background docs, Sizing, Acceptance criteria, Prototype, Mocks, Dashboard requirements; Launch criteria for AI launches only), as hosted links. A doc that doesn't exist yet keeps its row with a blank link cell, no placeholder text. A local path is not a link; report it as needing a hosted copy. For an AI launch with no launch criteria doc, keep the Launch criteria row blank and report it.
 - **Dependencies:** columns Dependency, Owner, What we need, Blocks launch? Put why it matters in What we need. Apply the contract's Dependency test.
 - **Alternatives considered:** only when the inputs or intake show 2 or more options actually debated. Columns Option, Why not chosen. Otherwise omit it and say "Omitted: single approach."
 
@@ -264,7 +264,7 @@ Run `<qa_loop_protocol>`, phase D, on the draft.
 4. Offer the companion docs, once each. Never run one without a yes.
    - "Want the acceptance criteria doc?" If yes, invoke `acceptance-testing-generator` in Comprehensive mode. Its Requirements input is one requirements set: the PRD, with the content of `<run>/acceptance-criteria-handoff.md` appended as a labeled addendum ("Detail from the same inputs, deliberately kept out of the PRD, keyed to story IDs"). Its Implementation sources are the prototype and Figma links from the inputs.
    - When the metrics need a dashboard that doesn't exist yet: "Want the dashboard requirements doc?" If yes, invoke `dashboard-requirements` with the PRD path.
-   - For an AI launch with no Eval bar link: "This AI launch needs an evals doc. No skill writes one yet; build it now or draft this one by hand?" Replace this line with a hand-off once an evals-doc skill exists.
+   - For an AI launch with no Launch criteria link: "This AI launch needs an evals doc. No skill writes one yet; build it now or draft this one by hand?" Replace this line with a hand-off once an evals-doc skill exists.
 
 ## Revise mode
 
@@ -291,6 +291,7 @@ Which evals each phase checks and what checks them. Judgment groups (Fidelity, S
 | E40 Unapproved Adoption | Fidelity | | | ✅ |
 | E05 Phantom Alternatives | Fidelity | ✅ | | |
 | E44 Gate Snapshot Completeness | Fidelity (handoff) | | | |
+| E50 Delegated Addition Adopted | Mechanical (H2) | | | |
 | E03 Goals Are Outcomes | Scope-Content | ✅ | | |
 | E22 Goal Redundancy & Constraint Masking | Scope-Content | ✅ | | |
 | E04 Scope Misplacement | Scope-Content | ✅ | ✅ | ✅ |
@@ -309,6 +310,7 @@ Which evals each phase checks and what checks them. Judgment groups (Fidelity, S
 | E49 Phantom Metric Reference | Scope-Content | ✅ | ✅ | ✅ |
 | E13 TL;DR Bloat | Mechanical | | ✅ | ✅ |
 | E14 Metadata Bloat | Mechanical | | ✅ | ✅ |
+| E51 Dangling Open Question Reference | Mechanical | | ✅ | ✅ |
 | E15 Mermaid Usage | Mechanical | | ✅ | ✅ |
 | E18 Unopenable Source | Mechanical | | ✅ | ✅ |
 | E28 Section Presence and Order | Mechanical | | ✅ | ✅ |
@@ -322,7 +324,7 @@ Which evals each phase checks and what checks them. Judgment groups (Fidelity, S
 | E45 Report Coverage | Round check | ✅ | ✅ | ✅ |
 | E46 QA Artifact Integrity | Round check | ✅ | ✅ | ✅ |
 
-E44 runs at each handoff point (`<handoff_protocol>`), not in P, D, or R. E45 and E46 also run after every handoff check round.
+E44 runs at each handoff point (`<handoff_protocol>`), not in P, D, or R. E50 runs only at H2, as `mechanical_check.py --phase H2`. E45 and E46 also run after every handoff check round.
 </eval_phase_map>
 
 <human_in_the_loop>
@@ -351,7 +353,7 @@ Ambiguous verdicts (`Fail (ambiguous)`) are rubric feedback, not model failures.
 </observability>
 
 <iteration>
-**Version:** 3.12 | **Rewired:** 2026-10-13 | **Updated:** 2026-12-15
+**Version:** 3.13 | **Rewired:** 2026-10-13 | **Updated:** 2026-12-28
 
 | Version | Date | Change | Reason |
 |---|---|---|---|
@@ -369,6 +371,7 @@ Ambiguous verdicts (`Fail (ambiguous)`) are rubric feedback, not model failures.
 | 3.10 | 2026-11-30 | E38 row 8b in `mechanical_check.py` follows AGENTS.md: it fails vague durations ("several weeks") and no longer fails a loose count ("a few different scenarios") | Danny loosened the workspace checks to match his own writing (`danny-voice-exemplar.md`) and asked the skills to follow AGENTS.md |
 | 3.11 | 2026-12-15 | Phase R runs a round-0 baseline on the pre-revision copy, and later rounds report a failure already in the baseline as `Pre-existing`, which triggers no fix and no persistence flag (`<qa_loop_protocol>` item 6; `mechanical_check.py --baseline`; `_common.py` and `compile_trace.py` read the new result). Step 8's sweep also closes open questions, risks, and dependencies the touch list decided. Revise mode saves the change plan to `change-plan.md` and routes it to the handoff check. New E48 Duplicate Ask and E49 Phantom Metric Reference (Scope-Content, P, D, R) | Evals-advisor report `observability/evals-advisor/2026-12-15-mode1.md` (S3, S6, S8, G1, G2), from Danny's hand edits to the AI Recommended Next Actions PRD v3: both revise runs ended with 10 persistent flags on text he had approved |
 | 3.12 | 2026-12-15 | Gates hold even under a standing "local edits need no permission" preference. In revise mode, touch-list items that do only what Danny's instructions or answers say may apply without a separate Gate 3 approval; additions wait for his yes. `qa_round.py start` refuses phase R until `gate-3.md` exists. `_common.REPORT_ROW` accepts an Eval cell with the eval's name after a colon, so E45 and E46 no longer fail on that format | Evals-advisor report `observability/evals-advisor/2026-12-15-mode1.md` (S5, S7): the Dec 14 run skipped Gate 3 citing that preference, and Danny cut its additions the same day; judges wrote "E04: Scope Misplacement" in two runs |
+| 3.13 | 2026-12-28 | Doc status takes Danny's fields (Engineering manager, Analytics lead, Program/Project management lead, Care Delivery lead, Other stakeholders), a role with no owner is left out, and the Approvals section is gone (E14, E28). "Eval bar" becomes "Launch criteria". A `[TBD]` appears only for a number or name this PRD's reader needs; numbers another doc owns are left out. Target ramp-start and decide-by dates come from new intake questions and are no longer banned as "timeline". The Surface table points to stories and lists no sections; a risk whose only mitigation is a rollout criterion, guardrail, or dependency row gets no row; rollout exit criteria may point at a Metrics target. New E50 Delegated Addition Adopted (`mechanical_check.py --phase H2`) and E51 Dangling Open Question Reference (D, R) | Evals-advisor report `observability/evals-advisor/2026-12-15-mode1-2.md` (S1 to S4, G1, G2), from Danny's final Summary Card Expansion PRD against the first skill draft: E14 failed in 3 of the last 6 runs, E11 and E34 in 5 of 6, and a delegated "whatever you think" was logged as adopting an Addition |
 </iteration>
 
 <final_reminder>

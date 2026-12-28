@@ -26,5 +26,5 @@ Read the local file in full. It is not copied here, so this pointer stays curren
 
 - **Revision markers and the Change log.** That PRD carries them because Engineering and Design had seen it. An unshared PRD edits in place (SKILL.md Step 0, question 7).
 - **Engineering detail in a Today cell.** PAY-08's Today cell names an API path and a feature flag. That is E09 encroachment, so don't imitate it.
-- **Its launch type.** It is a non-AI launch, so it has no Back data or Shadow stages, no Eval bar row, and no clinical quality guardrail. For an AI launch, take those from the template rules.
+- **Its launch type.** It is a non-AI launch, so it has no Back data or Shadow stages, no Launch criteria row, and no clinical quality guardrail. For an AI launch, take those from the template rules.
 - **Its facts.** Every name, number, and date in it belongs to Provider Pay.

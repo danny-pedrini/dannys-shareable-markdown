@@ -1,12 +1,15 @@
-"""Mechanical QA for prd-generator phases D and R (references/qa-subagent-briefs.md section 2).
+"""Mechanical QA for prd-generator phases D, R and the H2 handoff (references/qa-subagent-briefs.md section 2).
 
     python3 .claude/skills/prd-generator/scripts/mechanical_check.py --run <run> --phase D --round 1 \
         --artifact <PRD path> --intake <run>/intake-transcript.md \
         [--pre-revision <run>/pre-revision-1.md --touch-list <run>/gate-3.md] \
         [--baseline <run>/qa-reports/R-round-0-mechanical.md]
+    python3 .claude/skills/prd-generator/scripts/mechanical_check.py --run <run> --phase H2 --round 1 \
+        --artifact <run>/gate-2.md --danny <run>/danny-H2.md
 
-Runs E13, E14, E15, E18, E28, E29, E30, E32, E33, E36, E37 and E38 (every Hard verification row but
-row 7, which the Fidelity judge reads) exactly as each Logic block in evals.md states. Writes
+Phases D and R run E13, E14, E15, E18, E28, E29, E30, E32, E33, E36, E37, E38 (every Hard verification
+row but row 7, which the Fidelity judge reads) and E51. Phase H2 runs only E50. Each runs exactly as its
+Logic block in evals.md states. Writes
 <run>/qa-reports/<phase>-round-<n>-mechanical.md and prints the verdict line plus failing rows.
 A Logic block that does not cleanly resolve reports `Fail (ambiguous)` with its reason.
 With --baseline (phase R rounds 1 and later), evidence is split into items on "; ". A failing row
@@ -695,9 +698,10 @@ CHECKS = [("E13", e13), ("E14", e14), ("E15", e15), ("E18", e18), ("E28", e28), 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
-    ap.add_argument("--phase", required=True, choices=["D", "R"])
+    ap.add_argument("--phase", required=True, choices=["D", "R", "H2"])
     ap.add_argument("--round", required=True, type=int)
     ap.add_argument("--artifact", required=True)
+    ap.add_argument("--danny", default=None)
     ap.add_argument("--intake", default=None)
     ap.add_argument("--pre-revision", default=None)
     ap.add_argument("--touch-list", default=None)
@@ -716,7 +720,10 @@ def main():
         "intake_text": c.read(a.intake) if a.intake and os.path.exists(a.intake) else "",
         "pre_text": c.read(a.pre_revision) if a.pre_revision and os.path.exists(a.pre_revision) else "",
         "touch_text": c.read(a.touch_list) if a.touch_list and os.path.exists(a.touch_list) else "",
+        "danny_text": c.read(a.danny) if a.danny and os.path.exists(a.danny) else "",
     }
+    if a.phase == "H2" and not ctx["danny_text"]:
+        raise SystemExit("--danny <run>/danny-H2.md is required at H2 and must exist")
     results = []
     for eid, fn in CHECKS:
         if eid not in assigned:

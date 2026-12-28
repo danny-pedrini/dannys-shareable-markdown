@@ -45,8 +45,8 @@ Phases: P is plan QA (Step 4), D is draft QA (Step 6), R is revision QA (Step 8)
 | E47 | First-Read Clarity | Generalization | Judge | P, D, R | Scope-Content judge | 2026-11-18 | None yet (v3.9) |
 | E48 | Duplicate Ask | Generalization | Judge | P, D, R | Scope-Content judge | 2026-12-15 | None yet (v3.11) |
 | E49 | Phantom Metric Reference | Generalization | Judge | P, D, R | Scope-Content judge | 2026-12-15 | None yet (v3.11) |
-| E50 | Delegated Addition Adopted | Generalization | Code | H2 | Gate-2 check in `scripts/qa_round.py` (not yet written) | 2026-12-15 | None yet (v3.12) |
-| E51 | Dangling Open Question Reference | Generalization | Code | D, R | `scripts/mechanical_check.py` (check not yet written) | 2026-12-15 | None yet (v3.12) |
+| E50 | Delegated Addition Adopted | Generalization | Code | H2 | `scripts/mechanical_check.py --phase H2` | 2026-12-15 | None yet (v3.13) |
+| E51 | Dangling Open Question Reference | Generalization | Code | D, R | `scripts/mechanical_check.py` | 2026-12-15 | None yet (v3.13) |
 
 **Suite design rules:** one eval = one failure mode (one remediation action type on one inspection target). A single artifact statement may legitimately co-fail two evals that test orthogonal properties (e.g., a goal that is both activity-phrased [E03] and a restatement of another goal [E22]). Examples in each definition are calibration anchors, not additional criteria. Examples use Care scenarios; they are illustrative, not facts about any real launch.
 
@@ -82,7 +82,7 @@ The step codes are the phases above. Each gate's mechanical script runs first, t
 | R, revision QA (Step 8) | The revised PRD. Round 0 runs the same set once on the pre-revision copy as the baseline (SKILL.md `<qa_loop_protocol>` item 6) | `mechanical_check.py`: E13, E14, E15, E18, E28, E29, E30, E32, E33, E36, E37, E38, E51 | Fidelity judge: E02, E10, E21, E38 (row 7), E39, E40, E43. Scope-Content judge: E04, E09, E11, E23, E24, E26, E31, E34, E35, E41, E42, E47, E48, E49. `qa_round.py verify`: E45, E46 |
 | H0, handoff after the intake gate | `intake-transcript.md` | none | Fidelity judge: E44. `qa_round.py verify`: E45, E46 |
 | H1, handoff at Gate 1 | `gate-1.md` | none | Fidelity judge: E44. `qa_round.py verify`: E45, E46 |
-| H2, handoff at Gate 2 | `gate-2.md` | Gate-2 check in `qa_round.py` (not yet written): E50 | Fidelity judge: E44. `qa_round.py verify`: E45, E46 |
+| H2, handoff at Gate 2 | `gate-2.md` | `scripts/mechanical_check.py` in handoff mode: E50 | Fidelity judge: E44. `qa_round.py verify`: E45, E46 |
 
 ## Definitions
 
@@ -251,7 +251,7 @@ Fail definition: At least one gate-1 detail is missing from the draft, or altere
 ```judge
 Criterion: Is every fact, story, behavior, item, or concept stated in exactly one location, with cross-references used elsewhere instead of restatement?
 Pass definition: Each distinct piece of information appears once: in a story, a scope section, a table row, or prose. Other locations that reference it use cross-references (e.g., "per MSG-05", "see Out of scope"). Brief context-setting mentions are acceptable (e.g., naming a metric in the TL;DR that the metrics table defines).
-Fail definition: The same underlying fact, behavior, item, or concept appears in two or more locations, even when reworded or scoped to different sections. Covers: two stories describing the same behavior; the rollout restating a story; the same exclusion in Non-goals and Out of scope; the same metric defined in Goals and the metrics table; the user problem restated after the POV sentence.
+Fail definition: The same underlying fact, behavior, item, or concept appears in two or more locations, even when reworded or scoped to different sections. Covers: two stories describing the same behavior; the rollout restating a story; the same exclusion in Non-goals and Out of scope; the same metric defined in Goals and the metrics table; the user problem restated after the POV sentence. A Risks row whose mitigation only restates the rollout exit criteria, a guardrail metric, or a Dependencies row is a duplicate.
 ```
 
 **Examples:**
@@ -298,7 +298,7 @@ Note: an em dash also fails E38. That co-failure is legitimate (E38 is the writi
 Type: comparison
 Source field: Template metadata fields from Templates/PRD-Template.md
 Target field: Bold field names in the artifact's Doc status table and Related docs table
-Logic: Extract all bold field names from both tables. Allowed Doc status fields: Status, PM, Tech lead, Design lead, Clinical lead, Last updated. Allowed Related docs fields: Background docs, Sizing, Acceptance criteria, Prototype, Mocks, Dashboard requirements, Eval bar. Any field not in the allowed set is a FAIL unless the intake transcript shows Danny requested it. An empty link cell is not a failure (Related docs rows stay as slots); Clinical lead and Eval bar may be absent when the launch is not clinical or not AI.
+Logic: Extract all bold field names from both tables. Allowed Doc status fields: Status, PM, Tech lead, Engineering manager, Design lead, Analytics lead, Program/Project management lead, Clinical lead, Care Delivery lead, Other stakeholders, Last updated. Allowed Related docs fields: Background docs, Sizing, Acceptance criteria, Prototype, Mocks, Dashboard requirements, Launch criteria. Any field not in the allowed set is a FAIL unless the intake transcript shows Danny requested it. An empty link cell is not a failure (Related docs rows stay as slots); every Doc status row except Status, PM, and Last updated may be absent, and Launch criteria may be absent when the launch is not AI.
 ```
 
 **Examples:**
@@ -481,7 +481,7 @@ Note: the quality of rows already in the Risks table is E23's check. Both share 
 Type: structural
 Source field: Header and column list from Templates/PRD-Template.md
 Target field: All "## " and "### " headers and the header rows of the story, metrics, rollout, risks, dependencies, and open questions tables
-Logic: (1) Required "## " headers, in this order: Approvals, TL;DR, What problem are we solving?, How will we know it worked?, What are we building?, How does it roll out?, What could go wrong?. Optional, but in template position when present: What are we not doing? (after How will we know it worked?), What do we need from others?, What's still open?, Appendix, Revision markers, then Change log (last; present only once the PRD is shared). Required "### " under How will we know it worked?: Goals, then Metrics. Required "### " under What are we building?: User stories. Optional "### ": Non-goals, Out of scope, Alternatives considered. "#### " headers that group stories under User stories are allowed. FAIL on a missing required header, a renamed header, or any header out of order. (2) Required columns: story table `ID · P | User story | Today | What good looks like`; metrics `Type | Metric | Baseline | Target | Source`; rollout `Stage | Audience | Exit criteria`; risks `Risk | Mitigation | Owner`; dependencies `Dependency | Owner | What we need | Blocks launch?`; open questions `# | Question | Why it matters | Owner | Needed by`. FAIL on a missing or renamed column in any table that is present.
+Logic: (1) Required "## " headers, in this order: TL;DR, What problem are we solving?, How will we know it worked?, What are we building?, How does it roll out?, What could go wrong?. Optional, but in template position when present: What are we not doing? (after How will we know it worked?), What do we need from others?, What's still open?, Appendix, Revision markers, then Change log (last; present only once the PRD is shared). Required "### " under How will we know it worked?: Goals, then Metrics. Required "### " under What are we building?: User stories. Optional "### ": Non-goals, Out of scope, Alternatives considered. "#### " headers that group stories under User stories are allowed. FAIL on a missing required header, a renamed header, or any header out of order. (2) Required columns: story table `ID · P | User story | Today | What good looks like`; metrics `Type | Metric | Baseline | Target | Source`; rollout `Stage | Audience | Exit criteria`; risks `Risk | Mitigation | Owner`; dependencies `Dependency | Owner | What we need | Blocks launch?`; open questions `# | Question | Why it matters | Owner | Needed by`. FAIL on a missing or renamed column in any table that is present.
 ```
 
 **Examples:**
@@ -638,7 +638,7 @@ Note: Given/When/Then formatting and the 2-sentence cap are E33's checks. A whol
 
 ```judge
 Criterion: Does the PRD link supporting documents instead of embedding them, and keep future phases to one line?
-Pass definition: Sizing appears as an aggregate number with a link. Eval bars, sub-team requirements, and dashboard specs are links in Related docs. Future phases appear only as Out of scope lines saying where the work lands.
+Pass definition: Sizing appears as an aggregate number with a link. Launch criteria docs, sub-team requirements, and dashboard specs are links in Related docs. Future phases appear only as Out of scope lines saying where the work lands.
 Fail definition: Any section reproduces a sizing calculation, an eval dimension table or rubric, another team's detailed requirements, a dashboard metric spec, or a future phase's stories or design.
 Note: behavior-level detail for this launch is E34's check. Duplication of a fact within the PRD is E11's.
 ```
@@ -989,7 +989,7 @@ Logic: (1) FAIL on any such row whose text contains "delegated" (case-insensitiv
 - Fail: Row 26 is an Addition and gate-2.md records "Adopt (delegated)" after Danny answered "I don't know what this is asking; whatever you think."
 - Fail (ambiguous): Row 9 is an Addition marked Adopt, and danny-H2.md says "do the rest" with no row number.
 
-**Source:** Evals-advisor report `observability/evals-advisor/2026-12-15-mode1-2.md`, G1. In the Dec 2 Summary Card Expansion run, gate-2 row 26 (an Addition) was recorded as "Adopt (delegated)", and T15 wrote its line into the PRD. E40 caught it only in phase R, as ambiguous, and the run kept the text. This check moves the catch to the H2 handoff. CLAUDE.md: "Reviewer findings are candidates, not edits." The check script is not written yet, so the eval does not run until it is wired into `qa_round.py` and SKILL.md's `<eval_phase_map>`
+**Source:** Evals-advisor report `observability/evals-advisor/2026-12-15-mode1-2.md`, G1. In the Dec 2 Summary Card Expansion run, gate-2 row 26 (an Addition) was recorded as "Adopt (delegated)", and T15 wrote its line into the PRD. E40 caught it only in phase R, as ambiguous, and the run kept the text. This check moves the catch to the H2 handoff. CLAUDE.md: "Reviewer findings are candidates, not edits." Wired in v3.13 as `mechanical_check.py --phase H2`
 **Added:** 2026-12-15
 
 ---
@@ -1012,7 +1012,7 @@ Logic: (1) Collect the integers in the table's first column. In a shared PRD, a 
 - Fail: SH-08 says "It depends on open questions 1 and 15," and the table has rows 2, 6, 10, and 15 through 20.
 - Fail: A PRD names "open question 3" in a risk mitigation, and a revision deleted row 3 without fixing the pointer.
 
-**Source:** Evals-advisor report `observability/evals-advisor/2026-12-15-mode1-2.md`, G2. The live Summary Card Expansion PRD had two pointers (PLT-05 to open question 13, SH-08 to open questions 1 and 15) at rows removed in Danny's Dec 15 hand edit. They were fixed on the live page on 2026-12-15. E36 checks story IDs only, so nothing caught this, and the next revise run starts from that text. The check is not written yet, so the eval does not run until it is added to `scripts/mechanical_check.py` and SKILL.md's `<eval_phase_map>`
+**Source:** Evals-advisor report `observability/evals-advisor/2026-12-15-mode1-2.md`, G2. The live Summary Card Expansion PRD had two pointers (PLT-05 to open question 13, SH-08 to open questions 1 and 15) at rows removed in Danny's Dec 15 hand edit. They were fixed on the live page on 2026-12-15. E36 checks story IDs only, so nothing caught this, and the next revise run starts from that text. Added to `scripts/mechanical_check.py` in v3.13
 **Added:** 2026-12-15
 
 ---

@@ -51,6 +51,7 @@ Answered at Step 0 (subject, persona, AI launch). Row A passes from those answer
 2. What exit criteria gate each stage? **Default:** the thresholds the inputs state; otherwise `[TBD: needs data]`.
 3. What does the user see when there is no AI output? **Default:** today's experience, as the inputs describe it. *Skip when* not an AI launch.
 4. Who makes the final clinical decision? **Default:** the provider, as the inputs state it, for confirmation. *Skip when* not an AI launch.
+5. What is the target ramp-start date for each category or audience? **Default:** the dates the inputs state; otherwise leave the date out of the PRD. Never propose a date.
 
 ## I. Risks
 
@@ -64,10 +65,10 @@ Answered at Step 0 (subject, persona, AI launch). Row A passes from those answer
 ## K. Open questions
 
 1. What is still undecided, who owns it, and by when? **Default:** the open items the inputs list.
+2. Which open questions must be answered before a rollout stage can start, and what is the decide-by date for each? **Default:** the dates the inputs state; otherwise "before the ramp start the question blocks," using the date from question H5 when it exists, and no date when it doesn't.
 
 ## L. People and related docs
 
-1. Who are the PM, tech lead (or backend and frontend leads), design lead, and, for a clinical launch, clinical lead? **Default:** names from the inputs or the stakeholder directory; otherwise `[TBD: owner]`.
-2. Which functions approve, and which don't apply to this launch? **Default:** the template's rows (Product, Engineering, Design, Clinical, Legal, Care Ops), with functions the inputs show as uninvolved removed.
-3. Which related docs exist, as hosted links: background docs, sizing, acceptance criteria, prototype, mocks, dashboard requirements, and the eval bar for an AI launch? **Default:** the hosted links in the inputs; every other standard row stays as an empty slot.
-4. Were 2 or more solution approaches debated? **Default:** no; the Alternatives considered section is omitted.
+1. Who are the PM, tech lead (or backend and frontend leads), engineering manager, design lead, analytics lead, program or project management lead (TPM or Care Ops), and, for a clinical launch, clinical lead and Care Delivery lead? Who else should be named as a stakeholder? **Default:** names from the inputs or the stakeholder directory. A role with no name in either is left out of the PRD, not filled with a placeholder.
+2. Which related docs exist, as hosted links: background docs, sizing, acceptance criteria, prototype, mocks, dashboard requirements, and the launch criteria for an AI launch? **Default:** the hosted links in the inputs; every other standard row stays as an empty slot.
+3. Were 2 or more solution approaches debated? **Default:** no; the Alternatives considered section is omitted.

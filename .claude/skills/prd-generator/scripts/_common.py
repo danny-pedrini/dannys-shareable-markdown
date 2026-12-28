@@ -63,6 +63,8 @@ def assigned(phase):
         if phase in HANDOFF_POINTS:
             if group == "Fidelity (handoff)":
                 out.setdefault("fidelity", []).append(row["id"])
+            elif group == "Mechanical (H2)" and phase == "H2":
+                out.setdefault("mechanical", []).append(row["id"])
             continue
         if phase not in row["phases"]:
             continue
@@ -72,7 +74,7 @@ def assigned(phase):
                 out.setdefault("fidelity", []).append(ROW7_KEY)
         elif group in GROUP_SLUGS:
             out.setdefault(GROUP_SLUGS[group], []).append(row["id"])
-    if phase == "P" or phase in HANDOFF_POINTS:
+    if phase == "P":
         out.pop("mechanical", None)
     return out
 
