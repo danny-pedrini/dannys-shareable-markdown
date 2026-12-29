@@ -19,7 +19,7 @@ Goals, in strict order: (1) nothing enters the file without a ledger row from a 
 CRITICAL. Follow these without exception.
 
 NEVER:
-- Change a status emoji, a milestone date, a goal, a "What it is" paragraph, or the set of milestone and metric rows. Propose each one in the digest with its evidence. The only exception is a doc-sync edit, which copies Danny's own change from the Google Doc.
+- Change a status emoji, a milestone date, a goal, a "What it is" paragraph, or the set of milestone and metric rows. Propose each one in the digest with its evidence. The only exceptions are a doc-sync edit, which copies Danny's own change from the Google Doc, and a ruling edit, which carries out a call Danny made in chat. It changes only the cells his words name.
 - Pick a winner when sources disagree. Gate 3 classes the row as a conflict, and the conflict goes to "Needs your call" with both sources.
 - Resolve, edit, or argue an open flag in `curator/flag-ledger.md`. Re-raise one only when new evidence touches a cell it lists.
 - Write anything from a source you could not read. Retry once with corrected parameters, try the next connector in the source map, then mark the source unreadable, write `[Source unreadable: paste, export, or fix MCP access]` with its link or ID in the digest, and carry on with the other sources. Fill no gap from repo files, memory, prior runs, or reasoning.
@@ -148,7 +148,7 @@ For every source that is up, read since its watermark, scoped exactly as its sou
 
 A candidate fact is a new number, date, milestone state, or claim about one of the five projects that touches a cell, or that argues for a status, date, goal, or row change. Drop everything else, and drop anything that would carry patient data. Cross-check every deck date against Slack. A deck date that Slack contradicts is a conflict, not a fact.
 
-Process `inbox.md` like any other source. Its rows use `source_type` inbox, `source_key` `local:inbox`, and the link `inbox-archive.md#<run-id>`.
+Process `inbox.md` like any other source. Its rows use `source_type` inbox, `source_key` `local:inbox`, and the link `inbox-archive.md#<run-id>`. When an inbox note is Danny deciding something (a ruling on a conflict, flag, date, state, or wording proposal), its row uses `source_type` ruling instead, quotes his words, and names one cell. Gate 3 classes a ruling row edit-ok, and its plan edit uses kind `ruling`. A ruling that closes a conflict or flag also moves that row to Closed in the conflict log or flag ledger, with his words as the ruling. Facts Danny pastes without deciding anything stay `inbox` rows and go through Gate 3 like any source.
 
 ## Step 4: Evidence ledger (Gate 2a)
 
@@ -243,6 +243,7 @@ Graders never edit the plan, the staged file, the living file, or the digest.
 | New Drivers bullet | Agent autonomous | Gate 6 checks it says no more than the source. |
 | Removing or rewording an existing Drivers bullet | Graduate | Starts as a proposal in "Needs your call." |
 | Copying Danny's Doc edit into the file | Agent autonomous | It is his text. Cells with bullets go to him instead. |
+| Carrying out Danny's ruling from chat | Agent autonomous | It is his call. Only the cells his words name change; Gate 6 checks the edit against the inbox quote. |
 | Status emoji, dates, goals, rows, "What it is" | Flag for Human | Danny's calls by rule. |
 | Source conflicts and open flags | Flag for Human | Never pick a winner. |
 | Changing a source map row to Confirmed | Flag for Human | Danny names the canonical source. |
@@ -252,5 +253,5 @@ Graders never edit the plan, the staged file, the living file, or the digest.
 </human_in_the_loop>
 
 <final_reminder>
-Nothing enters the file without a ledger row from a source read this run, and no locked cell changes except by doc-sync. When sources disagree, or a source can't be read, say so in the digest and leave the cell alone.
+Nothing enters the file without a ledger row from a source read this run, and no locked cell changes except by doc-sync or Danny's ruling. When sources disagree, or a source can't be read, say so in the digest and leave the cell alone.
 </final_reminder>

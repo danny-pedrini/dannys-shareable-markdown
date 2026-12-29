@@ -70,6 +70,8 @@ LEDGER_STATUSES = {"baseline", "new", "applied", "proposal", "conflict", "flag",
                    "corroborates", "dropped", "void"}
 UNREADABLE = "[Source unreadable: paste, export, or fix MCP access]"
 LIVING_DOC_KEY = "doc:1vGFcasrRjOMnpeBduD5Em1UrZfRa1RKSpHgoVWgcuME"  # only this Doc's edits are Danny's text
+# Edit kinds that may change a locked cell: Danny's own Doc edit, or his ruling in chat.
+LOCK_OK_KINDS = {"doc-sync", "ruling"}
 
 
 # ---------------------------------------------------------------- helpers
@@ -442,7 +444,7 @@ def cmd_ledger_check(a):
         if r.get("timestamp") and not parse_ts(r["timestamp"]):
             reasons.append(f"row {n} ({r.get('id')}): timestamp '{r['timestamp']}' is not ISO")
         link = r.get("link", "")
-        if r.get("status") != "baseline" and r.get("source_type") != "inbox" \
+        if r.get("status") != "baseline" and r.get("source_type") not in ("inbox", "ruling") \
                 and not str(link).startswith("http"):
             reasons.append(f"row {n} ({r.get('id')}): link '{link}' is not a URL")
         if r.get("status") not in ("baseline", "void", "dropped"):
@@ -497,6 +499,8 @@ def cmd_conflicts(a):
                   and first_value(o.get("value", "")) != val]
         if r.get("source_type") == "doc" and r.get("source_key") == LIVING_DOC_KEY:
             cls, why = "edit-ok", "your edit in the Doc"
+        elif r.get("source_type") == "ruling" and cell is not None:
+            cls, why = "edit-ok", "your ruling in chat"
         elif cell is None and not tgt.endswith("/new-row"):
             cls, why = "dropped", f"target {tgt} is not a cell in the file"
         elif tgt in flags:
@@ -565,7 +569,7 @@ def cmd_apply(a):
             reasons.append(f"{eid}: cell text changed since the plan was written")
             continue
         kind = e.get("kind")
-        if kind != "doc-sync" and not editable(cell):
+        if kind not in LOCK_OK_KINDS and not editable(cell):
             reasons.append(f"{eid}: {tgt} is locked ({cell['kind']}); propose it instead")
             continue
         if kind == "docs-link" and not e["new"].startswith(e["old"]):
@@ -583,6 +587,9 @@ def cmd_apply(a):
         bad = [i for i in ids if i not in ledger or ledger[i].get("target") != tgt]
         if bad:
             reasons.append(f"{eid}: ledger rows {bad} missing or for another target")
+            continue
+        if kind == "ruling" and not any(ledger[i].get("source_type") == "ruling" for i in ids):
+            reasons.append(f"{eid}: a ruling edit needs a ledger row with source_type ruling")
             continue
         not_ok = [i for i in ids if classes.get(i) != "edit-ok"]
         if not_ok:
@@ -632,8 +639,9 @@ def cmd_grounding(a):
             if not e:
                 reasons.append(f"cell {cid} changed with no plan edit and no ledger row")
             else:
-                if not editable(c) and e.get("kind") != "doc-sync":
-                    reasons.append(f"cell {cid} is locked and changed without a doc-sync row")
+                if not editable(c) and e.get("kind") not in LOCK_OK_KINDS:
+                    reasons.append(f"cell {cid} is locked and changed without a doc-sync "
+                                   f"or ruling edit")
                 ids = set(e.get("ledger_ids") or [])
                 if not [r for r in by_target.get(cid, []) if r["id"] in ids]:
                     reasons.append(f"cell {cid} changed but its ledger rows are missing")

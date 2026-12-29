@@ -31,7 +31,7 @@ Never send, post, edit, comment, or react in any connector. If a source won't op
 | QA3 | Attribution is right | The ledger row's author, timestamp, and link match what you opened. | The link opens something else, or the author or timestamp is wrong. |
 | QA4 | Drivers say no more than the source | Each new or changed Drivers bullet states only what the source says, with no added cause, forecast, or certainty. | A bullet adds a cause, a prediction, or confidence the source doesn't give. |
 | QA5 | Edit is surgical | The diff changes only the cells the plan names, and inside each cell only what the evidence supports. Danny's other words are intact. | Any other line or cell changed, or unchanged wording inside a cell was rewritten. |
-| QA6 | Nothing locked changed | No status emoji, date cell, goal, "What it is" paragraph, or row was added, removed, or changed, except by a `doc-sync` edit. | Any locked element changed without a doc-sync edit. |
+| QA6 | Nothing locked changed | No status emoji, date cell, goal, "What it is" paragraph, or row was added, removed, or changed, except by a `doc-sync` edit or a `ruling` edit whose ruling row quotes Danny naming that cell. | Any locked element changed without a doc-sync edit, or by a ruling edit his quoted words don't cover. |
 | QA7 | No patient data | The edits and the cited ledger rows hold no patient names, IDs, birth dates, contact details, or patient message text. | Any of those appears. |
 | QA8 | Plain on first read | A cold reader understands every new sentence on one read: plain words, no unexplained label, and "time per task," not AHT. | A new sentence uses shorthand or a label the reader was never given, or needs a second read. |
 

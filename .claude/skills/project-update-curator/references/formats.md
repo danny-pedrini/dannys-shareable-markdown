@@ -36,7 +36,7 @@ Section 1 of `Project-Updates-Current.md` is the target. `C lint` enforces every
 | `id` | `L-<run-id>-<NNN>`, unique. Baseline rows are `B-NNN`. |
 | `target` | A cell ID from `C parse`, or `S<n>/milestones/new-row` or `S<n>/metrics/new-row` for a proposed row. |
 | `value` | The number or state word as it would appear in the cell. For a Drivers fact, the key number. |
-| `source_type` | slack, gmail, drive, sheet, doc, confluence, jira, growthbook, inbox, or baseline. |
+| `source_type` | slack, gmail, drive, sheet, doc, confluence, jira, growthbook, inbox, ruling, or baseline. A ruling row is Danny deciding something in chat; its link is `inbox-archive.md#<run-id>`. |
 | `source_key` | The source map key it came from. Gate 3 compares this with the canonical source. |
 | `source_id` | Unique per message or read, so the same evidence never lands twice. |
 | `timestamp` | ISO 8601 with offset: when the source said it, not when you read it. |
@@ -54,7 +54,7 @@ Section 1 of `Project-Updates-Current.md` is the target. `C lint` enforces every
 ]}
 ```
 
-`old` must equal the cell's current text exactly. `kind` is `number` (a Current cell), `state`, `drivers`, `docs-link`, or `doc-sync`.
+`old` must equal the cell's current text exactly. `kind` is `number` (a Current cell), `state`, `drivers`, `docs-link`, `doc-sync`, or `ruling`. A `ruling` edit carries out Danny's call in chat and needs a `source_type` ruling row. It is the only kind besides `doc-sync` that may change a locked cell.
 
 ## Digest (`daily/YYYY-MM-DD-digest.md`)
 
