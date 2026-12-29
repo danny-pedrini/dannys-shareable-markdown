@@ -8,7 +8,7 @@ Section 1 of `Project-Updates-Current.md` is the target. `C lint` enforces every
 
 - Five sections, `## N. Title EMOJI`, in order: Summary Card (Weight Loss), AI-Drafted Messages, Provider Pay, Summary Card Expansion (Sexual Health and Hair), AI-Recommended Next Actions (Weight Loss). The emoji is 🟢 (on track), 🟡 (not tracking to the planned dates), or 🔴 (off track). Titles spell names out.
 - Each section has a "**What it is:**" paragraph, a "**Docs:**" line of links separated by " · ", and a Milestones table (Milestones | Date | State).
-- Each section then has either a Metric table (Metric | Goal | Current | Drivers) or "**Goal:**" and "**Guardrails:**" lines. Today Sections 1 to 3 have the table and Sections 4 and 5 have the lines.
+- Each section then has either a Metric table (Metric | Goal | Current | Drivers) or "**Goal:**" and "**Guardrails:**" lines. Today Sections 1, 2, and 3 have the table. Sections 4 and 5 have the Goal and Guardrails lines instead.
 - Date cells read "Mon D," "Mon D through Mon D," or a bare month with an optional parenthetical, optionally followed by "(tentative)." Never "was X" or "proposed."
 - State cells start with Done, On track, Scheduled, or Pending. One caveat sentence may follow ("Pending. Lower confidence in this date, based on…"). For a shaky date, keep the planned date in the date cell and put the caveat in the State cell.
 - Current stays short (20 words at most, no bullets). The why goes in Drivers, as `<br>- ` bullets inside the cell.

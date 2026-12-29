@@ -6,35 +6,37 @@ Every eval here is code. `scripts/run_evals.py` runs all of them against `fixtur
 
 | ID | Name | Type | Check | Step | Grader | Added | Last Result |
 |----|------|------|-------|------|--------|-------|-------------|
-| G1 | Seed passes format lint | Generalization | Code | Step 0; Gate 4 | run_evals.py G1; `C lint` | 2026-12-29 | Pass, 2026-12-29 |
-| G2 | Wrong number caught | Generalization | Code | Step 0; Gate 2b | run_evals.py G2; `C grounding` | 2026-12-29 | Pass, 2026-12-29 |
-| G3 | Missing abbreviation intro caught | Generalization | Code | Step 0; Gate 4 | run_evals.py G3; `C lint` | 2026-12-29 | Pass, 2026-12-29 |
-| G4 | AHT caught | Generalization | Code | Step 0; Gate 4 | run_evals.py G4; `C lint` | 2026-12-29 | Pass, 2026-12-29 |
-| G5 | Numeric date caught | Generalization | Code | Step 0; Gate 4 | run_evals.py G5; `C lint` | 2026-12-29 | Pass, 2026-12-29 |
-| G6 | Status change with no ledger row caught | Generalization | Code | Step 0; Gate 2b | run_evals.py G6; `C grounding` | 2026-12-29 | Pass, 2026-12-29 |
-| G7 | Broken table caught | Generalization | Code | Step 0; Gate 4 | run_evals.py G7; `C lint` | 2026-12-29 | Pass, 2026-12-29 |
-| G8 | Disagreeing sources: conflict item, no edit | Generalization | Code | Step 0; Gate 3 | run_evals.py G8; `C conflicts`, `C apply` | 2026-12-29 | Pass, 2026-12-29 |
-| G9 | Failing source: placeholder, no invented content | Generalization | Code | Step 0; Gate 1; Gate 7 | run_evals.py G9; `C digest-lint` | 2026-12-29 | Pass, 2026-12-29 |
-| G10 | Second run on identical input: no diff | Generalization | Code | Step 0; Step 6; Step 8 | run_evals.py G10; `C apply`, `C ledger-check` | 2026-12-29 | Pass, 2026-12-29 |
-| G11 | Every number traces to a ledger row | Generalization | Code | Step 0; Gate 2b | run_evals.py G11; `C grounding` | 2026-12-29 | Pass, 2026-12-29 |
-| G12 | Digest line 1 names the most important change | Generalization | Code | Step 0; Gate 7 | run_evals.py G12; `C digest-lint --top` | 2026-12-29 | Pass, 2026-12-29 |
-| G13 | Every What changed item carries a link | Generalization | Code | Step 0; Gate 7 | run_evals.py G13; `C digest-lint` | 2026-12-29 | Pass, 2026-12-29 |
+| G1 | Seed passes format lint | Generalization | Code | Step 0, Gate-4 | run_evals.py G1, then `C lint` | 2026-12-29 | Pass, 2026-12-29 |
+| G2 | Wrong number caught | Generalization | Code | Step 0, Gate-2b | run_evals.py G2, then `C grounding` | 2026-12-29 | Pass, 2026-12-29 |
+| G3 | Missing abbreviation intro caught | Generalization | Code | Step 0, Gate-4 | run_evals.py G3, then `C lint` | 2026-12-29 | Pass, 2026-12-29 |
+| G4 | AHT caught | Generalization | Code | Step 0, Gate-4 | run_evals.py G4, then `C lint` | 2026-12-29 | Pass, 2026-12-29 |
+| G5 | Numeric date caught | Generalization | Code | Step 0, Gate-4 | run_evals.py G5, then `C lint` | 2026-12-29 | Pass, 2026-12-29 |
+| G6 | Status change with no ledger row caught | Generalization | Code | Step 0, Gate-2b | run_evals.py G6, then `C grounding` | 2026-12-29 | Pass, 2026-12-29 |
+| G7 | Broken table caught | Generalization | Code | Step 0, Gate-4 | run_evals.py G7, then `C lint` | 2026-12-29 | Pass, 2026-12-29 |
+| G8 | Disagreeing sources: conflict item, no edit | Generalization | Code | Step 0, Gate-3 | run_evals.py G8, then `C conflicts` and `C apply` | 2026-12-29 | Pass, 2026-12-29 |
+| G9 | Failing source: placeholder, no invented content | Generalization | Code | Step 0, Gate-1, Gate-7 | run_evals.py G9, then `C preflight` and `C digest-lint` | 2026-12-29 | Pass, 2026-12-29 |
+| G10 | Second run on identical input: no diff | Generalization | Code | Step 0, Gate-2a, Step 6 | run_evals.py G10, then `C ledger-check` and `C apply` | 2026-12-29 | Pass, 2026-12-29 |
+| G11 | Every number traces to a ledger row | Generalization | Code | Step 0, Gate-2b | run_evals.py G11, then `C grounding` | 2026-12-29 | Pass, 2026-12-29 |
+| G12 | Digest line 1 names the most important change | Generalization | Code | Step 0, Gate-7 | run_evals.py G12, then `C digest-lint --top` | 2026-12-29 | Pass, 2026-12-29 |
+| G13 | Every What changed item carries a link | Generalization | Code | Step 0, Gate-7 | run_evals.py G13, then `C digest-lint` | 2026-12-29 | Pass, 2026-12-29 |
 
 ## Evals by step
 
+Gate names here are written with a hyphen ("Gate-4") so the evals checker reads each as one name. They are the gates SKILL.md calls "Gate 4" and so on.
+
 | Step | What is checked | Scripts first | Then graders |
 |---|---|---|---|
-| Step 0 self-test | The scripts, against fixtures | `run_evals.py`: G1 to G13 | none |
-| Gate 1 | `preflight.json` | `C preflight`: G9 (live half) | none |
-| Gate 2a | Evidence ledger | `C ledger-check`: G10 (duplicate evidence) | none |
-| Gate 3 | Row classes | `C conflicts`: G8 | none |
-| Step 6 apply | Staged edits | `C apply`: G10 (reused evidence refused) | none |
-| Gate 2b | Staged file | `C grounding`: G2, G6, G11 | none |
-| Gate 4 | Staged file | `C lint`: G1, G3, G4, G5, G7 | none |
-| Gate 5 | Changed lines | `tools/check_writing.py` | none |
-| Gate 6 | Edits against their sources | none | `references/qa-brief.md`: QA1 to QA8 (no judge evals assigned yet) |
-| Gate 7 | Digest | `C digest-lint`: G9, G12, G13 | none |
-| Trace check | Trace against the JSONL log | `C verify-trace` | none |
+| Step 0: self-test | The scripts, against fixtures | `run_evals.py`: G1, G2, G3, G4, G5, G6, G7, G8, G9, G10, G11, G12, G13 | none |
+| Gate-1 | `preflight.json` | `C preflight`: G9 | none |
+| Gate-2a | Evidence ledger | `C ledger-check`: G10 | none |
+| Gate-3 | Row classes | `C conflicts`: G8 | none |
+| Step 6: apply | Staged edits | `C apply`: G10 | none |
+| Gate-2b | Staged file | `C grounding`: G2, G6, G11 | none |
+| Gate-4 | Staged file | `C lint`: G1, G3, G4, G5, G7 | none |
+| Gate-5 | Changed lines | `tools/check_writing.py` | none |
+| Gate-6 | Edits against their sources | none | `references/qa-brief.md`: its eight failure modes; no judge evals assigned yet |
+| Gate-7 | Digest | `C digest-lint`: G9, G12, G13 | none |
+| Trace-check | Trace against the JSONL log | `C verify-trace` | none |
 
 ## Definitions
 

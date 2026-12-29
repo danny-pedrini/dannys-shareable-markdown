@@ -69,6 +69,7 @@ LEDGER_FIELDS = ["id", "run_id", "project", "target", "claim", "value", "source_
 LEDGER_STATUSES = {"baseline", "new", "applied", "proposal", "conflict", "flag",
                    "corroborates", "dropped", "void"}
 UNREADABLE = "[Source unreadable: paste, export, or fix MCP access]"
+LIVING_DOC_KEY = "doc:1vGFcasrRjOMnpeBduD5Em1UrZfRa1RKSpHgoVWgcuME"  # only this Doc's edits are Danny's text
 
 
 # ---------------------------------------------------------------- helpers
@@ -378,7 +379,10 @@ def read_md_table(path, heading):
 
 def source_map(path):
     metrics = read_md_table(path, "Canonical sources")
-    sources = read_md_table(path, "Sources")
+    # Only backticked keys are sources; this skips the Jira workstreams sub-table
+    # that sits under the same "## Sources" heading.
+    sources = [r for r in read_md_table(path, "Sources")
+               if r.get("source key", "").startswith("`")]
     canon = {}
     for r in metrics:
         tgt = r.get("target", "").strip("`")
@@ -491,7 +495,7 @@ def cmd_conflicts(a):
         val = first_value(r.get("value", ""))
         others = [o for o in by_target[tgt] if o["id"] != r["id"]
                   and first_value(o.get("value", "")) != val]
-        if r.get("source_type") == "doc":
+        if r.get("source_type") == "doc" and r.get("source_key") == LIVING_DOC_KEY:
             cls, why = "edit-ok", "your edit in the Doc"
         elif cell is None and not tgt.endswith("/new-row"):
             cls, why = "dropped", f"target {tgt} is not a cell in the file"
@@ -543,10 +547,11 @@ def cmd_apply(a):
     with open(a.plan, encoding="utf-8") as fh:
         plan = json.load(fh)
     ledger = {r["id"]: r for r in read_jsonl(a.ledger)}
-    classes = {}
-    if a.classes and os.path.exists(a.classes):
-        with open(a.classes, encoding="utf-8") as fh:
-            classes = {x["id"]: x["class"] for x in json.load(fh)["rows"]}
+    if not os.path.exists(a.classes):
+        return out({"step": "apply", "result": "FAIL",
+                    "reasons": [f"classes file {a.classes} not found; run conflicts first"]})
+    with open(a.classes, encoding="utf-8") as fh:
+        classes = {x["id"]: x["class"] for x in json.load(fh)["rows"]}
     applied_pairs = {(r.get("source_id"), r.get("target")) for r in ledger.values()
                      if r.get("status") == "applied"}
     reasons, done = [], []
@@ -579,7 +584,7 @@ def cmd_apply(a):
         if bad:
             reasons.append(f"{eid}: ledger rows {bad} missing or for another target")
             continue
-        not_ok = [i for i in ids if classes and classes.get(i) != "edit-ok"]
+        not_ok = [i for i in ids if classes.get(i) != "edit-ok"]
         if not_ok:
             reasons.append(f"{eid}: ledger rows {not_ok} are not classed edit-ok by Gate 3")
             continue
@@ -920,7 +925,7 @@ def main():
     p = sub.add_parser("apply")
     for f in ("--file", "--plan", "--ledger", "--out"):
         p.add_argument(f, required=True)
-    p.add_argument("--classes"); p.set_defaults(fn=cmd_apply)
+    p.add_argument("--classes", required=True); p.set_defaults(fn=cmd_apply)
     p = sub.add_parser("grounding")
     for f in ("--before", "--after", "--ledger"):
         p.add_argument(f, required=True)

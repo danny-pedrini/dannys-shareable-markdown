@@ -122,6 +122,7 @@ Write only inside `WORK`. The skill folder is read-only at run time. The sandbox
 2. If Danny gave content in chat for this run, append it to `inbox.md` first, under a `> **Source:** Danny in chat, <date>` block.
 3. Log `C log --log WORK/logs/<date>-run.jsonl --run <run-id> --step start --outcome ok`. Log every later step the same way, with `--source`, `--counts` (JSON), `--gate-result`, and `--error` where they apply. The `log` subcommand also adds a line to `logs/failures.md` for every FAIL or unreadable source.
 4. Read `state.json`. A source with no watermark reads the 7 days before the run start.
+5. Self-test: run `python3 .claude/skills/project-update-curator/scripts/run_evals.py --out WORK/runs/<run-id>/gates/self-test.md`. It runs evals G1 to G13 in `evals.md` against `fixtures/`. If any eval fails, the scripts can't be trusted: skip to Step 9, write the digest with no file edits, and make the failing eval IDs line 1.
 
 ## Step 1: Source preflight (Gate 1)
 
@@ -137,7 +138,7 @@ Run `C preflight WORK/runs/<run-id>/preflight.json <source map>`. On FAIL (a Req
 
 1. Save the Doc markdown (comment_mode none) to `runs/<run-id>/doc.md`.
 2. Run `C doc-diff --local <living file> --doc WORK/runs/<run-id>/doc.md --last-seen WORK/curator/doc-last-seen.md --out WORK/runs/<run-id>/doc-diff.json`.
-3. Each `doc_edits` item is Danny's edit in the Doc. Add a ledger row (`source_type` doc, author "Danny Pedrini (Doc edit)", link to the Doc) and a plan edit of kind `doc-sync` whose `new` is the item's `doc_raw`.
+3. Each `doc_edits` item is Danny's edit in the Doc. Add a ledger row (`source_type` doc, `source_key` the Doc's key from the source map, author "Danny Pedrini (Doc edit)", link to the Doc). Gate 3 treats only that key as Danny's text. A fact from any other Google Doc is ordinary evidence and a plan edit of kind `doc-sync` whose `new` is the item's `doc_raw`.
 4. Each `doc_edits_needing_call` item (a cell with bullets, or an added or removed cell) goes to "Needs your call" with the Doc text, because the export flattens bullets and the copy would lose them.
 5. `waiting_for_paste` lists local changes not yet in the Doc. The digest names them in one "Needs your call" line.
 
@@ -206,7 +207,7 @@ When the plan had no edits, do 2 to 4 and still run `commit` with an empty plan,
 
 Write the digest in the format in `references/formats.md`. Line 1 names the single most important item, ranked in this order: a gate failure that stopped the file write; a status proposal; a date proposal or a passed date; a goal proposal; a new conflict; a Current number edit; a State edit; a Drivers edit or flag re-raise; a Docs link or doc-sync edit. With no edits and no new items, line 1 is "Nothing changed today." Every "What changed" item carries its edit ID, a source link, and the source date.
 
-Run `C digest-lint <digest> --plan WORK/runs/<run-id>/plan.json --preflight WORK/runs/<run-id>/preflight.json --top "<label of the top item>" --committed <yes|no>` and `python3 tools/check_writing.py <digest>`, in the gate loop (script-only).
+Run `C digest-lint <digest> --plan WORK/runs/<run-id>/plan.json --preflight WORK/runs/<run-id>/preflight.json --top "<label of the top item>" --committed <yes|no>` and `python3 tools/check_writing.py <digest>`, in the gate loop (script-only). Pass `--committed no` whenever Step 8's commit did not run, so a failure digest isn't held to the "Nothing changed today." line.
 
 ## Step 10: Trace and close
 
