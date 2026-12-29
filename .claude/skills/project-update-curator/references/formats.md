@@ -109,7 +109,7 @@ Omit an empty "Needs your call" bullet, but keep all three headings. Write "None
 - E1 <cell>: <old> to <new>. Ledger rows L-...-004.
 
 ## Cost
-- Subagents: 1. Tokens: <the Agent result's reported total, or "not reported"> for the grader; orchestrator tokens not measured.
+- Cost: <N> subagents, <the Agent result's reported total, or "not reported"> tokens for the grader; orchestrator tokens not measured.
 ```
 
 A gate the run never reached reads "Gate N: not run."
