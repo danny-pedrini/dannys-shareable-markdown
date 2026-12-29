@@ -1,0 +1,14 @@
+[
+  {"eval": "G2", "name": "wrong number", "find": "| **-0.9%** |", "replace": "| **-1.9%** |",
+   "gate": "grounding", "expect": "trace to no ledger row"},
+  {"eval": "G3", "name": "missing abbreviation", "find": "| Clinical Quality Score (CQS) and refer rate |", "replace": "| CQS and refer rate |",
+   "gate": "lint", "expect": "first use of CQS"},
+  {"eval": "G4", "name": "AHT", "find": "| **Time per task** | **10% lower**", "replace": "| **AHT** | **10% lower**",
+   "gate": "lint", "expect": "AHT"},
+  {"eval": "G5", "name": "numeric date", "find": "| Dec 22 (tentative) |", "replace": "| 12/22 (tentative) |",
+   "gate": "lint", "expect": "numeric date"},
+  {"eval": "G6", "name": "status change with no ledger row", "find": "## 2. AI-Drafted Messages 🟡", "replace": "## 2. AI-Drafted Messages 🟢",
+   "gate": "grounding", "expect": "S2/title changed with no plan edit"},
+  {"eval": "G7", "name": "broken table", "find": "| Experiment readout | Jan 11 | Scheduled |", "replace": "| Experiment readout | Jan 11 |",
+   "gate": "lint", "expect": "cells, header has"}
+]

@@ -1,0 +1,3 @@
+{"run_id": "fx-run", "edits": [
+  {"edit_id": "E1", "target": "S1/metrics/time per task/current", "old": "**No clean read**", "new": "**-6.1%**", "kind": "number", "ledger_ids": ["L-fx-001"]}
+]}

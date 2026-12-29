@@ -1,0 +1,6 @@
+{"run_id": "fx-run", "sources": {
+  "local:living-file": {"status": "up", "connector": "Read", "error": "", "read": "ok"},
+  "doc:1vGFcasrRjOMnpeBduD5Em1UrZfRa1RKSpHgoVWgcuME": {"status": "up", "connector": "google-workspace", "error": "", "read": "ok"},
+  "slack:C0C0JBY81NX": {"status": "down", "connector": "claude.ai Slack", "error": "auth error: token expired", "read": "failed"},
+  "growthbook:exp_19g6cmuyx6qky": {"status": "up", "connector": "chrome-devtools", "error": "", "read": "ok"}
+}}
