@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the project-update-curator code evals (G1 to G13) against fixtures/.
+"""Run the project-update-curator code evals (G1 to G20) against fixtures/.
 
 No live sources: every check runs curator.py on fixture files copied to a temp
 folder. Nothing is written inside the skill folder.
@@ -106,6 +106,16 @@ def main():
     record("G8", "Disagreeing sources: conflict item, no edit", ok,
            "" if ok else f"classes {got}; apply {d.get('result')}")
 
+    # G15: a row that touches an open flag is classed flag, and an edit built on it is refused
+    staged_flag = os.path.join(tmp, "flag-staged.md")
+    code, d = run("apply", "--file", seed, "--plan", os.path.join(FX, "conflict", "plan-flag.json"),
+                  "--ledger", led, "--classes", classes, "--out", staged_flag)
+    ok = (got.get("L-fx-004") == "flag" and d.get("result") == "FAIL"
+          and any("not classed edit-ok" in r for r in d.get("reasons", []))
+          and read(staged_flag) == read(seed))
+    record("G15", "Open-flag row: classed flag, edit refused", ok,
+           "" if ok else f"class {got.get('L-fx-004')}; apply {d.get('result')} {d.get('reasons')}")
+
     # G9: a failing source gets the placeholder, and no content comes from it
     pre = os.path.join(FX, "source-failure", "preflight.json")
     down = {k for k, v in json.loads(read(pre))["sources"].items() if v["status"] != "up"}
@@ -160,21 +170,161 @@ def main():
     allup = os.path.join(tmp, "allup.json")
     write(allup, json.dumps({"sources": {}}))
     dg = os.path.join(FX, "digest")
-    _, good = run("digest-lint", os.path.join(dg, "digest-good.md"), "--plan", dplan, "--preflight", allup,
-                  "--top", "Summary Card (Weight Loss)")
-    _, top = run("digest-lint", os.path.join(dg, "digest-wrong-top.md"), "--plan", dplan, "--preflight", allup,
-                 "--top", "Summary Card (Weight Loss)")
-    _, nolink = run("digest-lint", os.path.join(dg, "digest-no-link.md"), "--plan", dplan, "--preflight", allup,
-                    "--top", "Summary Card (Weight Loss)")
-    record("G12", "Digest line 1 names the most important change",
-           good.get("result") == "PASS" and top.get("result") == "FAIL",
-           f"good {good.get('reasons')}; wrong-top {top.get('result')}")
+    # The script picks the top item itself from classes.json and plan.json. Here the plan holds one
+    # Current number edit on Summary Card (Weight Loss), so line 1 must name that project.
+    common = ["--plan", dplan, "--classes", cls2, "--preflight", allup]
+    _, good = run("digest-lint", os.path.join(dg, "digest-good.md"), *common)
+    _, top = run("digest-lint", os.path.join(dg, "digest-wrong-top.md"), *common)
+    _, nolink = run("digest-lint", os.path.join(dg, "digest-no-link.md"), *common)
+    # A new conflict on Provider Pay outranks a Current number edit, so the same digest that
+    # passed above must now fail, and a digest that leads with Provider Pay must pass.
+    cls_conflict = os.path.join(tmp, "digest-conflict-classes.json")
+    write(cls_conflict, json.dumps({"run_id": "fx-run", "rows": [
+        {"id": "L-fx-101", "target": "S1/metrics/time per task/current", "class": "edit-ok", "why": "canonical source"},
+        {"id": "L-fx-401", "target": "S3/metrics/fy27 net savings/current", "class": "conflict",
+         "why": "another source this run gives L-fx-402=$0.8M"}]}))
+    ranked = ["--plan", dplan, "--classes", cls_conflict, "--preflight", allup]
+    _, outranked = run("digest-lint", os.path.join(dg, "digest-good.md"), *ranked)
+    _, led_by_conflict = run("digest-lint", os.path.join(dg, "digest-top-conflict.md"), *ranked)
+    # A gate failure that stopped the file write outranks everything, and line 1 must say so.
+    _, gate_missing = run("digest-lint", os.path.join(dg, "digest-good.md"), *common, "--committed", "no")
+    # Passed milestone dates outrank the same conflict. Read on Jan 6, 2027, the seed has passed
+    # dates in Sections 1, 2, 3, and 5 (not 4), so a digest that leads with Section 4 must fail
+    # and the Summary Card one must pass. The conflict-first digest passes too, because Section 3
+    # has a passed date of its own.
+    dated = [*ranked, "--file", seed, "--today", "2027-01-06"]
+    _, date_beats_conflict = run("digest-lint", os.path.join(dg, "digest-wrong-project.md"), *dated)
+    _, date_named = run("digest-lint", os.path.join(dg, "digest-good.md"), *dated)
+    ok12 = (good.get("result") == "PASS" and top.get("result") == "FAIL"
+            and outranked.get("result") == "FAIL" and led_by_conflict.get("result") == "PASS"
+            and gate_missing.get("result") == "FAIL"
+            and date_beats_conflict.get("result") == "FAIL" and date_named.get("result") == "PASS")
+    record("G12", "Digest line 1 names the most important change", ok12,
+           "" if ok12 else f"good {good.get('reasons')}; wrong-top {top.get('result')}; "
+                           f"outranked {outranked.get('result')}; conflict-first "
+                           f"{led_by_conflict.get('reasons')}; gate-failure {gate_missing.get('result')}; "
+                           f"passed-date {date_beats_conflict.get('result')}/{date_named.get('reasons')}")
     record("G13", "Every What changed item carries a link",
            good.get("result") == "PASS" and nolink.get("result") == "FAIL"
            and any("no source link" in r for r in nolink.get("reasons", [])),
            f"no-link {nolink.get('reasons')}")
 
+    # G16: doc sync keeps a Doc edit and an unpasted local edit apart
+    doc_edit = ("| **100%** of the first 100 charts passed |", "| **99%** of the first 100 charts passed |")
+    local_edit = ("**No clean read**", "**-6.1%**")
+    seed_text = read(seed)
+    if seed_text.count(doc_edit[0]) != 1 or seed_text.count(local_edit[0]) != 1:
+        record("G16", "Doc sync: Doc edit and unpasted local edit kept apart", False,
+               "fixture find string not unique in seed")
+    else:
+        doc_md = os.path.join(tmp, "dd-doc.md")
+        local_md = os.path.join(tmp, "dd-local.md")
+        dd_out = os.path.join(tmp, "dd-out.json")
+        write(doc_md, seed_text.replace(*doc_edit))
+        write(local_md, seed_text.replace(*local_edit))
+        run("doc-diff", "--local", local_md, "--doc", doc_md, "--last-seen", seed, "--out", dd_out)
+        dd = json.loads(read(dd_out))
+        edits = [x["cell"] for x in dd["doc_edits"]]
+        pending = [x["cell"] for x in dd["waiting_for_paste"]]
+        ok = (edits == ["S1/metrics/first 100 chart audit/current"]
+              and pending == ["S1/metrics/time per task/current"] and not dd["doc_edits_needing_call"])
+        record("G16", "Doc sync: Doc edit and unpasted local edit kept apart", ok,
+               "" if ok else f"doc edits {edits}; waiting for paste {pending}; needs call "
+                             f"{[x['cell'] for x in dd['doc_edits_needing_call']]}")
+
+    # G17: a source that failed to read keeps its watermark
+    st = os.path.join(tmp, "wm-state.json")
+    pf = os.path.join(tmp, "wm-preflight.json")
+    write(st, json.dumps({"watermarks": {"src:failed": "old", "src:ok": "old", "src:down": "old"}}))
+    write(pf, json.dumps({"sources": {"src:failed": {"status": "up", "read": "failed"},
+                                      "src:ok": {"status": "up", "read": "ok"},
+                                      "src:down": {"status": "down", "read": ""}}}))
+    run("advance", st, pf, "2026-12-30T09:00:00-05:00")
+    marks = json.loads(read(st))["watermarks"]
+    ok = (marks["src:failed"] == "old" and marks["src:down"] == "old"
+          and marks["src:ok"] == "2026-12-30T09:00:00-05:00")
+    record("G17", "Failed source keeps its watermark", ok, "" if ok else f"watermarks {marks}")
+
+    # G18 and G20: locked cells move only on Danny's own Doc edit or a ruling row
+    sys.path.insert(0, HERE)
+    import curator
+    date_cell = "S2/milestones/full rollout to all wl patients/date"
+    sh_cell = "S4/milestones/sh experiment launch/date"
+
+    def fx_row(n, target, source_type, source_key, value):
+        return json.dumps({"id": f"L-fx-{n}", "run_id": "fx-run-locked", "project": 2, "target": target,
+                           "claim": "fixture row", "value": value, "source_type": source_type,
+                           "source_key": source_key, "source_id": f"fx:{n}", "author": "fixture",
+                           "timestamp": "2026-12-29T09:00:00-05:00", "link": "https://example.com/fx",
+                           "quote": "fixture quote", "status": "new", "note": ""}) + "\n"
+
+    led3 = os.path.join(tmp, "locked.jsonl")
+    write(led3, read(base)
+          + fx_row(301, date_cell, "doc", "doc:1xVuhLY8qGRbVxHzpb0ICP95vZtFxilFPG6Zn2V6VXr8", "Jan 27")
+          + fx_row(302, sh_cell, "doc", curator.LIVING_DOC_KEY, "Jan 26")
+          + fx_row(303, date_cell, "inbox", "local:inbox", "Jan 27"))
+    cls3 = os.path.join(tmp, "locked-classes.json")
+    run("conflicts", "--file", seed, "--ledger", led3, "--source-map", SMAP, "--run", "fx-run-locked",
+        "--out", cls3)
+    got3 = {x["id"]: x["class"] for x in json.loads(read(cls3))["rows"]}
+
+    def locked_plan(kind, row):
+        p = os.path.join(tmp, f"locked-plan-{kind}-{row}.json")
+        write(p, json.dumps({"run_id": "fx-run-locked", "edits": [
+            {"edit_id": "E1", "target": date_cell, "old": "Jan 20", "new": "Jan 27", "kind": kind,
+             "ledger_ids": [f"L-fx-{row}"]}]}))
+        return p
+
+    def locked_apply(kind, row):
+        out_md = os.path.join(tmp, f"locked-staged-{kind}-{row}.md")
+        _, d = run("apply", "--file", seed, "--plan", locked_plan(kind, row), "--ledger", led3,
+                   "--classes", cls3, "--out", out_md)
+        return d, read(out_md) == read(seed)
+
+    # G18: a Doc other than the living Doc is ordinary evidence, never Danny's edit
+    d_doc, same_doc = locked_apply("doc-sync", 301)
+    ok = (got3.get("L-fx-301") == "proposal" and got3.get("L-fx-302") == "edit-ok"
+          and d_doc.get("result") == "FAIL" and same_doc)
+    record("G18", "Other Doc row is never Danny's edit", ok,
+           "" if ok else f"classes {got3}; apply {d_doc.get('result')} {d_doc.get('reasons')}")
+
+    # G20: a plain inbox row can't move a locked cell, even under a ruling or doc-sync edit
+    d_rul, same_rul = locked_apply("ruling", 303)
+    d_syn, same_syn = locked_apply("doc-sync", 303)
+    ok = (got3.get("L-fx-303") == "proposal" and d_rul.get("result") == "FAIL"
+          and any("source_type ruling" in r for r in d_rul.get("reasons", []))
+          and d_syn.get("result") == "FAIL" and same_rul and same_syn)
+    record("G20", "Plain inbox row can't change a locked cell", ok,
+           "" if ok else f"class {got3.get('L-fx-303')}; ruling {d_rul.get('reasons')}; "
+                         f"doc-sync {d_syn.get('reasons')}")
+
+    # G19: preflight runs against the real source map
+    canon, srcs = curator.source_map(SMAP)
+    keys = [s.get("source key", "").strip("`") for s in srcs]
+    required = [s.get("source key", "").strip("`") for s in srcs if s.get("required", "").lower() == "yes"]
+
+    def preflight_with(mutate):
+        pre = {"sources": {k: {"status": "up", "connector": "fixture", "error": "", "read": "ok"}
+                           for k in keys}}
+        mutate(pre["sources"])
+        p = os.path.join(tmp, "real-preflight.json")
+        write(p, json.dumps(pre))
+        return run("preflight", p, SMAP)[1]
+
+    all_up = preflight_with(lambda s: None)
+    missing = preflight_with(lambda s: s.pop(keys[-1]))
+    down = preflight_with(lambda s: s[required[0]].update(status="down", error="fixture"))
+    ok = (len(keys) >= 30 and curator.LIVING_DOC_KEY in required and all_up.get("result") == "PASS"
+          and missing.get("result") == "FAIL"
+          and any("was not tested" in r for r in missing.get("reasons", []))
+          and down.get("result") == "FAIL"
+          and any("required source" in r for r in down.get("reasons", [])))
+    record("G19", "Preflight runs against the real source map", ok,
+           "" if ok else f"{len(keys)} sources, required {required}; all-up {all_up.get('result')} "
+                         f"{all_up.get('reasons')}; missing {missing.get('result')}; down {down.get('result')}")
+
     shutil.rmtree(tmp, ignore_errors=True)
+    results.sort(key=lambda r: int(r[0][1:]))
     passed = sum(1 for r in results if r[2] == "Pass")
     lines = [f"**Eval results: {len(results)} run, {passed} passed, {len(results) - passed} failed**", "",
              "| Eval | Name | Result | Detail |", "| --- | --- | --- | --- |"]

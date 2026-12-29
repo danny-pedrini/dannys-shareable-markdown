@@ -122,7 +122,7 @@ Write only inside `WORK`. The skill folder is read-only at run time. The sandbox
 2. If Danny gave content in chat for this run, append it to `inbox.md` first, under a `> **Source:** Danny in chat, <date>` block.
 3. Log `C log --log WORK/logs/<date>-run.jsonl --run <run-id> --step start --outcome ok`. Log every later step the same way, with `--source`, `--counts` (JSON), `--gate-result`, and `--error` where they apply. The `log` subcommand also adds a line to `logs/failures.md` for every FAIL or unreadable source.
 4. Read `state.json`. A source with no watermark reads the 7 days before the run start.
-5. Self-test: run `python3 .claude/skills/project-update-curator/scripts/run_evals.py --out WORK/runs/<run-id>/gates/self-test.md`. It runs evals G1 to G13 in `evals.md` against `fixtures/`. If any eval fails, the scripts can't be trusted: skip to Step 9, write the digest with no file edits, and make the failing eval IDs line 1.
+5. Self-test: run `python3 .claude/skills/project-update-curator/scripts/run_evals.py --out WORK/runs/<run-id>/gates/self-test.md`. It runs evals G1 to G20 in `evals.md` against `fixtures/`. If any eval fails, the scripts can't be trusted: skip to Step 9, write the digest with no file edits, and make the failing eval IDs line 1.
 
 ## Step 1: Source preflight (Gate 1)
 
@@ -205,9 +205,11 @@ When the plan had no edits, do 2 to 4 and still run `commit` with an empty plan,
 
 ## Step 9: Digest (Gate 7)
 
-Write the digest in the format in `references/formats.md`. Line 1 names the single most important item, ranked in this order: a gate failure that stopped the file write; a status proposal; a date proposal or a passed date; a goal proposal; a new conflict; a Current number edit; a State edit; a Drivers edit or flag re-raise; a Docs link or doc-sync edit. With no edits and no new items, line 1 is "Nothing changed today." Every "What changed" item carries its edit ID, a source link, and the source date.
+Write the digest in the format in `references/formats.md`. Line 1 names the single most important item, ranked in this order: a gate failure that stopped the file write; a status proposal; a date proposal or a passed date; a goal or row proposal; a new conflict; a Current number edit; a State edit; a Drivers edit or flag re-raise; a Docs link or doc-sync edit. With no edits and no new items, line 1 is "Nothing changed today." Every "What changed" item carries its edit ID, a source link, and the source date.
 
-Run `C digest-lint <digest> --plan WORK/runs/<run-id>/plan.json --preflight WORK/runs/<run-id>/preflight.json --top "<label of the top item>" --committed <yes|no>` and `python3 tools/check_writing.py <digest>`, in the gate loop (script-only). Pass `--committed no` whenever Step 8's commit did not run, so a failure digest isn't held to the "Nothing changed today." line.
+`digest-lint` ranks the items itself, in the same order, from `classes.json`, `plan.json`, and the living file (a milestone date that has passed while its State is On track, Scheduled, or Pending counts as a passed date). It fails line 1 unless line 1 names the project of the top item, using the short list of names per project in `PROJECT_NAMES` in `curator.py`. Section 1 reads as "Summary Card" (not "Summary Card Expansion"), Section 2 as "AI-Drafted Messages" or "drafts," Section 3 as "Provider Pay," Section 4 as "Summary Card Expansion," "Sexual Health," or "Hair," and Section 5 as "AI-Recommended Next Actions" or "recommendations." When the top items tie, naming any of their projects passes. When a gate failure is on top, line 1 must say which gate, eval, or source stopped the run.
+
+Run `C digest-lint <digest> --plan WORK/runs/<run-id>/plan.json --classes WORK/runs/<run-id>/classes.json --file <living file> --preflight WORK/runs/<run-id>/preflight.json --committed <yes|no>` and `python3 tools/check_writing.py <digest>`, in the gate loop (script-only). Pass `--committed no` whenever Step 8's commit did not run, so a failure digest isn't held to the "Nothing changed today." line. Leave out `--classes` when the run stopped before Gate 3 wrote one.
 
 ## Step 10: Trace and close
 

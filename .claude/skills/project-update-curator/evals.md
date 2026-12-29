@@ -17,8 +17,15 @@ Every eval here is code. `scripts/run_evals.py` runs all of them against `fixtur
 | G9 | Failing source: placeholder, no invented content | Generalization | Code | Step 0, Gate-1, Gate-7 | run_evals.py G9, then `C preflight` and `C digest-lint` | 2026-12-29 | Pass, 2026-12-29 |
 | G10 | Second run on identical input: no diff | Generalization | Code | Step 0, Gate-2a, Step 6 | run_evals.py G10, then `C ledger-check` and `C apply` | 2026-12-29 | Pass, 2026-12-29 |
 | G11 | Every number traces to a ledger row | Generalization | Code | Step 0, Gate-2b | run_evals.py G11, then `C grounding` | 2026-12-29 | Pass, 2026-12-29 |
-| G12 | Digest line 1 names the most important change | Generalization | Code | Step 0, Gate-7 | run_evals.py G12, then `C digest-lint --top` | 2026-12-29 | Pass, 2026-12-29 |
+| G12 | Digest line 1 names the most important change | Generalization | Code | Step 0, Gate-7 | run_evals.py G12, then `C digest-lint` | 2026-12-29 | Pass, 2026-12-29 |
 | G13 | Every What changed item carries a link | Generalization | Code | Step 0, Gate-7 | run_evals.py G13, then `C digest-lint` | 2026-12-29 | Pass, 2026-12-29 |
+| G14 | Changed date or goal caught | Generalization | Code | Step 0, Gate-2b | run_evals.py G14, then `C grounding` | 2026-12-29 | Pass, 2026-12-29 |
+| G15 | Open-flag row: classed flag, edit refused | Generalization | Code | Step 0, Gate-3, Step 6 | run_evals.py G15, then `C conflicts` and `C apply` | 2026-12-29 | Pass, 2026-12-29 |
+| G16 | Doc sync keeps a Doc edit and an unpasted local edit apart | Generalization | Code | Step 0, Step 2 | run_evals.py G16, then `C doc-diff` | 2026-12-29 | Pass, 2026-12-29 |
+| G17 | Failed source keeps its watermark | Generalization | Code | Step 0, Step 8 | run_evals.py G17, then `C advance` | 2026-12-29 | Pass, 2026-12-29 |
+| G18 | Other Doc row is never Danny's edit | Generalization | Code | Step 0, Gate-3, Step 6 | run_evals.py G18, then `C conflicts` and `C apply` | 2026-12-29 | Pass, 2026-12-29 |
+| G19 | Preflight runs against the real source map | Generalization | Code | Step 0, Gate-1 | run_evals.py G19, then `C preflight` | 2026-12-29 | Pass, 2026-12-29 |
+| G20 | Plain inbox row can't change a locked cell | Generalization | Code | Step 0, Gate-3, Step 6 | run_evals.py G20, then `C conflicts` and `C apply` | 2026-12-29 | Pass, 2026-12-29 |
 
 ## Evals by step
 
@@ -26,16 +33,18 @@ Gate names here are written with a hyphen ("Gate-4") so the evals checker reads 
 
 | Step | What is checked | Scripts first | Then graders |
 |---|---|---|---|
-| Step 0: self-test | The scripts, against fixtures | `run_evals.py`: G1, G2, G3, G4, G5, G6, G7, G8, G9, G10, G11, G12, G13 | none |
-| Gate-1 | `preflight.json` | `C preflight`: G9 | none |
+| Step 0: self-test | The scripts, against fixtures | `run_evals.py`: G1, G2, G3, G4, G5, G6, G7, G8, G9, G10, G11, G12, G13, G14, G15, G16, G17, G18, G19, G20 | none |
+| Gate-1 | `preflight.json` | `C preflight`: G9, G19 | none |
+| Step 2: doc sync | The Doc against the local file and the last-seen copy | `C doc-diff`: G16 | none |
 | Gate-2a | Evidence ledger | `C ledger-check`: G10 | none |
-| Gate-3 | Row classes | `C conflicts`: G8 | none |
-| Step 6: apply | Staged edits | `C apply`: G10 | none |
-| Gate-2b | Staged file | `C grounding`: G2, G6, G11 | none |
+| Gate-3 | Row classes | `C conflicts`: G8, G15, G18, G20 | none |
+| Step 6: apply | Staged edits | `C apply`: G10, G15, G18, G20 | none |
+| Gate-2b | Staged file | `C grounding`: G2, G6, G11, G14 | none |
 | Gate-4 | Staged file | `C lint`: G1, G3, G4, G5, G7 | none |
 | Gate-5 | Changed lines | `tools/check_writing.py` | none |
 | Gate-6 | Edits against their sources | none | `references/qa-brief.md`: its eight failure modes; no judge evals assigned yet |
 | Gate-7 | Digest | `C digest-lint`: G9, G12, G13 | none |
+| Step 8: commit | Watermarks | `C advance`: G17 | none |
 | Trace-check | Trace against the JSONL log | `C verify-trace` | none |
 
 ## Definitions
@@ -251,22 +260,26 @@ Logic: run grounding with before and after equal to the seed, then on the G10 st
 
 ### G12: Digest line 1 names the most important change
 
-**Pass:** `digest-lint --top "Summary Card (Weight Loss)"` PASSes `fixtures/digest/digest-good.md` and FAILs `digest-wrong-top.md`.
-**Fail:** Either result is reversed.
+**Pass:** `digest-lint` picks the top item itself from `classes.json`, `plan.json`, and the living file, then checks line 1 against the allowed names for that item's project. All seven cases hold:
+- With one Current number edit on Summary Card (Weight Loss), `digest-good.md` PASSes and `digest-wrong-top.md` (it names Provider Pay) FAILs.
+- With a new Provider Pay conflict added, which outranks a Current number edit, `digest-good.md` FAILs and `digest-top-conflict.md` PASSes.
+- With `--committed no`, a gate failure is on top, and `digest-good.md` FAILs because line 1 names no gate or source.
+- On a seed read as of Jan 6, 2027, passed milestone dates (Sections 1, 2, 3, and 5) outrank that conflict, so `digest-wrong-project.md` (it leads with Section 4) FAILs and `digest-good.md` PASSes.
+**Fail:** Any case comes out the other way.
 **Check type:** Code-based
 
 **Implementation:**
 
 ```check
 Type: presence
-Source field: fixtures/digest/ and an in-script plan
-Target field: line 1 of each digest
-Logic: run digest-lint on both with the same --top label.
+Source field: fixtures/digest/, an in-script plan, and in-script classes.json files
+Target field: line 1 of each digest, against PROJECT_NAMES in curator.py
+Logic: run digest-lint with --plan, --classes, and (for the passed-date case) --file and --today; compare each result to the expected one.
 ```
 
 **Source:** Danny's curator brief, digest check ("the first line names the most important change")
 **Added:** 2026-12-29
-**Notes:** The label comes from the orchestrator's ranking. Evals-advisor S1 suggests computing it in the script instead.
+**Notes:** Rewritten Dec 29 for evals-advisor S1, which Danny approved: the script ranks the items instead of taking a label from the orchestrator, and the `--top` argument is gone. When items tie, naming any tied project passes.
 
 ### G13: Every What changed item carries a link
 
@@ -286,3 +299,136 @@ Logic: each bullet must contain a markdown link to http(s) and a "Mon D" date.
 **Source:** Danny's curator brief, digest check ("every What changed item carries a link")
 **Added:** 2026-12-29
 **Notes:** none
+
+### G14: Changed date or goal caught
+
+**Pass:** Grounding FAILs with "changed with no plan edit" for a seed in which "Jan 20" becomes "Jan 27" in Section 2's full rollout row, and for a seed in which Section 5's goal "30%" becomes "15%". Both cases must be caught.
+**Fail:** Either seed PASSes grounding, or fails only for another reason.
+**Check type:** Code-based
+
+**Implementation:**
+
+```check
+Type: comparison
+Source field: fixtures/seeded-errors.json (two G14 cases) and baseline ledger rows
+Target field: curator.py grounding reasons
+Logic: run `curator.py grounding --before seed --after bad --ledger baseline` for each case; result FAIL and some reason names the cell with "changed with no plan edit".
+```
+
+**Source:** Evals-advisor design report, Dec 29 (E14), approved by Danny. G6 seeds only a status emoji, so dates and goals had no fixture.
+**Added:** 2026-12-29
+**Notes:** The runner treats the two cases as one eval, and the eval passes only when both are caught.
+
+### G15: Open-flag row: classed flag, edit refused
+
+**Pass:** In `fixtures/conflict/`, row L-fx-004 (draft acceptance, an open flag) is classed flag, and `apply` of `plan-flag.json`, an edit built on that row, FAILs with "not classed edit-ok" and leaves the staged file equal to the seed.
+**Fail:** The row gets any other class, or the apply succeeds, or the staged file differs.
+**Check type:** Code-based
+
+**Implementation:**
+
+```check
+Type: comparison
+Source field: fixtures/conflict/ledger-new.jsonl, flag-ledger.md, and plan-flag.json
+Target field: classes.json and the staged file
+Logic: run conflicts for run fx-run, then apply the flag plan with --classes; compare the class of L-fx-004 to flag and the staged file to the seed.
+```
+
+**Source:** Evals-advisor design report, Dec 29 (E15), approved by Danny. Split out of G8, which bundles the conflict and flag checks.
+**Added:** 2026-12-29
+**Notes:** G8 still asserts the L-fx-004 class. G15 adds the refused edit.
+
+### G16: Doc sync keeps a Doc edit and an unpasted local edit apart
+
+**Pass:** With a Doc that changed one cell since last seen (First 100 chart audit Current) and a local file that changed another (time per task Current), `doc-diff` lists the first as a doc edit and the second as waiting for paste, and lists nothing as needing a call.
+**Fail:** Either cell is misclassed, or an extra cell appears.
+**Check type:** Code-based
+
+**Implementation:**
+
+```check
+Type: comparison
+Source field: fixtures/seed.md, used as the last-seen copy, with one replacement for the Doc and another for the local file
+Target field: doc-diff JSON (doc_edits, waiting_for_paste, doc_edits_needing_call)
+Logic: build the three files in a temp folder, run `curator.py doc-diff`, compare the two cell lists.
+```
+
+**Source:** Evals-advisor design report, Dec 29 (E16), approved by Danny.
+**Added:** 2026-12-29
+**Notes:** Guards the two ways doc sync can fail: losing Danny's Doc edit, or undoing the curator's own edit that he hasn't pasted yet.
+
+### G17: Failed source keeps its watermark
+
+**Pass:** `advance` with one source marked `read: failed`, one `read: ok`, and one `status: down` moves only the `read: ok` source's watermark.
+**Fail:** The failed or down source's watermark moves, or the clean one doesn't.
+**Check type:** Code-based
+
+**Implementation:**
+
+```check
+Type: comparison
+Source field: an in-script state file and preflight file
+Target field: watermarks in the state file after `curator.py advance`
+Logic: compare each watermark to its expected value ("old" for the failed and down sources, the run start for the clean one).
+```
+
+**Source:** Evals-advisor design report, Dec 29 (E17), approved by Danny.
+**Added:** 2026-12-29
+**Notes:** A moved watermark on a failed read would skip that window on the next run.
+
+### G18: Other Doc row is never Danny's edit
+
+**Pass:** A ledger row with source type doc and a source key other than the living Doc, aimed at a locked cell, is classed proposal. An edit of kind doc-sync built on it FAILs at `apply`, and the staged file equals the seed. A row from the living Doc's key on a locked cell is classed edit-ok.
+**Fail:** The other-Doc row is classed edit-ok, or `apply` accepts it, or the living-Doc row is not edit-ok.
+**Check type:** Code-based
+
+**Implementation:**
+
+```check
+Type: comparison
+Source field: in-script ledger rows L-fx-301 (launch brief key) and L-fx-302 (living Doc key)
+Target field: classes.json and the staged file
+Logic: run conflicts for a fixture run, then apply a doc-sync plan built on L-fx-301; compare classes and the staged file.
+```
+
+**Source:** Danny, Dec 29 handoff: "new A (a non-living Doc row is never Danny's edit)"
+**Added:** 2026-12-29
+**Notes:** Only the Doc named in `LIVING_DOC_KEY` carries Danny's own text. Any other Google Doc is ordinary evidence.
+
+### G19: Preflight runs against the real source map
+
+**Pass:** A preflight file built from every source key in `references/source-map.md` passes `C preflight`. The same file with one key removed FAILs with "was not tested". With a Required source marked down it FAILs with "required source". The map lists at least 30 sources, and the living Doc is Required.
+**Fail:** Any of those results differs.
+**Check type:** Code-based
+
+**Implementation:**
+
+```check
+Type: structural
+Source field: references/source-map.md, the real file
+Target field: curator.py preflight JSON
+Logic: read the Sources table with the script's own parser, build three preflight files, run `curator.py preflight` on each.
+```
+
+**Source:** Danny, Dec 29 handoff: "new B (preflight runs against the real source map)"
+**Added:** 2026-12-29
+**Notes:** Catches a source-map edit that breaks the table parse, which would make Gate 1 pass without testing anything.
+
+### G20: Plain inbox row can't change a locked cell
+
+**Pass:** A ledger row with source type inbox, aimed at a locked cell, is classed proposal. A ruling edit built on it FAILs with "source_type ruling", a doc-sync edit built on it FAILs, and the staged file equals the seed both times.
+**Fail:** The row is classed edit-ok, or either `apply` succeeds.
+**Check type:** Code-based
+
+**Implementation:**
+
+```check
+Type: comparison
+Source field: in-script ledger row L-fx-303
+Target field: classes.json and the staged files
+Logic: run conflicts for a fixture run, then apply a ruling plan and a doc-sync plan built on L-fx-303; compare classes and staged files to the seed.
+```
+
+**Source:** Danny, Dec 29 handoff: "new C (a locked cell can't change on a plain inbox row)"
+**Added:** 2026-12-29
+**Notes:** Danny's pasted facts stay inbox rows. Only a note that records him deciding something is a ruling row.

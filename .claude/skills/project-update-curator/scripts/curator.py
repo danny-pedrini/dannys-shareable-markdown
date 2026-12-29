@@ -21,7 +21,9 @@ Subcommands:
                                      it, mark ledger rows applied.
   void LEDGER RUN_ID                 Mark this run's new rows void after a failed gate.
   advance STATE PREFLIGHT RUN_START  Move watermarks for sources that read cleanly.
-  digest-lint ...                    Digest structure, links, placeholders, first line.
+  digest-lint ...                    Digest structure, links, placeholders, and a first line that
+                                     names the project of the top-ranked item (computed from
+                                     classes.json, plan.json, and the living file).
   log ...                            Append one JSONL event (and a failures.md line).
   verify-trace TRACE LOG RUN_ID      Check the readable trace matches the JSONL log.
   baseline FILE LEDGER RUN_ID        Write one baseline ledger row per cell (seed only).
@@ -792,6 +794,108 @@ def section_body(lines, title):
     return body
 
 
+# Line 1 of the digest must name the project of the top-ranked item. These are the words that
+# count as naming each project (regular expressions, matched without regard to case). Keep the
+# lists short: a project not named here fails line 1 even when the digest is right, so add the
+# wording Danny actually uses.
+PROJECT_NAMES = {
+    1: [r"summary card(?! expansion)"],
+    2: [r"ai[- ]drafted messages?", r"\bdrafts?\b", r"\bdrafted\b"],
+    3: [r"provider pay"],
+    4: [r"summary card expansion", r"sexual health", r"\bhair\b"],
+    5: [r"ai-recommended next actions?", r"\brecommend\w*"],
+}
+# With a gate failure on top there is no project; line 1 must say what stopped the run.
+GATE_FAILURE_WORDS = (r"gate|\bqa\b|stopped|self-test|eval|preflight|unreadable|could not|"
+                      r"did not run|no file")
+# The ranking in SKILL.md Step 9, most important first.
+RANK_LABELS = ["a gate failure that stopped the file write", "a status proposal",
+               "a date proposal or a passed date", "a goal or row proposal", "a new conflict",
+               "a Current number edit", "a State edit", "a Drivers edit or flag re-raise",
+               "a Docs link or doc-sync edit"]
+
+
+def project_of(target):
+    m = re.match(r"S(\d)/", target or "")
+    return int(m.group(1)) if m else None
+
+
+def parse_milestone_date(text, today):
+    """The last 'Mon D' in a date cell, in the year that puts it nearest to today, or None."""
+    found = re.findall(rf"({MONTHS}) (\d{{1,2}})", text)
+    if not found:
+        return None
+    mon, day = found[-1]
+    month = MONTHS.split("|").index(mon) + 1
+    best = None
+    for year in (today.year - 1, today.year, today.year + 1):
+        try:
+            d = dt.date(year, month, int(day))
+        except ValueError:
+            return None
+        if best is None or abs((d - today).days) < abs((best - today).days):
+            best = d
+    return best
+
+
+def passed_dates(file_path, plan_edits, today):
+    """Milestones whose date has passed while the State is On track, Scheduled, or Pending, and
+    that this run's plan doesn't move to Done. Returns the project numbers."""
+    cells = parse(read_lines(file_path))["cells"]
+    done = {e["target"] for e in plan_edits
+            if e.get("target", "").endswith("/state") and strip_md(e.get("new", "")).startswith("Done")}
+    projects = []
+    for cid, c in cells.items():
+        if not cid.endswith("/date") or "/milestones/" not in cid:
+            continue
+        state_id = cid[:-len("/date")] + "/state"
+        state = cells.get(state_id)
+        if state is None or state_id in done:
+            continue
+        plain = strip_md(state["text"])
+        if not re.match(r"(On track|Scheduled|Pending)\b", plain):
+            continue
+        when = parse_milestone_date(c["text"], today)
+        if when is not None and when < today:
+            projects.append(project_of(cid))
+    return projects
+
+
+def top_ranked(classes_rows, plan_edits, committed, passed_projects):
+    """The most important item of the run, by the Step 9 ranking, or None when nothing is
+    worth a line. Returns (rank, label, set of project numbers)."""
+    if committed == "no":
+        return 0, RANK_LABELS[0], set()
+    items = []
+    for row in classes_rows:
+        cls, tgt = row.get("class"), row.get("target", "")
+        if cls == "proposal":
+            rank = 1 if tgt.endswith("/title") else 2 if tgt.endswith("/date") else 3
+        elif cls == "conflict":
+            rank = 7 if str(row.get("why", "")).startswith("open conflict") else 4
+        elif cls == "flag":
+            rank = 7
+        else:
+            continue
+        items.append((rank, project_of(tgt)))
+    for e in plan_edits:
+        tgt = e.get("target", "")
+        if e.get("kind") in ("doc-sync", "docs-link") or tgt.endswith("/docs"):
+            rank = 8
+        elif tgt.endswith("/current"):
+            rank = 5
+        elif tgt.endswith("/state"):
+            rank = 6
+        else:
+            rank = 7
+        items.append((rank, project_of(tgt)))
+    items += [(2, p) for p in passed_projects]
+    if not items:
+        return None
+    best = min(r for r, _ in items)
+    return best, RANK_LABELS[best], {p for r, p in items if r == best and p}
+
+
 def cmd_digest_lint(a):
     lines = read_lines(a.digest)
     reasons = []
@@ -810,9 +914,29 @@ def cmd_digest_lint(a):
     edits = plan.get("edits", []) if a.committed == "yes" else []
     if edits and len(changed) < len(edits):
         reasons.append(f"What changed lists {len(changed)} items for {len(edits)} edits")
-    if not edits and first and not re.search(r"nothing changed|no change", first, re.I) \
-            and a.committed == "yes":
-        reasons.append("no edits this run, so line 1 must say nothing changed")
+    classes_rows = []
+    if a.classes and os.path.exists(a.classes):
+        with open(a.classes, encoding="utf-8") as fh:
+            classes_rows = json.load(fh).get("rows", [])
+    today = dt.date.fromisoformat(a.today) if a.today else dt.date.today()
+    passed = []
+    if a.file and os.path.exists(a.file) and a.committed == "yes":
+        passed = passed_dates(a.file, plan.get("edits", []), today)
+    top = top_ranked(classes_rows, edits, a.committed, passed)
+    if top is None:
+        if first and not re.search(r"nothing changed|no change", first, re.I) \
+                and a.committed == "yes":
+            reasons.append("no edits and no new items this run, so line 1 must say nothing changed")
+    elif top[0] == 0:
+        if not re.search(GATE_FAILURE_WORDS, first, re.I):
+            reasons.append("a gate failure stopped the file write, so line 1 must say which gate "
+                           "or source stopped the run")
+    elif first:
+        names = [rx for p in sorted(top[2]) for rx in PROJECT_NAMES.get(p, [])]
+        if names and not any(re.search(rx, first, re.I) for rx in names):
+            projects = ", ".join(str(p) for p in sorted(top[2]))
+            reasons.append(f"line 1 must name the project of the top item ({top[1]}, "
+                           f"project {projects}); allowed names: {'; '.join(names)}")
     for l in changed:
         if not re.search(r"\]\(https?://", l):
             reasons.append(f"What changed item has no source link: '{l[:60]}'")
@@ -830,11 +954,8 @@ def cmd_digest_lint(a):
                 if k not in fails or UNREADABLE not in fails:
                     reasons.append(f"source {k} failed but Source failures lacks it or the "
                                    f"placeholder")
-    if a.top:
-        if a.top.lower() not in first.lower():
-            reasons.append(f"line 1 must name the top-ranked item '{a.top}'")
     return out({"gate": "digest-check", "result": "FAIL" if reasons else "PASS",
-                "reasons": reasons})
+                "reasons": reasons, "top": top[1] if top else None})
 
 
 # ---------------------------------------------------------------- logging
@@ -954,7 +1075,8 @@ def main():
     p = sub.add_parser("advance"); p.add_argument("state"); p.add_argument("preflight")
     p.add_argument("run_start"); p.set_defaults(fn=cmd_advance)
     p = sub.add_parser("digest-lint"); p.add_argument("digest")
-    p.add_argument("--plan"); p.add_argument("--preflight"); p.add_argument("--top")
+    p.add_argument("--plan"); p.add_argument("--preflight"); p.add_argument("--classes")
+    p.add_argument("--file"); p.add_argument("--today")
     p.add_argument("--committed", choices=["yes", "no"], default="yes")
     p.set_defaults(fn=cmd_digest_lint)
     p = sub.add_parser("log")

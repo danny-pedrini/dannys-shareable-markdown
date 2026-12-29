@@ -10,5 +10,9 @@
   {"eval": "G6", "name": "status change with no ledger row", "find": "## 2. AI-Drafted Messages 🟡", "replace": "## 2. AI-Drafted Messages 🟢",
    "gate": "grounding", "expect": "S2/title changed with no plan edit"},
   {"eval": "G7", "name": "broken table", "find": "| Experiment readout | Jan 11 | Scheduled |", "replace": "| Experiment readout | Jan 11 |",
-   "gate": "lint", "expect": "cells, header has"}
+   "gate": "lint", "expect": "cells, header has"},
+  {"eval": "G14", "name": "changed milestone date", "find": "| Full rollout to all WL patients | Jan 20 |", "replace": "| Full rollout to all WL patients | Jan 27 |",
+   "gate": "grounding", "expect": "S2/milestones/full rollout to all wl patients/date changed with no plan edit"},
+  {"eval": "G14", "name": "changed goal", "find": "**Goal:** Reduce time per task by 30%", "replace": "**Goal:** Reduce time per task by 15%",
+   "gate": "grounding", "expect": "S5/goal changed with no plan edit"}
 ]
