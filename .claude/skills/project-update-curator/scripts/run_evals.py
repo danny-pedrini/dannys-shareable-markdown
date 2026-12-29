@@ -63,21 +63,32 @@ def main():
     code, d = run("lint", seed)
     record("G1", "Seed passes format lint", d.get("result") == "PASS", "; ".join(d.get("reasons", []))[:200])
 
-    # G2 to G7: seeded errors, each caught by the named gate
+    # G2 to G7 and G14: seeded errors, each caught by the named gate.
+    # An eval with more than one case (G14) passes only when every case is caught.
+    groups = {}
     for case in json.loads(read(os.path.join(FX, "seeded-errors.json"))):
-        text = read(seed)
-        if text.count(case["find"]) != 1:
-            record(case["eval"], case["name"], False, "fixture find string not unique in seed")
-            continue
-        bad = os.path.join(tmp, f"err-{case['eval']}.md")
-        write(bad, text.replace(case["find"], case["replace"]))
-        if case["gate"] == "lint":
-            code, d = run("lint", bad)
-        else:
-            code, d = run("grounding", "--before", seed, "--after", bad, "--ledger", base)
-        caught = d.get("result") == "FAIL" and any(case["expect"] in r for r in d.get("reasons", []))
-        record(case["eval"], f"Seeded error caught: {case['name']} ({case['gate']})", caught,
-               "" if caught else json.dumps(d.get("reasons", d))[:200])
+        groups.setdefault(case["eval"], []).append(case)
+    for eval_id, cases in groups.items():
+        caught_all, details = True, []
+        for n, case in enumerate(cases):
+            text = read(seed)
+            if text.count(case["find"]) != 1:
+                caught_all = False
+                details.append(f"{case['name']}: fixture find string not unique in seed")
+                continue
+            bad = os.path.join(tmp, f"err-{eval_id}-{n}.md")
+            write(bad, text.replace(case["find"], case["replace"]))
+            if case["gate"] == "lint":
+                code, d = run("lint", bad)
+            else:
+                code, d = run("grounding", "--before", seed, "--after", bad, "--ledger", base)
+            caught = d.get("result") == "FAIL" and any(case["expect"] in r for r in d.get("reasons", []))
+            if not caught:
+                caught_all = False
+                details.append(f"{case['name']}: {json.dumps(d.get('reasons', d))[:200]}")
+        names = " and ".join(c["name"] for c in cases)
+        label = "Seeded errors caught" if len(cases) > 1 else "Seeded error caught"
+        record(eval_id, f"{label}: {names} ({cases[0]['gate']})", caught_all, "; ".join(details))
 
     # G8: disagreeing sources produce conflict items and no edit
     led = os.path.join(tmp, "conflict.jsonl")
