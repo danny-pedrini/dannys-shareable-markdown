@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "chrome-devtools-curator": {
+      "command": "npx",
+      "args": [
+        "chrome-devtools-mcp@latest",
+        "--userDataDir",
+        "/Users/dpedrini/.cache/project-update-curator/chrome-profile"
+      ]
+    }
+  }
+}

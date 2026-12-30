@@ -6,7 +6,9 @@
 # the Mac's local time, which is Eastern). Uses the default model: no --model flag.
 # Delivery: a macOS notification of digest line 1 when the run ends. It sends no email.
 # Requires: claude CLI, and the MCP servers the skill reads (Slack, Gmail and Drive through the
-# claude.ai connectors, google-workspace, atlassian-v2, Chrome DevTools) already signed in.
+# claude.ai connectors, google-workspace, atlassian-v2) already signed in. GrowthBook is read through
+# the curator's own Chrome profile (project-update-curator-mcp.json); sign in once with
+# project-update-curator-login.sh.
 
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
 # launchd does not source ~/.zshrc; without this, Netskope TLS interception breaks all HTTPS from node.
@@ -26,14 +28,15 @@ This is the scheduled unattended run of the project-update-curator skill. Invoke
 - Nobody is available to answer questions. Do not ask any. Where the skill says to bring something to Danny, put it in the digest.
 - The watermarks in curator/state.json decide how far back each source reads. Do not widen them.
 - Every connector call is a read. Never send, post, edit, comment on, or create anything outside the Weekly-Project-Updates folder.
-- Do not kill processes or clear browser locks. If GrowthBook needs a login or the browser is locked, mark that source unreadable, as the skill says.
+- For GrowthBook, use only the chrome-devtools-curator tools (the curator's own Chrome profile), never the plain chrome-devtools tools. Do not kill processes or clear browser locks. If GrowthBook needs a login or the browser is locked, mark that source unreadable, as the skill says.
 - Write the digest even when a gate fails or a source is down. This is an unattended run, so stop after Step 10 and do not update the Last Result column of evals.md.
 EOF
 )
 
-# Write and Edit are limited to the Weekly-Project-Updates folder (the skill's own rule: it writes nowhere else).
+# File writes are limited to the Weekly-Project-Updates folder (the skill's own rule: it writes nowhere else).
+# Claude Code accepts only Edit(path) rules; an Edit rule covers Write too. "/$WORK" makes the "//" absolute prefix.
 ALLOWED=(
-  Read "Write(//$WORK/**)" "Edit(//$WORK/**)" Glob Grep Skill ToolSearch Agent
+  Read "Edit(/$WORK/**)" Glob Grep Skill ToolSearch Agent
   "Bash(python3:*)" "Bash(date:*)" "Bash(diff:*)" "Bash(cmp:*)" "Bash(cp:*)" "Bash(mkdir:*)"
   "Bash(ls:*)" "Bash(cat:*)" "Bash(grep:*)" "Bash(sed:*)" "Bash(head:*)" "Bash(tail:*)" "Bash(wc:*)"
   mcp__claude_ai_Slack__slack_read_channel mcp__claude_ai_Slack__slack_read_thread
@@ -47,13 +50,15 @@ ALLOWED=(
   mcp__atlassian-v2__getConfluenceContent mcp__atlassian-v2__searchJiraIssuesUsingJql
   mcp__atlassian-v2__getJiraIssue
   mcp__atlassian-hh__getConfluencePage mcp__atlassian-hh__searchJiraIssuesUsingJql
-  mcp__chrome-devtools__list_pages mcp__chrome-devtools__new_page mcp__chrome-devtools__select_page
-  mcp__chrome-devtools__navigate_page mcp__chrome-devtools__click mcp__chrome-devtools__evaluate_script
-  mcp__chrome-devtools__take_snapshot mcp__chrome-devtools__wait_for
+  mcp__chrome-devtools-curator__list_pages mcp__chrome-devtools-curator__new_page
+  mcp__chrome-devtools-curator__select_page mcp__chrome-devtools-curator__navigate_page
+  mcp__chrome-devtools-curator__click mcp__chrome-devtools-curator__evaluate_script
+  mcp__chrome-devtools-curator__take_snapshot mcp__chrome-devtools-curator__wait_for
 )
 
 echo "=== Run started $(date) ===" >> "$LOG_FILE"
 claude -p "$PROMPT" \
+  --mcp-config "$REPO/.scripts/project-update-curator-mcp.json" \
   --permission-mode acceptEdits \
   --allowedTools "${ALLOWED[@]}" \
   >> "$LOG_FILE" 2>&1 &
