@@ -31,6 +31,7 @@ from fit import OUTCOMES, fnum, in_sample, load_config  # noqa: E402
 
 STATE_ITEMS = ("window", "headline_effect", "experiment_key", "models")
 STATE_MAX_AGE_DAYS = 7
+MAX_UNACCOUNTED = 0.01  # share of drafted sends that may be unmatched, or lack a recorded model
 
 FAILS = []
 
@@ -180,11 +181,14 @@ def check_state(run, cfg):
             problems.append("%s has no value or source" % item)
             continue
         try:
-            age = (run_day - date.fromisoformat(str(r.get("date", "")))).days
+            read_day = date.fromisoformat(str(r.get("date", "")))
         except ValueError:
             problems.append("%s has no read date" % item)
             continue
-        if age > STATE_MAX_AGE_DAYS:
+        age = (run_day - read_day).days
+        if read_day > date.today():
+            problems.append("%s has a read date in the future" % item)
+        elif age > STATE_MAX_AGE_DAYS:
             problems.append("%s was read %d days before the run" % (item, age))
     if problems:
         bad("E21", "run-config.json state_read: %s" % "; ".join(problems))
@@ -250,6 +254,7 @@ def cmd_tables(a):
         bad("E3", "%d rows have no outcome" % empty)
     else:
         ok("E3", "IDs unique and every row has an outcome")
+    check_drafted(run, at)
     pats = cfg.get("strip_patterns", [])
     cols = [c for c in ("draft_compared", "sent_compared") if at and c in at[0]]
     if not pats:
@@ -279,6 +284,35 @@ def cmd_tables(a):
             bad("E4", "%d outcomes disagree with their Jaccard and the thresholds" % wrong)
     check_sample(cfg, at)
     done()
+
+
+def check_drafted(run, at):
+    """E3: every drafted send is accounted for and names its model."""
+    listed = set(OUTCOMES) | {"control", "no_draft"}
+    other = sum(1 for r in at if r.get("outcome") and r["outcome"] not in listed)
+    if other:
+        bad("E3", "%d rows have an outcome outside accepted, edited, replaced, control and no_draft" % other)
+    drafted = [r for r in at if r["outcome"] in OUTCOMES]
+    if not drafted:
+        return
+    blank = sum(1 for r in drafted if not r.get("model"))
+    unknown = sum(1 for r in drafted if r.get("model") == "unknown")
+    if blank or unknown > MAX_UNACCOUNTED * len(drafted):
+        bad("E3", "of %d drafted rows, %d have no model and %d say unknown" % (len(drafted), blank, unknown))
+    else:
+        ok("E3", "every drafted row names its model")
+    res = run / "sql/draft_match.result"
+    text = res.read_text() if res.exists() else ""
+    found = {k.lower(): int(v.replace(",", "")) for k, v in re.findall(r"(?mi)^(asked|unmatched)\s+(\d[\d,]*)", text)}
+    asked, unmatched = found.get("asked"), found.get("unmatched")
+    if asked is None or unmatched is None:
+        bad("E3", "no sql/draft_match.result with asked and unmatched lines")
+    elif asked - unmatched != len(drafted):
+        bad("E3", "%d asked less %d unmatched is not the %d drafted rows" % (asked, unmatched, len(drafted)))
+    elif unmatched > MAX_UNACCOUNTED * asked:
+        bad("E3", "%d of %d drafted sends are unmatched" % (unmatched, asked))
+    else:
+        ok("E3", "%d drafted sends asked, %d unmatched, all accounted for" % (asked, unmatched))
 
 
 def check_sample(cfg, at):

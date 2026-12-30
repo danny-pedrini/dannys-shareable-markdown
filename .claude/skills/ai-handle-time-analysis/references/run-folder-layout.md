@@ -22,7 +22,7 @@ Every entry point of one run shares one folder: `<profile runs_root>/<YYYY-MM-DD
 ├── fm/                       # situations file, catalog copy, counts.csv, agreement.csv, ranking.csv, ranking-approved.csv
 ├── report/                   # report_numbers.json, tab-1.md, tab-2.md, ticket-ready.md, charts/
 ├── examples-deidentified.md  # the only source of message examples for the report
-├── source-reads/             # saved Jira and Doc reads, read time on line 1
+├── source-reads/             # saved current-state, Jira and Doc reads, read time on line 1
 ├── exceptions.md             # Danny's listing-line exceptions, with date and his words
 └── qa-reports/               # gate-<n>-round-<r>-scripts.txt and -grader.md
 ```

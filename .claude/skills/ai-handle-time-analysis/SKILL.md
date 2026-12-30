@@ -114,7 +114,7 @@ These counts are at the Dec 2026 scale (1,292 changed drafts, 330 trace packets)
 4. **Gate 0:** run `scripts/gate_checks.py preflight <run> --profile <profile> --entry <entry>`. Any blank field or failed read stops the run with that tool's stop message.
 
 ### Step 1: Current state, then the question batch (`setup`)
-1. Before you ask anything, read the profile's `state sources`. Record `window` (what shipped and when), `headline_effect` (with its date range), `experiment_key` and `models` in `run-config.json` `state_read`, each with its value, source and read date. A profile value is history until a source confirms it, even when Danny's brief repeats it.
+1. Before you ask anything, read the profile's `state sources`. Record `window` (what shipped and when), `headline_effect` (with its date range), `experiment_key` and `models` in `run-config.json` `state_read`, each with its value, source and read date. Save each read to `<run>/source-reads/`. A profile value is history until a source confirms it, even when Danny's brief repeats it.
 2. Post one numbered batch with a default per item, in plain words with an example or the numbers that make each choice concrete. A default about the feature's state comes from step 1 and names its source and date. Cover these items:
    - What the run is for (checking the skill on an old window, or reading recent data).
    - The window and cohorts, the headline effect and its source, and any platform setting the headline depends on.

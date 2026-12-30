@@ -23,7 +23,7 @@ Fix scope for every gate: wording, labels, a missing source line, a recomputed n
 
 ## Gate 1: verification and plan
 
-Read `<run>/verification.md`, `<run>/plan.md` and `<run>/sql/`.
+Read `<run>/verification.md`, `<run>/plan.md`, `<run>/run-config.json`, `<run>/source-reads/` and `<run>/sql/`.
 
 | ID | What to check |
 | --- | --- |
@@ -31,7 +31,7 @@ Read `<run>/verification.md`, `<run>/plan.md` and `<run>/sql/`.
 | QA-1b | Each experiment fact (randomization unit, bug and fix time, contamination count) is answered by a query, or listed under Open questions. |
 | QA-1c | Each number in `verification.md` matches its `.result` file. Recompute any derived number. |
 | QA-1d | The plan states the scope lines in `references/method-time.md`, and any headline number given as a premise is labeled as one. |
-| QA-1e | Each `state_read` value in `run-config.json` agrees with the verification queries: the experiment key has rows, the models match and the window matches. |
+| QA-1e | Each `state_read` value in `run-config.json` agrees with the verification queries or the saved read it names: the experiment key has rows, the models and window match, and the headline effect is that source's figure for that date range. |
 
 ## Gate 2: analysis tables
 

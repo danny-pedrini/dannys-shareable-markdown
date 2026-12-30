@@ -87,16 +87,16 @@ Logic: python3 scripts/gate_checks.py sql-saved <run>; any FAIL line fails E2
 
 ### E3: Tables: row counts match the count query
 
-**Pass:** Each table in `data/tables/` has the row count its `sql/<table>_count.result` gives, message IDs are unique, and every row has an outcome.
-**Fail:** Any count mismatch, missing count file, duplicate ID or empty outcome.
+**Pass:** Each table in `data/tables/` has the row count its `sql/<table>_count.result` gives, message IDs are unique, and every row has an outcome. Every drafted row names its model. The drafted rows equal the sends asked for less the unmatched ones in `sql/draft_match.result`, and at most 1% are unmatched.
+**Fail:** Any count mismatch, missing count file, duplicate ID, empty or unlisted outcome, blank model, more than 1% `unknown` models or unmatched sends, or drafted sends that don't add up.
 **Check type:** Code-based
 
 **Implementation:**
 
 ```check
 Type: comparison
-Source field: <run>/sql/<table>_count.result (first integer)
-Target field: row count of <run>/data/tables/<table>.csv
+Source field: <run>/sql/<table>_count.result (first integer) and <run>/sql/draft_match.result (asked, unmatched)
+Target field: rows of <run>/data/tables/<table>.csv
 Logic: python3 scripts/gate_checks.py tables <run>; any FAIL E3 line fails E3
 ```
 

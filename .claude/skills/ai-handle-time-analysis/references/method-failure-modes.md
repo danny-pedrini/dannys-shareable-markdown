@@ -10,7 +10,7 @@ Steps 7 through 11. The profile supplies the trace table, its JSON paths, the ca
 - **Safety content.** Its removal counts only with Clinical Quality sign-off. Edits against a ruling or the voice guide go to Danny. When the definition file and a report disagree, the definition wins. Evals never veto a failure mode; an edit that contradicts a judge is a reason to check the judge. [L-074, L-105, L-065]
 - **Counted seconds per draft.** Take the average, over the edit types the draft carries, of each type's seconds from the Step 6 regression. Unchanged drafts count as zero, and draft-to-send time is capped at the profile's cap (Dec default 600 seconds). Count each draft once, at its largest seconds. [L-108, L-123]
 - **Ceiling seconds per draft.** Take the larger of the counted seconds and the gap between the draft's time and the mean of the same provider's accepted drafts with the same action. If that reference has fewer than 2 drafts, use the provider's accepted drafts of any action, then all accepted drafts of that action. Clip at zero. The ceiling is never below the counted figure. [L-107]
-- **Share of handle time.** Multiply drafts by seconds per draft, divide by all drafted sends in the window, multiply by drafted sends per task, then divide by handle time per task. The last three values come from the profile. [L-123]
+- **Share of handle time.** Multiply drafts by seconds per draft, divide by the drafted sends the drafts were counted from (the labeled sample's, when there is one), multiply by drafted sends per task, then divide by handle time per task. The last three values are the `sizing` keys in `run-config.json`. [L-123]
 - **Kept-only share.** The same share, counting only drafts the provider kept and edited. Confidence is Medium where replaced drafts carry most of the evidence. [L-122]
 
 `scripts/size_and_rank.py` carries these formulas, and `references/report-spec.md` defines counted and ceiling in one plain sentence each.
@@ -21,7 +21,7 @@ Steps 7 through 11. The profile supplies the trace table, its JSON paths, the ca
 2. Every trace query filters the partition column to one day, takes an exact ID list and drops the large JSON columns unless needed. Run a dry run first, then a metadata-only pass. Estimate bytes with a 2-ID query. [L-169, L-171]
 3. Batch IDs by their real landing day from the metadata pass, and start the window before the first send, since drafts are generated at task creation. [L-161, L-170]
 4. Strip the profile's ID prefix and lowercase before joining. Check smoke-test IDs against the source file before calling "no rows" a coverage failure. [L-159, L-061]
-5. Coverage, packets and relabel use the labeled sample. Readers don't see which model wrote a draft; the counts by model come from the table.
+5. Coverage, packets and relabel use the labeled sample. Counts by model come from the table, not from a reader.
 6. Assert the profile's span count per trace and a draft-text match before packets. `gate_checks.py coverage` passes at 100% coverage, or with every gap listed and explained. [L-172]
 7. A de-identified sample can document structure but never replaces a blocked production read. [L-081]
 

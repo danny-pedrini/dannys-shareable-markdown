@@ -1,5 +1,6 @@
 -- Draft against sent text for one send day of AI-drafted provider messages. Runs through scripts/pull_by_day.py.
--- Every drafted send gets an outcome. Message text comes back only for rows in the labeled sample.
+-- Every ID comes back as one row. A send it can't compare has outcome 'unmatched' and a reason, and stays out of
+-- analysis_table.csv. Count those in sql/draft_match.result. Message text comes back only for the labeled sample.
 --
 -- Save a copy to <run>/sql/ and replace SAMPLE_PER_10000 and SAMPLE_SEED with the run-config.json `sample` values.
 -- pull_by_day.py fills {day} and @ids. {day} is the UTC day the message was created.
@@ -8,8 +9,8 @@
 -- A send that used a draft carries data.draft_trace_id and joins on it. A send where the draft was shown and the
 -- provider typed their own has no tag and joins on task_id and action_type, taking the latest draft. With tags hidden
 -- on 2026-12-28 sends, that rule picked the tagged draft on 4,798 of 5,057 (95%). The output marks these tagged=false.
--- The trace window looks back 3 days from {day}. Dry-run first: the upper bound is about 290 GB per send day.
--- Stop if a day matches under 99% of its IDs.
+-- The trace window looks back 3 days from {day}. Dry-run first: the upper bound is about 205 GB per send day.
+-- Stop if more than 1% of a day's IDs come back unmatched.
 --
 -- Thresholds (accepted 0.95, replaced 0.3) and strip patterns mirror the profile. Change them together.
 WITH ids AS (
@@ -100,11 +101,19 @@ scored AS (
     ABS(MOD(FARM_FINGERPRINT(CONCAT(message_id, 'SAMPLE_SEED')), 10000)) < SAMPLE_PER_10000 AS in_sample
   FROM overlap
 )
-SELECT id_key, message_id, provider_id, model, llm_arm, trace_key, tagged, ROUND(jaccard, 4) AS jaccard,
-  CASE WHEN jaccard >= 0.95 THEN 'accepted' WHEN jaccard < 0.3 THEN 'replaced' ELSE 'edited' END AS outcome,
-  IF(in_sample, 'yes', '') AS in_sample,
-  IF(in_sample, filled_draft, '') AS filled_draft,
-  IF(in_sample, sent_text, '') AS sent_text,
-  IF(in_sample, draft_compared, '') AS draft_compared,
-  IF(in_sample, sent_compared, '') AS sent_compared
-FROM scored
+SELECT i.id_key, COALESCE(s.message_id, m.message_id, i.message_id_l) AS message_id, s.provider_id,
+  IF(s.id_key IS NULL, '', IFNULL(s.model, 'unknown')) AS model, s.llm_arm, s.trace_key, s.tagged,
+  ROUND(s.jaccard, 4) AS jaccard,
+  CASE WHEN s.id_key IS NULL THEN 'unmatched' WHEN s.jaccard >= 0.95 THEN 'accepted'
+    WHEN s.jaccard < 0.3 THEN 'replaced' ELSE 'edited' END AS outcome,
+  CASE WHEN s.id_key IS NOT NULL THEN '' WHEN m.message_id IS NULL THEN 'no_message'
+    WHEN who.message_id IS NULL THEN 'not_clinician' ELSE 'no_trace' END AS unmatched_reason,
+  IF(s.in_sample, 'yes', '') AS in_sample,
+  IF(s.in_sample, s.filled_draft, '') AS filled_draft,
+  IF(s.in_sample, s.sent_text, '') AS sent_text,
+  IF(s.in_sample, s.draft_compared, '') AS draft_compared,
+  IF(s.in_sample, s.sent_compared, '') AS sent_compared
+FROM ids i
+LEFT JOIN scored s ON s.id_key = i.id_key
+LEFT JOIN m ON LOWER(m.message_id) = i.message_id_l
+LEFT JOIN who ON who.message_id = m.message_id
