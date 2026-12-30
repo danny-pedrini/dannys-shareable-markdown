@@ -247,6 +247,12 @@ def load_config(run):
     return cfg
 
 
+def in_sample(row):
+    """Label-based work covers only the labeled sample. Control and no-draft rows always count, and a table with no
+    in_sample column is fully labeled."""
+    return row["outcome"] not in OUTCOMES or row.get("in_sample", "yes") == "yes"
+
+
 def read_csv(path, need):
     path = Path(path)
     if not path.exists():
@@ -474,7 +480,7 @@ def cmd_edits(a):
     rows = read_csv(run / "data/tables/analysis_table.csv", ["message_id", "provider_id", "outcome", "secs"])
     labs = read_csv(run / "data/tables/edit_labels.csv", ["message_id", "edit_types"])
     lab = {r["message_id"]: [t.strip() for t in r["edit_types"].split(";") if t.strip()] for r in labs}
-    drafted = [r for r in rows if r["outcome"] in OUTCOMES and fnum(r["secs"]) is not None]
+    drafted = [r for r in rows if r["outcome"] in OUTCOMES and in_sample(r) and fnum(r["secs"]) is not None]
     missing = [r for r in drafted if r["outcome"] != "accepted" and r["message_id"] not in lab]
     if missing:
         sys.exit("Stopped. %d changed drafts have no row in edit_labels.csv. Never fill a missing label." % len(missing))

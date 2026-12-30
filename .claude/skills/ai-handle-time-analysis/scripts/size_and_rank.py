@@ -33,7 +33,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from fit import fnum, jeffreys_low, load_config, read_csv, write_csv  # noqa: E402
+from fit import OUTCOMES, fnum, in_sample, jeffreys_low, load_config, read_csv, write_csv  # noqa: E402
 
 LINE = {"min_drafts": 10, "min_providers": 5, "max_top_share": 0.40}
 RATE = {"floor": 0.10, "level": 0.95}
@@ -65,7 +65,34 @@ def catalog(run):
 
 def analysis(run):
     rows = read_csv(run / "data/tables/analysis_table.csv", ["message_id", "provider_id", "outcome", "secs", "action", "task_type"])
-    return {r["message_id"]: r for r in rows}
+    return {r["message_id"]: r for r in rows if in_sample(r)}
+
+
+def scope_numbers(run, put):
+    """Window and sample sizes, plus outcomes and failure-mode counts by the model that wrote the draft."""
+    src = "data/tables/analysis_table.csv"
+    rows = read_csv(run / src, ["message_id", "outcome"])
+    drafted = [r for r in rows if r["outcome"] in OUTCOMES]
+    put("scope.drafted_sends_window", len(drafted), "count", "count", src)
+    put("scope.drafted_sends_labeled_frame", sum(1 for r in drafted if in_sample(r)), "count", "count", src)
+    model_of = {r["message_id"]: r["model"].replace(".", "_") for r in drafted if r.get("model")}
+    if not model_of:
+        return
+    for r in drafted:
+        r["_m"] = model_of.get(r["message_id"])
+    for m in sorted(set(model_of.values())):
+        mine = [r for r in drafted if r["_m"] == m]
+        put("scope.model.%s.drafted_sends" % m, len(mine), "count", "count", src)
+        for o in OUTCOMES:
+            put("scope.model.%s.%s_sends" % (m, o), sum(1 for r in mine if r["outcome"] == o), "count", "count", src)
+        put("scope.model.%s.labeled_frame" % m, sum(1 for r in mine if in_sample(r)), "count", "count", src)
+    members = run / "data/tables/fm_members.csv"
+    if not members.exists():
+        return
+    by_key = collections.Counter((r["key"], model_of.get(r["message_id"])) for r in read_csv(members, ["message_id", "key"]))
+    for (key, m), n in sorted(by_key.items(), key=str):
+        if m:
+            put("fm.%s.model.%s.drafts" % (key, m), n, "count", "count", "data/tables/fm_members.csv")
 
 
 def merged(path):
@@ -310,6 +337,10 @@ def cmd_size(run, c):
         if k not in c.get("sizing", {}):
             sys.exit("Stopped. run-config.json sizing lacks %s." % k)
     tab = analysis(run)
+    if any("in_sample" in r for r in tab.values()):
+        n = sum(1 for r in tab.values() if r["outcome"] in OUTCOMES)
+        if float(c["sizing"]["drafted_sends"]) != n:
+            sys.exit("Stopped. With a labeled sample, sizing.drafted_sends must be the %d drafted sends in the sample (E23)." % n)
     counts = {r["key"]: r for r in read_csv(run / "fm/counts.csv", ["key", "drafts", "above_line", "watch", "kind"])}
     mem = collections.defaultdict(list)
     for r in read_csv(run / "data/tables/fm_members.csv", ["message_id", "key"]):
@@ -503,6 +534,7 @@ def cmd_numbers(run, c):
             put("%s.%s_share_pct" % (k, basis), r["%s_share" % basis], "percent", basis, "fm/ranking_union.csv")
     for k, v in c.get("sizing", {}).items():
         put("input.sizing.%s" % k, v, "input", "input", "run-config.json")
+    scope_numbers(run, put)
     out = run / "report/report_numbers.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(dict(generated=time.strftime("%Y-%m-%d %H:%M"), numbers=nums), indent=1))

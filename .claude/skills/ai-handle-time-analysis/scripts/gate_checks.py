@@ -3,8 +3,8 @@
 exits 1 on any FAIL, and prints counts only (never message text, names or IDs). Run from the repo root.
 
   gate_checks.py preflight <run> --profile <profile.md> --entry <setup|time|failure-modes|report>   Gate 0, E1
-  gate_checks.py sql-saved <run>                                                                    Gate 1, E2
-  gate_checks.py tables <run>                                                                       Gate 2, E3 E4
+  gate_checks.py sql-saved <run>                                                                    Gate 1, E2 E21 E22
+  gate_checks.py tables <run>                                                                       Gate 2, E3 E4 E23
   gate_checks.py time <run>                                                                         Gate 3, E5
   gate_checks.py labels <run>                                                                       Gate 4, E7 E14
   gate_checks.py coverage <run>                                                                     Gate 5
@@ -23,10 +23,14 @@ import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from fit import fnum, load_config  # noqa: E402
+from fit import OUTCOMES, fnum, in_sample, load_config  # noqa: E402
+
+STATE_ITEMS = ("window", "headline_effect", "experiment_key", "models")
+STATE_MAX_AGE_DAYS = 7
 
 FAILS = []
 
@@ -63,9 +67,10 @@ def need(path, eval_id):
 
 # ---------- Gate 0 ----------
 REQUIRED = {
-    "setup": ["runs_root", "analysis plan", "failure-mode definition", "key and table", "randomization unit",
-              "clinician filter", "timer", "headline metric"],
-    "time": ["similarity", "strip before comparing", "action type", "message type", "drafted sends per task"],
+    "setup": ["runs_root", "analysis plan", "failure-mode definition", "state sources", "model per draft",
+              "key and table", "randomization unit", "clinician filter", "timer", "headline metric"],
+    "time": ["draft text source", "population query", "similarity", "strip before comparing", "action type",
+             "message type", "drafted sends per task"],
     "failure-modes": ["table", "partition column", "JSON paths", "catalog", "relabel prompt", "listing line",
                       "litellm reader", "step-up reader", "agreement threshold", "parent epics", "draft-to-send cap",
                       "placeholder rule keys"],
@@ -155,7 +160,54 @@ def cmd_sql_saved(a):
         ok("E2", "%d answers, each with a saved query and result" % len(blocks))
     if not (run / "plan.md").exists():
         bad("E2", "no plan.md")
+    cfg = load_config(run)
+    check_state(run, cfg)
+    check_arms(run, cfg)
     done()
+
+
+def check_state(run, cfg):
+    """E21: every default about the feature's current state was read from a named source for this run."""
+    try:
+        run_day = date.fromisoformat(run.resolve().name[:10])
+    except ValueError:
+        run_day = date.today()
+    rows = {r.get("item"): r for r in cfg.get("state_read", [])}
+    problems = []
+    for item in STATE_ITEMS:
+        r = rows.get(item) or {}
+        if not str(r.get("value", "")).strip() or not str(r.get("source", "")).strip():
+            problems.append("%s has no value or source" % item)
+            continue
+        try:
+            age = (run_day - date.fromisoformat(str(r.get("date", "")))).days
+        except ValueError:
+            problems.append("%s has no read date" % item)
+            continue
+        if age > STATE_MAX_AGE_DAYS:
+            problems.append("%s was read %d days before the run" % (item, age))
+    if problems:
+        bad("E21", "run-config.json state_read: %s" % "; ".join(problems))
+    else:
+        ok("E21", "%d current-state items read from a named source" % len(STATE_ITEMS))
+
+
+def check_arms(run, cfg):
+    """E22: the arm source has rows for both arms in the run window."""
+    if cfg.get("no_control_arm"):
+        ok("E22", "no Control arm, as recorded in run-config.json")
+        return
+    q, res = run / "sql/arm_window.sql", run / "sql/arm_window.result"
+    if not q.exists() or not res.exists():
+        bad("E22", "no sql/arm_window.sql and .result")
+        return
+    found = dict(re.findall(r"(?mi)^(control|treatment)\s+(\d[\d,]*)", res.read_text()))
+    counts = {k.lower(): int(v.replace(",", "")) for k, v in found.items()}
+    empty = [a for a in ("control", "treatment") if not counts.get(a)]
+    if empty:
+        bad("E22", "no rows in the run window for: %s" % ", ".join(empty))
+    else:
+        ok("E22", "both arms have rows in the run window")
 
 
 # ---------- Gate 2 ----------
@@ -225,7 +277,30 @@ def cmd_tables(a):
             wrong += want != r["outcome"]
         if wrong:
             bad("E4", "%d outcomes disagree with their Jaccard and the thresholds" % wrong)
+    check_sample(cfg, at)
     done()
+
+
+def check_sample(cfg, at):
+    """E23: a labeled sample is drawn at the recorded rate, and every sampled draft has its text."""
+    drafted = [r for r in at if r["outcome"] in OUTCOMES]
+    sample, has_col = cfg.get("sample"), bool(at) and "in_sample" in at[0]
+    if not sample and not has_col:
+        ok("E23", "no sample; all %d drafted sends are labeled" % len(drafted))
+        return
+    if not (sample or {}).get("per_10000") or not has_col or not drafted:
+        bad("E23", "a labeled sample needs run-config.json sample.per_10000, an in_sample column and drafted rows")
+        return
+    p, n = sample["per_10000"] / 10000.0, len(drafted)
+    picked = [r for r in drafted if in_sample(r)]
+    if abs(len(picked) / n - p) > 3 * (p * (1 - p) / n) ** 0.5 + 1.0 / n:
+        bad("E23", "%d of %d drafted sends are in the sample; the recorded rate is %.4f" % (len(picked), n, p))
+        return
+    blank = sum(1 for r in picked if not r.get("draft_compared") or not r.get("sent_compared"))
+    if blank:
+        bad("E23", "%d sampled drafted sends lack compared text" % blank)
+    else:
+        ok("E23", "%d of %d drafted sends sampled, all with text" % (len(picked), n))
 
 
 # ---------- Gate 3 ----------
@@ -316,7 +391,7 @@ def cmd_coverage(a):
     run = Path(a.run)
     cfg = load_config(run)
     at = need(run / "data/tables/analysis_table.csv", "G5")
-    drafted = {r["message_id"] for r in at if r["outcome"] in ("accepted", "edited", "replaced")}
+    drafted = {r["message_id"] for r in at if r["outcome"] in OUTCOMES and in_sample(r)}
     meta = need(run / "data/traces/metadata.csv", "G5")
     by = {r["message_id"]: r for r in meta}
     spans = int(cfg.get("spans_per_trace", 0))

@@ -21,6 +21,8 @@ Answer each profile question with one saved query. The profile lists the feature
 7. **Does each reference export reconcile to its source query?** Rerun the query without its `limit` and compare row counts. If an export drops a cohort, split the missing rows by cohort and time before asking the owner for a table. [L-143, L-149]
 8. **Can every table be read?** Test access with one filtered query or a dry run before any row-level read of a table with message text. Ask before a row-level query. [L-144]
 9. **Where does the headline handle-time metric live, and does a rebuild match it?** Name the unusable experiment phases. [L-013, L-148]
+10. **Does the arm source have rows for both arms in the run window?** Save the query as `sql/arm_window.sql` and its result as one line per arm, `control <n>` and `treatment <n>`. A relaunched experiment can move to a new key and leave the old one empty. With no Control arm, set `no_control_arm` in `run-config.json`.
+11. **Which models wrote drafts in the window, and where does each draft record its model?** Tag each draft by the model that wrote it, not by experiment arm, because fallbacks cross arms.
 
 A number from a query that was not clinician-filtered or split by cohort is unusable. Mark it as unusable when you see the gap, and rerun with the filters. Never rewrite an earlier result. Add a dated correction instead. [L-005, L-043]
 
@@ -28,6 +30,9 @@ A number from a query that was not clinician-filtered or split by cohort is unus
 
 - **One timer.** Use the same start and stop for every arm and period. The profile names the start event and the stop column. Draft-shown time compares outcomes inside the treatment arm only, because Control sends have no draft. [L-004]
 - **Outcome from text, not flags.** Compute word-set Jaccard of the filled draft against the sent text. Reproduce the source column first (about 99% match at two decimals), then apply corrections. Strip the profile's placeholders and system-added blocks before comparing. Thresholds come from the profile (Dec default: accepted at 0.95 or more, edited from 0.3 to under 0.95, replaced under 0.3). [L-015, L-044]
+- **Compare in the warehouse.** Compute similarity in the query that reads the draft and the sent text, so every drafted send gets an outcome and only the sample's text leaves the warehouse. Before trusting it, check that sends flagged unedited score accepted.
+- **Labeled sample.** When the window holds more drafted sends than the profile's labeled sample, keep a seeded hash sample of drafted sends, mark it `in_sample`, and record `sample.per_10000` and `sample.seed` in `run-config.json`. Outcome time, break-even and the task-level read use every send. Edit labels, traces, failure-mode counts and sizing use the sample. Set `sizing.drafted_sends` to the sample's drafted sends, and take drafted sends per task from the full window.
+- **Model.** Fill the `model` column for every drafted row. Report acceptance and failure-mode counts by model, and say that the time fits pool models.
 - **Drafts that can't be accepted.** Tag drafts that hold a slot the provider must fill, and model "changed" with and without them. [L-191]
 - **Skip conditions.** A skip decided on one slice can be wrong for another. Re-check each one on the comparison group before you close it. [L-006]
 - **Untyped drafts.** Keep "unknown" message type as its own type and report its share, or drop type matching. [L-049]

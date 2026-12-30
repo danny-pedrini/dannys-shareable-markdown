@@ -14,6 +14,14 @@ Copy this file to `<feature-slug>.md` and fill every field. The skill reads feat
 - goal and its source link: `<goal>`, `<URL>`
 - companion funnel: `<doc path>`, `<SQL path>`
 
+## Current state (read at Step 1, before any default)
+- state sources: `<status file>`, `<experiment platform pages>`, `<launch or ramp doc>`
+- last read (`<date>`): `<headline effect with its window, ramp level, recent changes>`
+
+## Models
+- model split: `<experiment key and shares by date, or one model>`
+- model per draft: `<where each draft records the model that wrote it>`
+
 ## Experiment
 - key and table: `<experiment key>` in `<table>`
 - randomization unit: `<patient | provider | task>`
@@ -23,6 +31,8 @@ Copy this file to `<feature-slug>.md` and fill every field. The skill reads feat
 - CUPED setting: `<on | off>`, lookback `<ask Eng>`
 
 ## Data
+- draft text source: `<query template for one send day, and the test that shows it matches unedited sends>`
+- population query: `<drafted-send query>`, `<Control-send query>`
 - clinician filter: `<SQL predicate>`
 - draft events: `<event names>`; events to exclude: `<names>`
 - timer: start `<event>`, stop `<column>`, join `<rule and match rate>`
@@ -47,6 +57,7 @@ Copy this file to `<feature-slug>.md` and fill every field. The skill reads feat
 
 ## Sizing
 - drafted sends in window: recompute each run
+- labeled sample: `<drafted sends to read>`
 - drafted sends per task: `<value>` (source `<funnel>`)
 - handle time per task: `<seconds>` (source `<metric>`)
 - draft-to-send cap: `<seconds>`
@@ -69,6 +80,9 @@ Copy this file to `<feature-slug>.md` and fill every field. The skill reads feat
 
 ## Rulings to carry into reader briefs
 - `<ruling, date>`, one per line
+
+## Verification questions (Step 2, on top of the method's list)
+- `<question>`, one per line
 
 ## Jira (read only, for dedup at Step 11)
 - site: `<site>`; parent epics: `<key>` (<what it covers>), one per line

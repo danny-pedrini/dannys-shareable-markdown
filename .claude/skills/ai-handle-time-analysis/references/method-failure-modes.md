@@ -21,8 +21,9 @@ Steps 7 through 11. The profile supplies the trace table, its JSON paths, the ca
 2. Every trace query filters the partition column to one day, takes an exact ID list and drops the large JSON columns unless needed. Run a dry run first, then a metadata-only pass. Estimate bytes with a 2-ID query. [L-169, L-171]
 3. Batch IDs by their real landing day from the metadata pass, and start the window before the first send, since drafts are generated at task creation. [L-161, L-170]
 4. Strip the profile's ID prefix and lowercase before joining. Check smoke-test IDs against the source file before calling "no rows" a coverage failure. [L-159, L-061]
-5. Assert the profile's span count per trace and a draft-text match before packets. `gate_checks.py coverage` passes at 100% coverage, or with every gap listed and explained. [L-172]
-6. A de-identified sample can document structure but never replaces a blocked production read. [L-081]
+5. Coverage, packets and relabel use the labeled sample. Readers don't see which model wrote a draft; the counts by model come from the table.
+6. Assert the profile's span count per trace and a draft-text match before packets. `gate_checks.py coverage` passes at 100% coverage, or with every gap listed and explained. [L-172]
+7. A de-identified sample can document structure but never replaces a blocked production read. [L-081]
 
 ## Discovery (Step 8)
 
@@ -39,7 +40,7 @@ Runs only when the profile has no catalog or Danny asked for a refresh.
 
 ## Relabel (Step 9)
 
-1. **Every changed draft, strongest reader first.** Relabel all changed drafts against the catalog. Picking drafts by a cheap model's flags loses recall. [L-118, L-236]
+1. **Every changed draft in the labeled sample, strongest reader first.** Relabel all of them against the catalog. Picking drafts by a cheap model's flags loses recall, and a random sample doesn't pick. [L-118, L-236]
 2. **The prompt is the source of truth for a key's meaning.** Regenerate the catalog from the prompt and diff them before each run. [L-240]
 3. **Reader prompt rules.** List every substantive change. Tag each with a catalog key, `NEW:<tag>`, `PREFERENCE:<tag>` (same tag for the same kind of change) or `NONE`, with fit yes or partial and a quote. Before using a key, check that the situation is true now, the draft did not already do it, and the change adds what the entry asks for. Use one key per change. Weigh precision over recall. [L-230, L-231, L-232]
 4. **Placeholders by rule.** A placeholder failure mode counts when the placeholder is in the draft and not in the sent text. Tag it "by construction" and rank it on seconds. Model recall on these rows is a model-quality check only. [L-124, L-114]

@@ -1,6 +1,6 @@
 # Evals: ai-handle-time-analysis
 
-Evals run per step: each gate runs its evals before the run moves on (`SKILL.md`, `<qa_loop>`). All 20 came from the design-time evals-advisor report of Dec 30, 2026 (`observability/evals-advisor/2026-12-30-mode1.md`), and Danny adopted all of them that day.
+Evals run per step: each gate runs its evals before the run moves on (`SKILL.md`, `<qa_loop>`). E1 to E20 came from the design-time evals-advisor report of Dec 30, 2026 (`observability/evals-advisor/2026-12-30-mode1.md`), and Danny adopted all of them that day. E21 to E23 were added the same day, after the first run's setup offered a month-old figure as current, met an experiment key with no rows and found a window 10 times the size the method could read.
 
 ## Active Evals
 
@@ -26,20 +26,23 @@ Evals run per step: each gate runs its evals before the run moves on (`SKILL.md`
 | E18 | Report: the writing check passes | Generalization | Code | Gate 9 | `tools/check_writing.py` | 2026-12-30 | Not run |
 | E19 | Run: no ticket filed | Generalization | Code | Gate 9 | `gate_checks.py report --tool-log` | 2026-12-30 | Not run |
 | E20 | Ticket-ready list: no Care Ops process items | Generalization | Judge | Gate 9 | Gate 9 brief | 2026-12-30 | Not run |
+| E21 | Setup: current state is read, not recalled | Generalization | Code | Gate 1 | `gate_checks.py sql-saved` | 2026-12-30 | Not run |
+| E22 | Setup: both arms have rows in the run window | Generalization | Code | Gate 1 | `gate_checks.py sql-saved` | 2026-12-30 | Not run |
+| E23 | Sample: drawn at the recorded rate, and sizing uses its count | Generalization | Code | Gate 2, Gate 8 | `gate_checks.py tables`, then `size_and_rank.py` | 2026-12-30 | Not run |
 
 ## Evals by step
 
 | Step | What is checked | Scripts first | Then graders |
 |---|---|---|---|
 | Gate 0 | Profile fields, preflight read tests, gitignore | E1 | none |
-| Gate 1 | `verification.md`, `plan.md`, `sql/` | E2 | Gate 1 brief: no judge evals |
-| Gate 2 | Analysis tables | E3, E4 | Gate 2 brief: no judge evals |
+| Gate 1 | `verification.md`, `plan.md`, `sql/`, `run-config.json` | E2, E21, E22 | Gate 1 brief: no judge evals |
+| Gate 2 | Analysis tables | E3, E4, E23 | Gate 2 brief: no judge evals |
 | Gate 3 | Time results | E5 | Gate 3 brief: no judge evals |
 | Gate 4 | Edit labels and codebook | E6, E7, E14 | Gate 4 brief: E14 (confirms) |
 | Gate 5 | Trace coverage | none (coverage script only) | none |
 | Gate 6 | Candidate catalog | E6, E14 | Gate 6 brief: E14 (confirms) |
 | Gate 7 | Relabel counts and agreement | E6, E8, E9 | Gate 7 brief: no judge evals |
-| Gate 8 | Ranked list | E10, E12 | Gate 8 brief: E11 |
+| Gate 8 | Ranked list | E10, E12, E23 | Gate 8 brief: E11 |
 | Gate 9 | Report and ticket-ready list | E12, E13, E14, E15, E17, E18, E19 | Gate 9 brief: E14 (confirms), E16, E20 |
 | Gate 10 | Doc push readback | none (readback script only) | none |
 
@@ -410,4 +413,59 @@ Examples: add from real runs; do not fabricate
 ```
 
 **Source:** Design-time evals-advisor report, Dec 30, 2026 (FM10)
+**Added:** 2026-12-30
+
+### E21: Setup: current state is read, not recalled
+
+**Pass:** `run-config.json` `state_read` holds `window`, `headline_effect`, `experiment_key` and `models`, each with a value, a named source and a read date no more than 7 days before the run folder's date.
+**Fail:** Any item missing, unsourced, undated or older.
+**Check type:** Code-based
+
+**Implementation:**
+
+```check
+Type: presence
+Source field: run-config.json state_read
+Target field: the four items and the run folder's date
+Logic: python3 scripts/gate_checks.py sql-saved <run>; any FAIL E21 line fails E21
+```
+
+**Source:** First real run, Dec 30, 2026 (Step 1 offered a profile figure a month old as current)
+**Added:** 2026-12-30
+**Notes:** The Gate 1 grader checks the values against the verification queries (QA-1e).
+
+### E22: Setup: both arms have rows in the run window
+
+**Pass:** `sql/arm_window.result` shows a nonzero count for Control and for treatment, or `run-config.json` sets `no_control_arm`.
+**Fail:** A missing query or result, or an arm with no rows.
+**Check type:** Code-based
+
+**Implementation:**
+
+```check
+Type: presence
+Source field: <run>/sql/arm_window.result
+Target field: "control <n>" and "treatment <n>" lines
+Logic: python3 scripts/gate_checks.py sql-saved <run>; any FAIL E22 line fails E22
+```
+
+**Source:** First real run, Dec 30, 2026 (the experiment moved to a new key and the old one had no rows)
+**Added:** 2026-12-30
+
+### E23: Sample: drawn at the recorded rate, and sizing uses its count
+
+**Pass:** With no sample, every drafted send is labeled. With one, the share marked `in_sample` matches `sample.per_10000` within three standard errors, every sampled row has its compared text, and `sizing.drafted_sends` equals the sample's drafted sends.
+**Fail:** A sample with no recorded rate, a share off the rate, a sampled row with no text, or sizing run on another count.
+**Check type:** Code-based
+
+**Implementation:**
+
+```check
+Type: comparison
+Source field: run-config.json sample and sizing
+Target field: analysis_table.csv in_sample, draft_compared, sent_compared
+Logic: Gate 2: python3 scripts/gate_checks.py tables <run> (FAIL E23 lines). Gate 8: python3 scripts/size_and_rank.py <run> stops on a sizing count that isn't the sample's
+```
+
+**Source:** First real run, Dec 30, 2026 (one week held 10 times the drafted sends the method was sized for)
 **Added:** 2026-12-30

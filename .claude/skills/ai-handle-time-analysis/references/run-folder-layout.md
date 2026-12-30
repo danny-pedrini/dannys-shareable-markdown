@@ -57,7 +57,10 @@ Step 1 writes these, and the scripts read them. A missing key takes the default 
 | `watch` | `{"low": 0.05, "min_providers": 3}` | `size_and_rank.py` |
 | `agreement` | `{"threshold": 0.90, "sample": 10}` | `size_and_rank.py --sample`, `gate_checks.py agreement` |
 | `step_up` | none; `{"<KEY>": "relabel-stepup-<KEY>:<pass>"}` after a step-up reread | `size_and_rank.py --count` |
-| `sizing` | none; `drafted_sends`, `drafted_sends_per_task`, `handle_secs_per_task` | `size_and_rank.py` |
+| `sizing` | none; `drafted_sends` (the sample's, when there is one), `drafted_sends_per_task`, `handle_secs_per_task` | `size_and_rank.py` |
+| `state_read` | none; `[{"item", "value", "source", "date"}]` for `window`, `headline_effect`, `experiment_key` and `models` | `gate_checks.py sql-saved` (E21) |
+| `no_control_arm` | false | `gate_checks.py sql-saved` (E22) |
+| `sample` | none (every draft is labeled); `{"per_10000": <n>, "seed": "<text>"}` | `gate_checks.py tables` (E23), the text query |
 | `reader_paths` | none; `{"<job>": "litellm" or "claude_code"}` | the orchestrator |
 
 ## Tables the scripts read
@@ -66,9 +69,9 @@ The orchestrator builds these from saved queries and reader output. A script sto
 
 | File | Columns | Built at |
 | --- | --- | --- |
-| `data/tables/analysis_table.csv` | `message_id`, `provider_id`, `arm` (treatment or control), `outcome` (accepted, edited, replaced, control or no_draft), `secs` (blank when untimed), `day`, `action`, `task_type`, `jaccard`, and for drafted rows `filled_draft`, `sent_text`, `draft_compared`, `sent_compared` | Step 3 |
+| `data/tables/analysis_table.csv` | `message_id`, `provider_id`, `arm` (treatment or control), `outcome` (accepted, edited, replaced, control or no_draft), `secs` (blank when untimed), `day`, `action`, `task_type`, `jaccard`, and for drafted rows `model`, `in_sample` (`yes` or blank; leave the column out when every draft is labeled), and for sampled rows `filled_draft`, `sent_text`, `draft_compared`, `sent_compared` | Step 3 |
 | `data/tables/task_table.csv` | `task_id`, `patient_id`, `provider_id`, `arm`, `window`, `handle_secs`, and one `part_<name>` column per part, summing to `handle_secs` | Step 5 |
-| `data/tables/edit_labels.csv` | `message_id`, `edit_types` (types joined by `;`, blank for unchanged drafts). Every changed draft needs a row. | Step 6 |
+| `data/tables/edit_labels.csv` | `message_id`, `edit_types` (types joined by `;`, blank for unchanged drafts). Every changed draft in the labeled sample needs a row. | Step 6 |
 | `time/label_qa.csv` | `stage` (stage1, stage2), `n_checked`, `n_disagree`. The "none fits" rate comes from the `assign` job's `merged.jsonl`, where each row's `type` is a codebook type or `NONE_FITS`. | Step 6 |
 | `data/traces/metadata.csv` | `message_id`, `trace_id`, `span_count`, `draft_match` (true or false) | Step 7 |
 | `fm/coverage-gaps.csv` | `message_id`, `reason`, for each drafted send with no matching trace | Step 7 |

@@ -6,7 +6,7 @@ Write the report to `<run>/report/tab-1.md` (Part 2, failure modes) and `<run>/r
 
 ## Tab 1: failure modes to address
 
-1. **Title, owner, status, scope.** Scope says how many drafts, which window and cohorts, how many changed drafts a model read, and how many were sent as written.
+1. **Title, owner, status, scope.** Scope says how many drafts, which window and cohorts, how many changed drafts a model read, and how many were sent as written. With a labeled sample, give the window's drafted sends and the sample's, and say failure-mode shares come from the sample. With more than one model, give acceptance by model.
 2. **Summary**, three to five bullets. The first bullet answers the question: what fixing all listed problems would cut, as counted and ceiling shares, against the goal, with a link to the goal's source. Then the plan by group, the biggest single problem, and the biggest cost the draft can't fix. Say plainly when the fixes don't close the gap to the goal. Add one sentence on the denominator: per-task figures describe tasks with drafts on, not the whole company.
 3. **How we'll bring handle time down.** A table of groups by owner (data first, then prompt changes that can start now, then fixes that wait on another team), with fixes, owner, what must happen first, drafts, and counted and ceiling shares. Note that groups can add to more than the total. Then what the team will keep measuring.
 4. **Why the shares look small.** Explain seconds per affected draft against share of all tasks, then define counted and ceiling once each:
