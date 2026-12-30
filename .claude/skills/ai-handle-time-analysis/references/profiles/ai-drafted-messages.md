@@ -44,7 +44,7 @@ The first profile, built from the Nov 30 to Dec 14, 2026 analysis. Values marked
 - Dec run: 2,621 drafted sends, 1,292 changed, acceptance 50.7% after stripping the treatment block.
 
 ## Traces
-- table: `hims-prod-genai.otel_traces.traces_clinician_support_spans`. Route: `terminal_only`. The table is denied to the Claude Code BigQuery connector, so pull with `scripts/pull_by_day.py` in Danny's terminal. [L-162, L-179]
+- table: `hims-prod-genai.otel_traces.traces_clinician_support_spans`. Route: `toolbox`. The local Toolbox BigQuery server read it as Danny on Dec 30, 2026 (14,288,436 rows; the view sits over `traces_clinician_support_spans_flattened`). The claude.ai connector is still denied, so never try it here. Large ID-list pulls still go through `scripts/pull_by_day.py` in Danny's terminal. [L-162, L-179]
 - partition column: `landed_at`. Start a day or more before the first send. ID prefix to strip: `tr-`, then lowercase. [L-159, L-161, L-169]
 - JSON paths: draft `response_content` at `$.message_response`; task `request_messages` at `$.request.snapshot.task_details.task_id`; action at `$.request.provider_action.action_type`; WL scope `treatment_type = "WEIGHT_MANAGEMENT"` at `$.request.snapshot.visits[0]`. Two span names carry drafts, and the generate span wins. [L-166, L-182]
 - spans per trace: 4 provider-message spans. `inference_run_id` is null, and the model column is empty, so don't plan by generating model. [L-172, L-174]

@@ -42,15 +42,15 @@ ALWAYS:
 
 <available_tools>
 
-## Tool: BigQuery (claude.ai connector, `execute_sql_readonly`)
-**Purpose:** Counts, checks and table builds in the profile's `clubroom-prod` datasets.
-**When to Use:** Verification questions, analysis tables, aggregates, coverage checks. Dry-run any wide query first.
-**When NOT to Use:** Pulls over 3,000 rows (use the export route in `references/run-folder-layout.md`), lists of thousands of IDs (use `scripts/pull_by_day.py` in Danny's terminal), or the trace table when the profile marks it `terminal_only`.
-**Stop:** Retry once with corrected SQL. If it still fails, stop: "Stopped. BigQuery failed on `<table>`: `<error>`. Query saved at `<path>`. Fix access or run it yourself and save the result, and I'll resume." An unexplained partial result stops the run the same way. Three cases do not stop it: an empty result for one day with a stated reason, a denied `INFORMATION_SCHEMA` read (use a dry run instead), and a smoke-test miss before the IDs are checked against the source file.
+## Tool: BigQuery (local Toolbox server `bigquery`, then the claude.ai connector)
+**Purpose:** Counts, checks and table builds in the profile's tables, including the trace and eval-label tables in `hims-prod-genai`.
+**When to Use:** Verification questions, analysis tables, aggregates, coverage checks, and trace reads the profile routes to `toolbox`. Dry-run any wide query first. Use the local Toolbox server first (`execute_sql`, read-only, signed in as Danny). The claude.ai connector (`execute_sql_readonly`) reads `clubroom-prod` only, so it is the second try for those tables and never for `hims-prod-genai`.
+**When NOT to Use:** Pulls over 3,000 rows (use the export route in `references/run-folder-layout.md`), lists of thousands of IDs (use `scripts/pull_by_day.py` in Danny's terminal), or any table the profile marks `terminal_only`. Never send a write statement.
+**Stop:** Retry once with corrected SQL. Then try the claude.ai connector if the table is in `clubroom-prod`. If every allowed connector fails, stop: "Stopped. BigQuery failed on `<table>` (Toolbox: `<error>`; claude.ai: `<error>` or not allowed for this table). Query saved at `<path>`. Fix access or run it yourself and save the result, and I'll resume." An unexplained partial result stops the run the same way. Three cases do not stop it: an empty result for one day with a stated reason, a denied `INFORMATION_SCHEMA` read (use a dry run instead), and a smoke-test miss before the IDs are checked against the source file.
 
 ## Tool: `scripts/pull_by_day.py` (Danny's terminal)
 **Purpose:** Row pulls by ID list and day through the local BigQuery client, for the trace table and other large pulls.
-**When to Use:** Any pull the profile routes to `terminal`, or an ID list too large for the connector.
+**When to Use:** Any pull the profile routes to `terminal_only`, or an ID list too large for the BigQuery tools.
 **When NOT to Use:** Counts and checks that fit the connector. Never run it in the sandbox; it needs Danny's credentials.
 **Stop:** If Danny reports an error or the output's row count does not match the ID count, stop: "Stopped. The pull for `<day>` returned `<n>` of `<m>` IDs: `<error>`. Rerun with the command above, and I'll resume from the file."
 

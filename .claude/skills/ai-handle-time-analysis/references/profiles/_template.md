@@ -38,7 +38,7 @@ Copy this file to `<feature-slug>.md` and fill every field. The skill reads feat
 - slot drafts that can't be accepted: `<pattern>`
 
 ## Traces
-- table: `<table>`; route: `<connector | terminal_only>`
+- table: `<table>`; route: `<toolbox | connector | terminal_only>`
 - partition column: `<col>`; ID prefix to strip: `<prefix>`
 - JSON paths: draft `<path>`, task `<path>`, action `<path>`, feature scope `<path>`
 - spans per trace: `<n>`; span that wins: `<name>`
