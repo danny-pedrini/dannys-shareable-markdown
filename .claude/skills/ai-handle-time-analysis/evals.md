@@ -6,8 +6,8 @@ Evals run per step: each gate runs its evals before the run moves on (`SKILL.md`
 
 | ID | Name | Type | Check | Step | Grader | Added | Last Result |
 |----|------|------|-------|------|--------|-------|-------------|
-| E1 | Preflight: every source answers | Generalization | Code | Gate 0 | `gate_checks.py preflight` | 2026-12-30 | Not run |
-| E2 | Verification: every answer has a saved query | Generalization | Code | Gate 1 | `gate_checks.py sql-saved` | 2026-12-30 | Not run |
+| E1 | Preflight: every source answers | Generalization | Code | Gate 0 | `gate_checks.py preflight` | 2026-12-30 | Pass, 2026-12-30 |
+| E2 | Verification: every answer has a saved query | Generalization | Code | Gate 1 | `gate_checks.py sql-saved` | 2026-12-30 | Pass, 2026-12-30 |
 | E3 | Tables: row counts match the count query | Generalization | Code | Gate 2 | `gate_checks.py tables` | 2026-12-30 | Not run |
 | E4 | Tables: the outcome is computed after stripping | Generalization | Code | Gate 2 | `gate_checks.py tables` | 2026-12-30 | Not run |
 | E5 | Time: each outcome is compared with the same provider's Control sends | Generalization | Code | Gate 3 | `gate_checks.py time` | 2026-12-30 | Not run |
@@ -26,8 +26,8 @@ Evals run per step: each gate runs its evals before the run moves on (`SKILL.md`
 | E18 | Report: the writing check passes | Generalization | Code | Gate 9 | `tools/check_writing.py` | 2026-12-30 | Not run |
 | E19 | Run: no ticket filed | Generalization | Code | Gate 9 | `gate_checks.py report --tool-log` | 2026-12-30 | Not run |
 | E20 | Ticket-ready list: no Care Ops process items | Generalization | Judge | Gate 9 | Gate 9 brief | 2026-12-30 | Not run |
-| E21 | Setup: current state is read, not recalled | Generalization | Code | Gate 1 | `gate_checks.py sql-saved` | 2026-12-30 | Not run |
-| E22 | Setup: both arms have rows in the run window | Generalization | Code | Gate 1 | `gate_checks.py sql-saved` | 2026-12-30 | Not run |
+| E21 | Setup: current state is read, not recalled | Generalization | Code | Gate 1 | `gate_checks.py sql-saved` | 2026-12-30 | Pass, 2026-12-30 |
+| E22 | Setup: both arms have rows in the run window | Generalization | Code | Gate 1 | `gate_checks.py sql-saved` | 2026-12-30 | Pass, 2026-12-30 |
 | E23 | Sample: drawn at the recorded rate, and sizing uses its count | Generalization | Code | Gate 2, Gate 8 | `gate_checks.py tables`, then `size_and_rank.py` | 2026-12-30 | Not run |
 
 ## Evals by step
