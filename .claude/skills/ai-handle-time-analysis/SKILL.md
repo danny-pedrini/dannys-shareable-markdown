@@ -151,11 +151,11 @@ Relabel every changed draft against the catalog, then audit and merge the job. R
 **Gate 7:** `reader_job.py audit --sources`, `gate_checks.py agreement`, then the Gate 7 brief. Danny may veto.
 
 ### Step 11: Size and rank (`failure-modes`)
-Run `scripts/size_and_rank.py` for counted, kept-only and ceiling seconds, the listing line and the Watch tier. Classify input issues by rule, and read Jira for dedup (save the reads to `<run>/source-reads/`). Then run the include-or-exclude challenge. Follow `references/method-failure-modes.md`, "Sizing".
+Run `scripts/size_and_rank.py <run>` for counted, kept-only and ceiling seconds, the listing line and the Watch tier. Classify input issues by rule, and read Jira for dedup (save the reads to `<run>/source-reads/`). Then run the include-or-exclude challenge. Follow `references/method-failure-modes.md`, "Sizing".
 **Gate 8:** `size_and_rank.py --check`, then the Gate 8 brief. Danny makes an include or exclude call on each row, and the approved list is saved to `<run>/fm/ranking-approved.csv`. Then write `PROMPT-report.md` and stop.
 
 ### Step 12: Numbers file and charts (`report`)
-Run `scripts/size_and_rank.py --numbers` to write `report_numbers.json` from the time and failure-mode outputs. Build the charts from that file only, then render each one.
+Run `scripts/size_and_rank.py <run> --numbers` to write `report_numbers.json` from the time and failure-mode outputs. Build the charts from that file only, then render each one.
 
 ### Step 13: Layered report and ticket-ready list (`report`)
 Write both tabs and the ticket-ready list from `references/report-spec.md`.

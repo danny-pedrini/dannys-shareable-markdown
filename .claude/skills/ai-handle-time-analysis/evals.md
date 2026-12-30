@@ -204,7 +204,7 @@ Logic: python3 scripts/reader_job.py audit --sources <run>/fm/counts.csv exits 0
 Type: comparison
 Source field: <run>/fm/counts.csv keys with above_line yes and source relabel
 Target field: <run>/fm/agreement.csv, computed from <run>/data/jobs/agreement/merged.jsonl
-Logic: python3 scripts/gate_checks.py agreement <run>; any FAIL line fails E9; size_and_rank.py --check also fails a held key that is listed
+Logic: python3 scripts/gate_checks.py agreement <run>; any FAIL line fails E9; python3 scripts/size_and_rank.py <run> --check also fails a held key that is listed
 ```
 
 **Source:** Design-time evals-advisor report, Dec 30, 2026 (FM5)
