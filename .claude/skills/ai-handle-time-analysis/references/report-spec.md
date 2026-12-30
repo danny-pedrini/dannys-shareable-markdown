@@ -53,7 +53,8 @@ This list is the input to `provider-draft-failure-modes`. It is not filed here. 
 - Don't soften or inflate. Say plainly when a failure mode got bigger or smaller since the last run.
 - Name which fixes need the model's inputs, and say the access path is blocked where it is.
 - Show both action type and task type for every fix.
-- Examples show the fix. Re-read each one against its packet before it goes in.
+- Examples show the fix. Re-read each one against its packet before it goes in. Put each example line in a blockquote, copied word for word from `examples-deidentified.md`.
+- A number that isn't a data value (a count of sections, a ruling's date) goes in `report/allowed-numbers.txt`, one per line with its reason.
 
 ## Charts
 

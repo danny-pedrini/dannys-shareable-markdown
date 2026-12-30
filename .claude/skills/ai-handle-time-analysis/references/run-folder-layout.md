@@ -16,6 +16,7 @@ Every entry point of one run shares one folder: `<profile runs_root>/<YYYY-MM-DD
 ├── data/                     # GITIGNORED: exports, packets, reader inputs and outputs, anything with message text
 │   ├── tables/               # analysis table, Control set, baseline aggregates
 │   ├── jobs/<job>/           # one folder per reader job: inputs/, out_<pass>/, audit.json, merged.jsonl
+│   ├── scrub/names.txt       # the names the scrub step found, one per line, for the name scan
 │   └── traces/               # trace metadata and spans by day
 ├── time/                     # time results: CSV summaries and logs, aggregates only
 ├── fm/                       # situations file, catalog copy, counts.csv, agreement.csv, ranking.csv, ranking-approved.csv
@@ -35,6 +36,49 @@ Every entry point of one run shares one folder: `<profile runs_root>/<YYYY-MM-DD
 - **Large pulls.** The BigQuery connector returns at most 3,000 rows per call. For larger row pulls use `scripts/pull_by_day.py`, or ask Danny to export the query to CSV into `data/`. A large connector result saved to a file can be converted to CSV without reading it.
 - **Aggregate big baselines in the warehouse.** Pull counts, sums, sums of squares and medians by clinician, message type and action, then check the pooled summary against a raw benchmark.
 - **Re-read before editing.** Shared files can change outside the session. Read the current state, and remove only your own edits.
+
+## run-config.json keys
+
+Step 1 writes these, and the scripts read them. A missing key takes the default shown.
+
+| Key | Default | Used by |
+| --- | --- | --- |
+| `strip_patterns` | none; list the profile's strip rules as regexes | `gate_checks.py tables` (E4) |
+| `thresholds` | `{"accepted": 0.95, "replaced": 0.3}` | `gate_checks.py tables` |
+| `secs_cap` | 600 | `fit.py edits`, `size_and_rank.py` |
+| `outcome_secs_cap` | none (no cap on the outcome read) | `fit.py outcome` |
+| `label_qa` | `{"stage1": 0.15, "stage2": 0.10, "none_fits": 0.10}` | `gate_checks.py labels` (E7) |
+| `spans_per_trace` | 0 (not checked) | `gate_checks.py coverage` |
+| `count_pass`, `cross_pass` | `"p1"`, `"p2"` | `size_and_rank.py --count` |
+| `rule_keys` | none; `{"<KEY>": "<placeholder text>"}` from the profile | `size_and_rank.py --count` |
+| `accepted_drafts_labeled` | false | `size_and_rank.py` (rate floor or listing line) |
+| `listing_line` | `{"min_drafts": 10, "min_providers": 5, "max_top_share": 0.40}` | `size_and_rank.py` |
+| `rate_floor` | `{"floor": 0.10, "level": 0.95}` | `size_and_rank.py`, only when accepted drafts are labeled |
+| `watch` | `{"low": 0.05, "min_providers": 3}` | `size_and_rank.py` |
+| `agreement` | `{"threshold": 0.90, "sample": 10}` | `size_and_rank.py --sample`, `gate_checks.py agreement` |
+| `step_up` | none; `{"<KEY>": "relabel-stepup-<KEY>:<pass>"}` after a step-up reread | `size_and_rank.py --count` |
+| `sizing` | none; `drafted_sends`, `drafted_sends_per_task`, `handle_secs_per_task` | `size_and_rank.py` |
+| `reader_paths` | none; `{"<job>": "litellm" or "claude_code"}` | the orchestrator |
+
+## Tables the scripts read
+
+The orchestrator builds these from saved queries and reader output. A script stops on a missing file or column.
+
+| File | Columns | Built at |
+| --- | --- | --- |
+| `data/tables/analysis_table.csv` | `message_id`, `provider_id`, `arm` (treatment or control), `outcome` (accepted, edited, replaced, control or no_draft), `secs` (blank when untimed), `day`, `action`, `task_type`, `jaccard`, and for drafted rows `filled_draft`, `sent_text`, `draft_compared`, `sent_compared` | Step 3 |
+| `data/tables/task_table.csv` | `task_id`, `patient_id`, `provider_id`, `arm`, `window`, `handle_secs`, and one `part_<name>` column per part, summing to `handle_secs` | Step 5 |
+| `data/tables/edit_labels.csv` | `message_id`, `edit_types` (types joined by `;`, blank for unchanged drafts). Every changed draft needs a row. | Step 6 |
+| `time/label_qa.csv` | `stage` (stage1, stage2), `n_checked`, `n_disagree`. The "none fits" rate comes from the `assign` job's `merged.jsonl`, where each row's `type` is a codebook type or `NONE_FITS`. | Step 6 |
+| `data/traces/metadata.csv` | `message_id`, `trace_id`, `span_count`, `draft_match` (true or false) | Step 7 |
+| `fm/coverage-gaps.csv` | `message_id`, `reason`, for each drafted send with no matching trace | Step 7 |
+| `fm/catalog.csv` | `key`, `report_label`, `owner`, `kind` (model, input_issue or known_cost), `rewrite_ok` (yes or no), `definition` | Step 8, or the profile's catalog at Step 9 |
+| `fm/situations.csv` | `key`, `situation_drafts`, `top_provider_situation_drafts`, only when accepted drafts are labeled | Step 8 |
+| `data/tables/habitual_rewriters.csv` | `provider_id` (optional) | Step 6 |
+| `fm/ranking-approved.csv` | `key`, `report_label`, `include` (yes or no), in rank order | Gate 8 |
+| `exceptions.md` | one line per exception: `- <KEY> \| <YYYY-MM-DD> \| list or veto \| "<Danny's words>"` | any gate |
+
+Count tables get a saved count query at `sql/<table>_count.result`, except the ones scripts write (`fit_providers`, `fm_members`, `habitual_rewriters`).
 
 ## STATUS.md
 

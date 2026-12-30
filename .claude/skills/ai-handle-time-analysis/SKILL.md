@@ -28,7 +28,7 @@ NEVER:
 - File, edit, comment on or transition a Jira ticket. Jira is read-only here.
 - Put Care Ops processes (training, communications, staffing) in the ranked list. Call an input issue (a dose or drug the provider chose, data the model never saw) a model failure.
 - Ask questions through a question dialog. Questions go in one numbered chat batch, each with a default and a plain example.
-- Spawn a subagent on Opus, or pass a `model` argument. Every subagent runs as `aht-worker`, which pins Sonnet.
+- Spawn a subagent on Opus, or pass a `model` argument. Every subagent uses the agent type `aht-worker`, which pins Sonnet.
 - Continue after a tool, file or link fails. Retry once with corrected parameters, then stop and report (see `<available_tools>`).
 
 ALWAYS:
@@ -111,28 +111,28 @@ These counts are at the Dec 2026 scale (1,292 changed drafts, 330 trace packets)
 1. Read `references/profiles/<feature>.md`, `references/run-folder-layout.md` and `evals.md`. Create the run folder `<profile runs_root>/<YYYY-MM-DD>-<slug>/` from the layout file, and check that its `data/` path is gitignored before any export lands.
 2. Read every source the profile lists: the analysis plan, the definition file and the catalog, then state which ones you read.
 3. Test every tool this entry point and the next ones need, with read calls only. Use `SELECT 1`, then a one-row filtered read of each profile table, the trace table route, a GitHub read of the prompt path, the two Jira reads and the Doc read. Record each result in `<run>/preflight.json`. Ask Danny to run `python3 scripts/run_reader.py --check --model <reader>` in his terminal when the reader path is `litellm`.
-4. **Gate 0:** run `scripts/gate_checks.py preflight <run>`. Any blank field or failed read stops the run with that tool's stop message.
+4. **Gate 0:** run `scripts/gate_checks.py preflight <run> --profile <profile> --entry <entry>`. Any blank field or failed read stops the run with that tool's stop message.
 
 ### Step 1: Question batch (`setup`)
-Post one numbered batch with a default per item, in plain words with an example or the numbers that make each choice concrete. Cover: the window and cohorts, the headline effect and its source, the reader path for each reader job (`litellm` or `claude_code`), reader scope, whether accepted drafts get labeled (which decides the floor), the agreement threshold and sample size, the label-QA thresholds, the CUPED lookback question for Eng, and the optional human spot-check, offered once. Record the answers in `<run>/run-config.json` and `STATUS.md`.
+Post one numbered batch with a default per item, in plain words with an example or the numbers that make each choice concrete. Cover: the window and cohorts, the headline effect and its source, the reader path for each reader job (`litellm` or `claude_code`), reader scope, whether accepted drafts get labeled (which decides the floor), the agreement threshold and sample size, the label-QA thresholds, the CUPED lookback question for Eng, and the optional human spot-check, offered once. Record the answers in `<run>/run-config.json`, with the keys in `references/run-folder-layout.md`, and in `STATUS.md`.
 
 ### Step 2: Verification questions (`setup`)
 Answer each verification question in the profile with a saved query, and write `<run>/verification.md` with the SQL file, the result and what it means. Unresolved questions go under "Open questions". Then write `<run>/plan.md`, which is append-only from here on, with dated decision entries. Method: `references/method-time.md`, "Verification".
 **Gate 1:** the gate loop with `gate_checks.py sql-saved`, then the Gate 1 brief. Danny approves the verification answers and the plan. Then write `PROMPT-time.md` and stop.
 
 ### Step 3: Analysis tables (`time`)
-Build the drafted-send table with an outcome, the Control set and the baseline. Follow `references/method-time.md`, "Tables".
+Build the drafted-send table with an outcome, the Control set and the baseline, with the columns in `references/run-folder-layout.md`, "Tables the scripts read". Follow `references/method-time.md`, "Tables".
 **Gate 2:** `gate_checks.py tables`, then the Gate 2 brief.
 
 ### Step 4: Outcome time against Control (`time`)
-Run the intent-to-treat effect, each outcome against the same provider's Control sends, break-even acceptance, the ceiling and the provider bootstrap with `scripts/fit.py`. Follow `references/method-time.md`, "Outcome time".
+Run the intent-to-treat effect, each outcome against the same provider's Control sends, break-even acceptance, the ceiling and the provider bootstrap with `scripts/fit.py outcome`. Follow `references/method-time.md`, "Outcome time".
 
 ### Step 5: Task-level handle time (`time`)
-Run the task-level read in two windows, the five-part split and the reconcile to the experiment platform. Report a share only when the total's interval excludes zero. Link the companion funnel here for the denominator (`references/companion-exposure-funnel.md`).
+Run the task-level read in two windows and the five-part split with `scripts/fit.py tasks`, then the reconcile to the experiment platform. Report a share only when the total's interval excludes zero. Link the companion funnel here for the denominator (`references/companion-exposure-funnel.md`).
 **Gate 3:** `gate_checks.py time`, then the Gate 3 brief. Danny approves the time results.
 
 ### Step 6: Edit labels and seconds per edit type (`time`)
-Run the describer reader job, the grouper, the second-reader assignment and courtesy tags by rule, then the edit-type time model. Follow `references/method-time.md`, "Edit labels", and `references/reader-jobs.md`.
+Run the describer reader job, the grouper, the second-reader assignment and courtesy tags by rule, then the edit-type time model with `scripts/fit.py edits`. Follow `references/method-time.md`, "Edit labels", and `references/reader-jobs.md`.
 **Gate 4:** `reader_job.py audit`, `gate_checks.py labels`, then the Gate 4 brief. Danny approves the codebook until it graduates (`<hitl>`). Then write `PROMPT-failure-modes.md` and stop.
 
 ### Step 7: Trace access and coverage (`failure-modes`)
@@ -141,13 +141,13 @@ Pull trace metadata by day, join it to the analysis table and check coverage. Fo
 
 ### Step 8: Discovery and catalog (`failure-modes`)
 This runs only when the profile has no catalog or Danny asked for a refresh at Step 1. Build packets, run the trace readers and blind QA, then cluster the causes into candidate failure modes. Follow `references/method-failure-modes.md`, "Discovery".
-**Gate 6:** `reader_job.py audit`, then the Gate 6 brief. Danny approves the catalog.
+**Gate 6:** `reader_job.py audit`, `gate_checks.py names`, then the Gate 6 brief. Danny approves the catalog, which is saved as `fm/catalog.csv`.
 
 ### Step 9: Relabel and rule counts (`failure-modes`)
-Relabel every changed draft against the catalog. Count placeholder failure modes by rule. Follow `references/method-failure-modes.md`, "Relabel".
+Relabel every changed draft against the catalog, then audit and merge the job. Run `scripts/size_and_rank.py <run> --count`, which counts placeholder failure modes by rule and the rest from the merged relabel. Follow `references/method-failure-modes.md`, "Relabel".
 
 ### Step 10: Agreement check (`failure-modes`)
-A second reader rereads a validation sample of yes labels for every key above the listing line. A key below the threshold is marked `held`, and Danny picks one of three options: send it to the step-up reader (Opus 5.5 or GPT-6 Sol through `run_reader.py`, then check again), list it as found but not counted, or veto the check. Follow `references/method-failure-modes.md`, "Agreement".
+`scripts/size_and_rank.py <run> --sample` builds the agreement job from a seeded sample of yes labels for every relabel key above the listing line. A second reader rereads it. A key below the threshold is marked `held`, and Danny picks one of three options. He can send it to the step-up reader: `size_and_rank.py <run> --stepup <KEY>` builds the job, Danny runs it with Opus 5.5 or GPT-6 Sol through `run_reader.py`, and the key goes back through `--count` and this step. He can list it as found but not counted. Or he can veto the check, recorded in `exceptions.md`. Follow `references/method-failure-modes.md`, "Agreement".
 **Gate 7:** `reader_job.py audit --sources`, `gate_checks.py agreement`, then the Gate 7 brief. Danny may veto.
 
 ### Step 11: Size and rank (`failure-modes`)
@@ -159,7 +159,7 @@ Run `scripts/size_and_rank.py --numbers` to write `report_numbers.json` from the
 
 ### Step 13: Layered report and ticket-ready list (`report`)
 Write both tabs and the ticket-ready list from `references/report-spec.md`.
-**Gate 9:** `gate_checks.py report`, `tools/check_writing.py`, then the Gate 9 brief. Danny approves.
+**Gate 9:** `gate_checks.py report <run>` with one `--tool-log` per entry-point session transcript, `tools/check_writing.py`, then the Gate 9 brief. Danny approves.
 
 ### Step 14: Doc push (`report`, only on Danny's word)
 Follow the push procedure in `references/report-spec.md`, "Doc push".

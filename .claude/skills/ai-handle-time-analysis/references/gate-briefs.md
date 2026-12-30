@@ -56,7 +56,7 @@ Read `<run>/time/`, `<run>/plan.md` and the `scripts/fit.py` logs.
 
 ## Gate 4: edit labels
 
-Read the describer job's `audit.json`, the codebook, the label-QA output and `<run>/time/edit_types/`.
+Read the describer job's `audit.json`, the codebook, `<run>/time/label_qa.csv` and `<run>/time/edit_type_seconds.csv`.
 
 | ID | What to check |
 | --- | --- |
