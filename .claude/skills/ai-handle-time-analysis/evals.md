@@ -11,13 +11,13 @@ Evals run per step: each gate runs its evals before the run moves on (`SKILL.md`
 | E3 | Tables: row counts match the count query | Generalization | Code | Gate 2 | `gate_checks.py tables` | 2026-12-30 | Pass, 2026-12-30 |
 | E4 | Tables: the outcome is computed after stripping | Generalization | Code | Gate 2 | `gate_checks.py tables` | 2026-12-30 | Pass, 2026-12-30 |
 | E5 | Time: each outcome is compared with the same provider's Control sends | Generalization | Code | Gate 3 | `gate_checks.py time` | 2026-12-30 | Pass, 2026-12-30 |
-| E6 | Reader jobs: every input has exactly one output before a merge | Generalization | Code | Gate 4, Gate 6, Gate 7 | `reader_job.py audit`, then `reader_job.py merge` | 2026-12-30 | Pass, 2026-12-30 |
+| E6 | Reader jobs: every input has exactly one output before a merge | Generalization | Code | Gate 4, Gate 6, Gate 7 | `reader_job.py audit`, then `reader_job.py merge` | 2026-12-30 | Pass, 2026-12-31 |
 | E7 | Edit labels: label QA under the profile thresholds | Generalization | Code | Gate 4 | `gate_checks.py labels` | 2026-12-30 | Pass, 2026-12-30 |
-| E8 | Counts: no count comes from wording alone | Generalization | Code | Gate 7 | `reader_job.py audit --sources` | 2026-12-30 | Not run |
-| E9 | Agreement: every listed key passed or is held | Generalization | Code | Gate 7 | `gate_checks.py agreement` | 2026-12-30 | Not run |
-| E10 | Ranking: the listing line is applied by the right rule | Generalization | Code | Gate 8 | `size_and_rank.py --check` | 2026-12-30 | Not run |
-| E11 | Ranking: input issues are not called model failures | Generalization | Judge | Gate 8 | Gate 8 brief | 2026-12-30 | Not run |
-| E12 | Seconds: counted and ceiling are kept apart | Generalization | Code | Gate 8, Gate 9 | `size_and_rank.py --check`, then `gate_checks.py report` | 2026-12-30 | Not run |
+| E8 | Counts: no count comes from wording alone | Generalization | Code | Gate 7 | `reader_job.py audit --sources` | 2026-12-30 | Pass, 2026-12-31 |
+| E9 | Agreement: every listed key passed or is held | Generalization | Code | Gate 7 | `gate_checks.py agreement` | 2026-12-30 | Pass, 2026-12-31 |
+| E10 | Ranking: the listing line is applied by the right rule | Generalization | Code | Gate 8 | `size_and_rank.py --check` | 2026-12-30 | Pass, 2026-12-31 |
+| E11 | Ranking: input issues are not called model failures | Generalization | Judge | Gate 8 | Gate 8 brief | 2026-12-30 | Fail, 2026-12-31 |
+| E12 | Seconds: counted and ceiling are kept apart | Generalization | Code | Gate 8, Gate 9 | `size_and_rank.py --check`, then `gate_checks.py report` | 2026-12-30 | Pass, 2026-12-31 |
 | E13 | Report: every number comes from the numbers file | Generalization | Code | Gate 9 | `gate_checks.py report` | 2026-12-30 | Not run |
 | E14 | Report and repo: no patient text | Generalization | Code | Gate 4, Gate 6, Gate 9 | `gate_checks.py labels`, `names` or `report`, then the gate's brief | 2026-12-30 | Pass, 2026-12-30 |
 | E15 | Report: the ranking matches the approved list | Generalization | Code | Gate 9 | `gate_checks.py report` | 2026-12-30 | Not run |
@@ -28,7 +28,7 @@ Evals run per step: each gate runs its evals before the run moves on (`SKILL.md`
 | E20 | Ticket-ready list: no Care Ops process items | Generalization | Judge | Gate 9 | Gate 9 brief | 2026-12-30 | Not run |
 | E21 | Setup: current state is read, not recalled | Generalization | Code | Gate 1 | `gate_checks.py sql-saved` | 2026-12-30 | Pass, 2026-12-30 |
 | E22 | Setup: both arms have rows in the run window | Generalization | Code | Gate 1 | `gate_checks.py sql-saved` | 2026-12-30 | Pass, 2026-12-30 |
-| E23 | Sample: drawn at the recorded rate, and sizing uses its count | Generalization | Code | Gate 2, Gate 8 | `gate_checks.py tables`, then `size_and_rank.py` | 2026-12-30 | Pass, 2026-12-30 |
+| E23 | Sample: drawn at the recorded rate, and sizing uses its count | Generalization | Code | Gate 2, Gate 8 | `gate_checks.py tables`, then `size_and_rank.py` | 2026-12-30 | Pass, 2026-12-31 |
 
 ## Evals by step
 
