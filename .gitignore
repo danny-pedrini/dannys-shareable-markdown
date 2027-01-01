@@ -65,3 +65,7 @@ Quality-of-Care/Phase-3/Analytics/bq-results-20261201-*.csv
 # MCP tool gateway config with secrets (should not be committed)
 # Keep template file mcp-with-gateway.json.template but ignore actual config
 tools/mcp-tool-gateway/mcp-with-gateway.json
+
+# Provider-draft round: raw messages and threads stay on disk, never committed
+Quality-of-Care/Phase-3/Discovery/Ramp-Dec-23-Failure-Modes/export/
+Quality-of-Care/Phase-3/Discovery/Ramp-Dec-23-Failure-Modes/thread-blocks/
